@@ -36,20 +36,65 @@ const wasmFilePath = `/wasm/${art.language}_${art.name}.wasm`
 </div>
 
 <script define:vars={{ wasmFilePath }}>
-	const run  = async () => {
-        const go = new Go();
+	// p5go が読み込むものと同じ版。起動中のスケッチを止められるように、先に読み込む。
+	const P5_SRC = 'https://cdn.jsdelivr.net/npm/p5@1.11.2/lib/p5.min.js';
 
-        const result = await WebAssembly.instantiateStreaming(fetch(wasmFilePath), go.importObject);
+	const loadP5 = () => {
+		window.artP5Loading ??= new Promise((resolve, reject) => {
+			const script = document.createElement('script');
+			script.src = P5_SRC;
+			script.onload = () => {
+				window.p5.prototype.registerMethod('init', function () {
+					window.artSketches.push(this);
+				});
+				resolve();
+			};
+			script.onerror = () => {
+				window.artP5Loading = undefined;
+				reject(new Error(`Could not load ${P5_SRC}`));
+			};
+			document.head.appendChild(script);
+		});
+		return window.artP5Loading;
+	};
 
-        await go.run(result.instance);
-	}
+	const stopSketches = () => {
+		for (const sketch of window.artSketches.splice(0)) sketch.remove();
+	};
 
-    const init = async () => {
+	const run = async (container) => {
+		const go = new Go();
+		const [result] = await Promise.all([
+			WebAssembly.instantiateStreaming(fetch(wasmFilePath), go.importObject),
+			loadP5(),
+		]);
+		// 読み込み中に別のページへ移っていたら始めない
+		if (!container.isConnected) return;
+		stopSketches();
+		go.run(result.instance);
+	};
 
+	const init = () => {
+		window.artSketches ??= [];
+
+		// swup はページを読み直さないので、離れるときに自分で止める
+		if (!window.artStopsOnLeave) {
+			const bindSwup = () => window.swup.hooks.on('visit:start', stopSketches);
+			if (window.swup?.hooks) bindSwup();
+			else document.addEventListener('swup:enable', bindSwup);
+			window.artStopsOnLeave = true;
+		}
+
+		const container = document.getElementById('canvas-detail');
 		const generateButton = document.getElementById('generate-button');
 
-		generateButton.addEventListener('click', ()=>{
-            run();
+		generateButton.addEventListener('click', async () => {
+			generateButton.disabled = true;
+			try {
+				await run(container);
+			} finally {
+				generateButton.disabled = false;
+			}
 		});
 
 		generateButton.click();
@@ -126,6 +171,12 @@ const wasmFilePath = `/wasm/${art.language}_${art.name}.wasm`
 		align-items: center;
         border-radius: 12px;
         margin: auto;
+    }
+
+    /* キャンバスは Go が作るので、Astro のスコープの外から当てる */
+    #canvas-detail :global(canvas) {
+        max-width: 100%;
+        height: auto !important;
     }
 
     .artwork-canvas {
