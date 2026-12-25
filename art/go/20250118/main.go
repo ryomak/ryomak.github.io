@@ -99,7 +99,7 @@ func draw(p *p5go.Canvas) {
 	generate()
 }
 
-func mousePressed(p *p5go.Canvas) {
+func mousePressed(p *p5go.Canvas, _ p5go.MouseEvent) {
 	randomizeBoard()
 }
 

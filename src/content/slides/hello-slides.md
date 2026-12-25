@@ -56,7 +56,7 @@ func main() {
 
 ---
 
-![retro game art](/art/go/retro_game/art.gif)
+![sharingan art](/art/go/sharingan/art.gif)
 
 ---
 

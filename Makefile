@@ -27,7 +27,7 @@ clean:
 
 # wasm_exec.jsのコピー
 $(WASM_DIR)/wasm_exec.js:
-	cp $$(go env GOROOT)/misc/wasm/wasm_exec.js $(WASM_DIR)/
+	cp $$(go env GOROOT)/lib/wasm/wasm_exec.js $(WASM_DIR)/
 
 update-all:
 	yarn build

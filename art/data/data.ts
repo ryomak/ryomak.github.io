@@ -22,34 +22,29 @@ export const arts: Data[] = [
 	},
 	{
 		language: "go",
-		name: "20250201",
-		at: "2025-02-01",
+		name: "sharingan",
+		at: "2026-12-25",
 	},
 	{
 		language: "go",
-		name: "20250202",
-		at: "2025-02-02",
+		name: "particle_text",
+		at: "2026-12-25",
 	},
 	{
 		language: "go",
-		name: "20250209",
-		at: "2025-02-09",
+		name: "starry_night",
+		at: "2026-12-25",
 	},
 	{
 		language: "go",
-		name: "retro_game",
-		at: "2025-08-07"
+		name: "glass",
+		at: "2026-12-25",
 	},
 	{
 		language: "go",
-		name: "personality_world",
-		at: "2025-08-08"
+		name: "lake_of_lights",
+		at: "2026-12-25",
 	},
-	{
-		language: "go",
-		name: "heart_and_keyblade",
-		at: "2026-02-16"
-	}
 ];
 
 export function getArtWasm(a: Data) {

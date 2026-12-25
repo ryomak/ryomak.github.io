@@ -228,7 +228,7 @@ drawLabel(p) // 回転の影響を受けない
 
 ---
 
-![p5go retro game art](/art/go/retro_game/art.gif)
+![p5go sharingan art](/art/go/sharingan/art.gif)
 
 ---
 
