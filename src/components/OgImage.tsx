@@ -9,8 +9,10 @@ import sharp from 'sharp'
 export interface OgCard {
   title: string
   description?: string
-  /** Drawn large above the title; its pastel color becomes the backdrop */
+  /** Drawn large above the title */
   emoji: string
+  /** Defaults to the emoji's pastel color */
+  backdrop?: string
   /** Small label in the top right corner, e.g. "Blog" */
   label?: string
   /** Shown bottom right, e.g. the publish date */
@@ -22,7 +24,7 @@ export interface OgCard {
 /** Same colors as the site, see src/layouts/MainGridLayout.astro */
 const colors = {
   panel: '#fffdf6',
-  surface: '#f7f2e3',
+  jade: '#007a63',
   ink: '#3b3a36',
   muted: '#716e64',
 }
@@ -80,7 +82,7 @@ export async function getOgImage(card: OgCard): Promise<Buffer> {
         height: '100%',
         display: 'flex',
         padding: MARGIN,
-        backgroundColor: getTileColor(card.emoji),
+        backgroundColor: card.backdrop ?? getTileColor(card.emoji),
         color: colors.ink,
         fontFamily: 'Latin, Japanese',
       }}
@@ -126,8 +128,8 @@ export async function getOgImage(card: OgCard): Promise<Buffer> {
                 style={{
                   padding: '8px 26px 10px',
                   borderRadius: 999,
-                  backgroundColor: colors.surface,
-                  color: colors.muted,
+                  backgroundColor: colors.jade,
+                  color: colors.panel,
                   fontSize: 26,
                 }}
               >
