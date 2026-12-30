@@ -3,8 +3,11 @@
  *
  * The markup is already a list of <section class="slide"> inside a fixed-size
  * stage; this only decides which one is visible, how big the stage is drawn,
- * and what the keyboard does.
+ * and what the keyboard does. Clicks within a slide are in deck-steps.ts, the
+ * animation between two states in deck-morph.ts.
  */
+import { morphSlides, morphStep, settle, sharesKeys, snapshot } from './deck-morph'
+import { createSlideSteps } from './deck-steps'
 
 const STAGE_W = 1280
 const STAGE_H = 720
@@ -30,16 +33,25 @@ if (deck && stage) {
   if (totalEl) totalEl.textContent = String(total)
 
   const clamp = (n: number) => Math.min(Math.max(n, 0), total - 1)
-  const fromHash = () => clamp((Number.parseInt(location.hash.slice(1), 10) || 1) - 1)
+  // "#3" is the third slide, "#3.2" the same slide after two clicks
+  const fromHash = () => {
+    const [slide, step] = location.hash.slice(1).split('.')
+    return { slide: clamp((Number.parseInt(slide, 10) || 1) - 1), step: Number.parseInt(step, 10) || 0 }
+  }
   const titleFor = (slide: HTMLElement, i: number) =>
     slide.querySelector('h1, h2, h3')?.textContent?.trim() || `Slide ${i + 1}`
 
-  let index = fromHash()
+  const steps = slides.map(createSlideSteps)
+  const initial = fromHash()
+  let index = initial.slide
+  steps[index]?.set(initial.step)
   let overview = false
   let thumbsOpen = false
 
   slides.forEach((slide, i) => {
-    slide.classList.toggle('has-image', !!slide.querySelector('img'))
+    // the text-left / image-right layout is for plain markdown slides
+    const custom = !!slide.querySelector('.deck-full, astro-island, [data-step], [data-frame]')
+    slide.classList.toggle('has-image', !custom && !!slide.querySelector('img'))
     slide.classList.toggle('is-image-only', slide.querySelectorAll('img').length === 1 && !slide.textContent?.trim())
     slide.style.setProperty('--slide-no', String(i + 1))
   })
@@ -156,17 +168,71 @@ if (deck && stage) {
       button.setAttribute('aria-current', i === index ? 'true' : 'false')
     })
     if (currentEl) currentEl.textContent = String(index + 1)
-    if (progress) progress.style.setProperty('--deck-progress', String(total <= 1 ? 1 : index / (total - 1)))
+    if (progress) {
+      const { current, last } = steps[index] ?? { current: 0, last: 0 }
+      const position = index + current / (last + 1)
+      progress.style.setProperty('--deck-progress', String(total <= 1 ? 1 : Math.min(position / (total - 1), 1)))
+    }
     if (currentTitleEl) currentTitleEl.textContent = titleFor(slides[index], index)
     if (nextTitleEl) nextTitleEl.textContent = index + 1 < total ? titleFor(slides[index + 1], index + 1) : 'End'
   }
 
-  function go(next: number, push = true) {
+  /** Tells components on a slide (see useDeckStep) that its state changed. */
+  const notify = (i: number) => slides[i]?.dispatchEvent(new CustomEvent('deck:change'))
+
+  function go(next: number, step = 0, push = true) {
     const target = clamp(next)
-    if (target === index) return
+    const targetStep = Math.min(Math.max(step, 0), steps[target]?.last ?? 0)
+    if (target === index && targetStep === steps[index]?.current) return
+
+    settle()
+    const previous = index
+    const scale = stage.getBoundingClientRect().width / stage.offsetWidth
+    const before = overview ? new Map() : snapshot(slides[previous])
+    const appeared = steps[target].set(targetStep)
     index = target
-    if (push) history.replaceState(null, '', `#${index + 1}`)
+    if (push) history.replaceState(null, '', `#${index + 1}${targetStep > 0 ? `.${targetStep}` : ''}`)
+
+    const morphing = target !== previous && sharesKeys(slides[target], before)
+    // the slide's own enter/leave transition would fight the morph
+    stage.classList.toggle('is-morphing', morphing)
     render()
+    notify(previous)
+    if (target !== previous) notify(target)
+
+    if (overview) return
+    if (morphing) morphSlides(slides[previous], slides[target], before, scale)
+    else if (target === previous) morphStep(slides[target], appeared, before, scale)
+  }
+
+  function forward() {
+    const { current, last } = steps[index]
+    if (current < last) go(index, current + 1)
+    else if (index + 1 < total) go(index + 1)
+  }
+
+  function back() {
+    const { current } = steps[index]
+    if (current > 0) go(index, current - 1)
+    else if (index > 0) go(index - 1, steps[index - 1].last)
+  }
+
+  /** Overview and print show every slide complete; `restore` undoes it. */
+  let saved: number[] | undefined
+  function completeAll() {
+    settle()
+    saved ??= steps.map(s => s.current)
+    steps.forEach((s, i) => {
+      s.set(s.last)
+      notify(i)
+    })
+  }
+  function restore() {
+    saved?.forEach((step, i) => {
+      steps[i].set(step)
+      notify(i)
+    })
+    saved = undefined
   }
 
   /* ---------------------------------------------------------------- layout */
@@ -193,6 +259,8 @@ if (deck && stage) {
   /* --------------------------------------------------------------- overview */
   function toggleOverview(force?: boolean) {
     overview = force ?? !overview
+    if (overview) completeAll()
+    else restore()
     deck.classList.toggle('is-overview', overview)
     fit()
     render()
@@ -202,8 +270,22 @@ if (deck && stage) {
   }
 
   /* -------------------------------------------------------------- keyboard */
+  // a slide's own controls keep their keys, clicks and drags
+  const FIELDS = 'input, textarea, select, [contenteditable]:not([contenteditable="false"])'
+  const CONTROLS = `${FIELDS}, a, button, label, summary, [role="button"], [data-interactive]`
+
   document.addEventListener('keydown', e => {
-    if (e.metaKey || e.ctrlKey || e.altKey) return
+    if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return
+    const target = e.target as HTMLElement
+    if (target.closest?.('.slide')) {
+      if (e.key === 'Escape' && target.closest(CONTROLS)) {
+        // hands the arrow keys back to the deck
+        target.blur()
+        return
+      }
+      if (target.closest(FIELDS)) return
+      if (e.key === ' ' && target.closest('a, button, summary, [role="button"]')) return
+    }
     switch (e.key) {
       case 'ArrowRight':
       case 'PageDown':
@@ -211,13 +293,13 @@ if (deck && stage) {
       case 'j':
         e.preventDefault()
         if (overview) toggleOverview(false)
-        else go(index + 1)
+        else forward()
         break
       case 'ArrowLeft':
       case 'PageUp':
       case 'k':
         e.preventDefault()
-        go(index - 1)
+        back()
         break
       case 'Home':
         e.preventDefault()
@@ -264,12 +346,12 @@ if (deck && stage) {
   /* ------------------------------------------------------- pointer / touch */
   deck.addEventListener('click', e => {
     const target = e.target as HTMLElement
-    if (target.closest('a, button, input, textarea, select, code, pre, .mermaid')) return
+    if (target.closest(`${CONTROLS}, code, pre, .mermaid`)) return
     if (overview) {
       const slide = target.closest<HTMLElement>('.slide')
       if (slide) {
-        go(slides.indexOf(slide))
         toggleOverview(false)
+        go(slides.indexOf(slide))
       }
       return
     }
@@ -277,11 +359,12 @@ if (deck && stage) {
     // swiping and the on-screen arrows cover navigation there
     if (portrait.matches) return
     // tapping the left third goes back, anything else advances
-    go(e.clientX < window.innerWidth / 3 ? index - 1 : index + 1)
+    if (e.clientX < window.innerWidth / 3) back()
+    else forward()
   })
 
-  document.querySelector('[data-deck-prev]')?.addEventListener('click', () => go(index - 1))
-  document.querySelector('[data-deck-next]')?.addEventListener('click', () => go(index + 1))
+  document.querySelector('[data-deck-prev]')?.addEventListener('click', back)
+  document.querySelector('[data-deck-next]')?.addEventListener('click', forward)
   document.querySelector('[data-deck-overview]')?.addEventListener('click', () => toggleOverview())
   document.querySelector('[data-deck-thumbs-toggle]')?.addEventListener('click', () => toggleThumbs())
   document.querySelector('[data-deck-thumbs-close]')?.addEventListener('click', () => toggleThumbs(false))
@@ -289,18 +372,31 @@ if (deck && stage) {
   document.querySelector('[data-deck-print]')?.addEventListener('click', () => window.print())
   document.querySelector('[data-deck-help-toggle]')?.addEventListener('click', () => help?.toggleAttribute('hidden'))
 
-  let touchX = 0
-  deck.addEventListener('touchstart', e => { touchX = e.changedTouches[0].clientX }, { passive: true })
+  let touchX: number | undefined
+  deck.addEventListener('touchstart', e => {
+    const onControl = (e.target as HTMLElement).closest(`${FIELDS}, [data-interactive]`)
+    touchX = onControl ? undefined : e.changedTouches[0].clientX
+  }, { passive: true })
   deck.addEventListener('touchend', e => {
+    if (touchX === undefined) return
     const dx = e.changedTouches[0].clientX - touchX
-    if (Math.abs(dx) > 60) go(index + (dx < 0 ? 1 : -1))
+    if (Math.abs(dx) <= 60) return
+    if (dx < 0) forward()
+    else back()
   }, { passive: true })
 
   window.addEventListener('resize', fit)
   window.addEventListener('orientationchange', fit)
   document.addEventListener('fullscreenchange', renderFullscreenState)
   portrait.addEventListener('change', fit)
-  window.addEventListener('hashchange', () => go(fromHash(), false))
+  window.addEventListener('hashchange', () => {
+    const { slide, step } = fromHash()
+    go(slide, step, false)
+  })
+  window.addEventListener('beforeprint', completeAll)
+  window.addEventListener('afterprint', () => {
+    if (!overview) restore()
+  })
 
   const started = Date.now()
   window.setInterval(() => {

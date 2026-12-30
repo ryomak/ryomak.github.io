@@ -1,0 +1,80 @@
+/* Styles behind the components in src/components/deck. */
+
+/* --------------------------------------------------------- steps and frames */
+.slide [data-step].is-off {
+  visibility: hidden;
+}
+.slide [data-frame].is-off {
+  display: none;
+}
+.deck-frame {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+/* ------------------------------------------------------------------- layout */
+.deck-full {
+  position: absolute;
+  inset: 0;
+}
+
+/* -------------------------------------------------------------------- morph */
+.deck-stage.is-morphing .slide {
+  transform: none;
+  transition: none;
+}
+.deck-k {
+  display: inline-block;
+}
+.deck-glyph {
+  font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
+}
+
+/* ----------------------------------------------------------------- callouts */
+.deck-callout {
+  position: relative;
+  display: inline-block;
+}
+.deck-callout-text {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 14px);
+  z-index: 2;
+  padding: 0.5rem 0.9rem;
+  border-radius: 6px;
+  background: var(--deck-accent);
+  color: var(--deck-bg);
+  font-family: 'Roboto', 'Noto Sans JP', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.deck-callout-text::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 8px);
+  top: 100%;
+  border: 8px solid transparent;
+  border-top-color: var(--deck-accent);
+  border-bottom: 0;
+}
+.deck-callout-text.is-below {
+  top: calc(100% + 14px);
+  bottom: auto;
+}
+.deck-callout-text.is-below::after {
+  top: auto;
+  bottom: 100%;
+  border: 8px solid transparent;
+  border-top: 0;
+  border-bottom-color: var(--deck-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide {
+    transition: none;
+  }
+}

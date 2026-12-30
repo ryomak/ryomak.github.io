@@ -8,6 +8,9 @@
  * It runs on mdast (before rehype), which is what keeps the rest of the
  * pipeline — katex, admonitions, link cards, syntax highlighting — working
  * inside slides exactly as it does in posts.
+ *
+ * In an .mdx deck, `import` / `export` statements stay at the top level: they
+ * are module code, not slide content, and MDX rejects them inside an element.
  */
 export function remarkSlides() {
   return (tree, file) => {
@@ -15,6 +18,7 @@ export function remarkSlides() {
     if (!frontmatter || frontmatter.slides !== true) return
 
     const slides = []
+    const esm = []
     let current = []
 
     const flush = () => {
@@ -35,6 +39,10 @@ export function remarkSlides() {
     }
 
     for (const node of tree.children) {
+      if (node.type === 'mdxjsEsm') {
+        esm.push(node)
+        continue
+      }
       if (node.type === 'thematicBreak') {
         flush()
         continue
@@ -43,7 +51,7 @@ export function remarkSlides() {
     }
     flush()
 
-    tree.children = slides
+    tree.children = [...esm, ...slides]
     frontmatter.slideCount = slides.length
   }
 }

@@ -1,0 +1,11 @@
+---
+/** Appears on a click and stays. Its space is reserved from the start. */
+interface Props {
+  /** Click it appears on, or a range such as "2-3". Defaults to the next click. */
+  at?: number | string
+  class?: string
+}
+const { at = '', class: className } = Astro.props
+---
+
+<div class={className} data-step={at}><slot /></div>

@@ -1,0 +1,10 @@
+---
+/** The whole 1280x720 stage, without the slide's padding or centering. */
+interface Props {
+  class?: string
+  style?: string
+}
+const { class: className, style } = Astro.props
+---
+
+<div class:list={['deck-full', className]} style={style}><slot /></div>

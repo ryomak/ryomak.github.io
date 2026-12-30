@@ -1,0 +1,26 @@
+---
+/**
+ * Text split into one keyed element per character (`k0`, `k1`, ...), so each
+ * character can move on its own.
+ */
+interface Props {
+  k: string
+  text: string
+  /** Key(s) the characters come out of; a list is cycled through. */
+  from?: string | string[]
+  /** Delay between characters, in ms. */
+  stagger?: number
+  class?: string
+}
+const { k, text, from, stagger = 0, class: className } = Astro.props
+const sources = from === undefined ? [] : [from].flat()
+---
+
+{[...text].map((char, i) => (
+  <span
+    class:list={['deck-k', 'deck-glyph', className]}
+    data-k={`${k}${i}`}
+    data-from={sources.length > 0 ? sources[i % sources.length] : undefined}
+    data-delay={stagger > 0 ? i * stagger : undefined}
+  >{char === ' ' ? '\u00a0' : char}</span>
+))}

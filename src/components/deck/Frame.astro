@@ -1,0 +1,11 @@
+---
+/** One state of a slide. Consecutive frames replace each other, one per click. */
+interface Props {
+  /** Click it is shown on, or a range such as "2-3". Defaults to one click after the previous frame. */
+  at?: number | string
+  class?: string
+}
+const { at = '', class: className } = Astro.props
+---
+
+<div class:list={['deck-frame', className]} data-frame={at}><slot /></div>

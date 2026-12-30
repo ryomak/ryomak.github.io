@@ -1018,6 +1018,8 @@
     top: 50%;
     width: var(--deck-w);
     height: var(--deck-h);
+    /* a light theme's dark text would vanish on the black letterbox */
+    background: var(--deck-bg);
   }
   .slide {
     justify-content: center;
