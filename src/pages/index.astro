@@ -5,7 +5,7 @@ import { getSortedDecks } from '@utils/deck-utils'
 import { i18n } from '../i18n/translation'
 import I18nKey from '../i18n/i18nKey'
 import { profileConfig } from '../config'
-import { nowLead, writings } from '@components/home/data'
+import { writings } from '@components/home/data'
 import { menuItems } from '@components/home/menu/items'
 import '../styles/home-menu.css'
 
@@ -16,7 +16,7 @@ const decks = (await getSortedDecks()).slice(0, 3)
     <section class="menu" data-menu data-state="static">
       <header class="menu-head">
         <h1>{profileConfig.name}</h1>
-        <p>{profileConfig.bio}。{nowLead}</p>
+        <p>{profileConfig.bio}</p>
       </header>
       <div class="menu-stage">
         <canvas data-menu-canvas aria-hidden="true"></canvas>

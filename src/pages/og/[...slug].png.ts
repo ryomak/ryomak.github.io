@@ -2,6 +2,7 @@ import { getCollection } from 'astro:content'
 import { profileConfig, siteConfig } from '@/config'
 import { type OgCard, getOgImage } from '@components/OgImage'
 import { DEFAULT_POST_EMOJI, DEFAULT_SLIDE_EMOJI } from '@constants/constants'
+import { JADE_TILE } from '@utils/emoji-utils'
 import { OG_DEFAULT_KEY, ogKey, ogSections } from '@utils/og-utils'
 import type { APIContext } from 'astro'
 import { arts, getArtWasmName } from '../../../art/data/data'
@@ -18,11 +19,16 @@ export async function getStaticPaths() {
   const cards: [key: string, card: OgCard][] = [
     [
       OG_DEFAULT_KEY,
-      { title: siteConfig.title, description: profileConfig.bio, emoji: '👋' },
+      {
+        title: siteConfig.title,
+        description: profileConfig.bio,
+        emoji: '👋',
+        backdrop: JADE_TILE,
+      },
     ],
     ...Object.entries(ogSections).map(([name, card]): [string, OgCard] => [
       ogKey.section(name),
-      card,
+      { ...card, backdrop: JADE_TILE },
     ]),
     ...posts.map(({ slug, data }): [string, OgCard] => [
       ogKey.post(slug),

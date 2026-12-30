@@ -27,10 +27,8 @@ export const siteConfig: SiteConfig = {
 
 export const navBarConfig: NavBarConfig = {
   links: [
-    LinkPreset.Home,
     LinkPreset.Archive,
     LinkPreset.Blog,
-    LinkPreset.Works,
     LinkPreset.Art,
     {
       name: 'Slides',
