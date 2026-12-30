@@ -1,8 +1,7 @@
 ---
 import MainGridLayout from '../layouts/MainGridLayout.astro'
 import EntryRow from '@components/EntryRow.astro'
-import { DEFAULT_SLIDE_EMOJI } from '@constants/constants'
-import { getCollection } from 'astro:content'
+import { getSortedDecks } from '@utils/deck-utils'
 import { i18n } from '../i18n/translation'
 import I18nKey from '../i18n/i18nKey'
 import { profileConfig } from '../config'
@@ -10,9 +9,7 @@ import { nowLead, writings } from '@components/home/data'
 import { menuItems } from '@components/home/menu/items'
 import '../styles/home-menu.css'
 
-const decks = (await getCollection('slides', ({ data }) => !data.draft))
-  .sort((a, b) => b.data.published.valueOf() - a.data.published.valueOf())
-  .slice(0, 3)
+const decks = (await getSortedDecks()).slice(0, 3)
 ---
 <MainGridLayout title={i18n(I18nKey.home)} description={profileConfig.bio}>
   <div class="home">
@@ -45,13 +42,14 @@ const decks = (await getCollection('slides', ({ data }) => !data.draft))
         <h2 id="home-decks">スライド</h2>
         <a href="/slides/">すべて見る</a>
       </div>
-      {decks.map(({ slug, data }) => (
+      {decks.map(deck => (
         <EntryRow
-          href={`/slides/${slug}/`}
-          emoji={data.emoji ?? DEFAULT_SLIDE_EMOJI}
-          title={data.title}
-          published={data.published}
-          description={data.description}
+          href={deck.href}
+          emoji={deck.emoji}
+          title={deck.title}
+          published={deck.published}
+          description={deck.description}
+          external={deck.external}
           noSwup
         />
       ))}
