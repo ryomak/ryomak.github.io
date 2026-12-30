@@ -1,0 +1,79 @@
+---
+/** Layered paper scenery behind a card. Each layer is its own sheet, so it can rise by itself. */
+import { edge, forest, hill, rand, star } from './cut'
+
+interface Props {
+  name: 'night' | 'forest' | 'snow' | 'dusk' | 'room' | 'plain'
+  /** a big moon: its centre and radius */
+  moon?: [number, number, number]
+  /** no trees in the middle distance, for cards with text there */
+  calm?: boolean
+  /** y of the snow in front, where the story line is written */
+  ground?: number
+}
+const { name, moon, calm = false, ground = 578 } = Astro.props
+
+const PALETTES = {
+  night: ['#1f3247', '#34506a', '#2a4a56', '#1f3d40'],
+  forest: ['#2b5146', '#3c6a5a', '#27493f', '#1b362f'],
+  snow: ['#dfe5dc', '#c5d3ca', '#94b0a2', '#5f8878'],
+  dusk: ['#e6bd9c', '#d49b7e', '#a8685a', '#6a4a4c'],
+  room: ['#9c3b2e', '', '', ''],
+  plain: ['#ecdcbd', '#e2cda6', '', ''],
+}
+const [sky, far, mid, near] = PALETTES[name]
+const seed = name.length * 13 + ground
+const midEdge = edge(ground - 62, 18, seed + 2)
+const nearEdge = edge(ground - 22, 10, seed + 4)
+const layers = [
+  far && { d: hill(ground - 118, 26, seed), fill: far },
+  mid && {
+    d:
+      hill(ground - 62, 18, seed + 2) +
+      (calm ? '' : forest(midEdge, 15, 120, seed)),
+    fill: mid,
+  },
+  near && {
+    d:
+      hill(ground - 22, 10, seed + 4) +
+      (calm ? '' : forest(nearEdge, 9, 96, seed + 9)),
+    fill: near,
+  },
+  { d: hill(ground, 7, seed + 6), fill: '#f7f0e1' },
+].filter(Boolean) as { d: string; fill: string }[]
+const starry = name === 'night' || name === 'forest'
+const stars = Array.from({ length: 26 }, (_, i) =>
+  star(
+    60 + rand(i + seed) * 1160,
+    60 + rand(i + seed + 40) * 330,
+    3 + rand(i + seed + 80) * 6,
+    4,
+    0.3,
+  ),
+).join('')
+const wallpaper = Array.from({ length: 84 }, (_, i) =>
+  star(
+    70 + (i % 14) * 88 + (Math.floor(i / 14) % 2) * 44,
+    80 + Math.floor(i / 14) * 84,
+    9,
+    4,
+    0.34,
+  ),
+).join('')
+---
+
+<div class="kami-scene" style={`background:${sky}`} aria-hidden="true">
+  {moon && (
+    <svg class="kami-sheet kami-bigmoon" viewBox="0 0 1280 720">
+      <circle cx={moon[0]} cy={moon[1]} r={moon[2] * 1.34} fill="#2a4259" />
+      <circle cx={moon[0]} cy={moon[1]} r={moon[2] * 1.16} fill="#3d5a73" />
+      <circle cx={moon[0]} cy={moon[1]} r={moon[2]} fill="#f3e6c8" />
+    </svg>
+  )}
+  {starry && <svg class="kami-stars" viewBox="0 0 1280 720"><path d={stars} fill="#e9cf93" /></svg>}
+  {name === 'room' && <svg class="kami-stars is-still" viewBox="0 0 1280 720"><path d={wallpaper} fill="#b5574a" /></svg>}
+  <slot />
+  {layers.map(({ d, fill }, i) => (
+    <svg class="kami-sheet kami-rise-up" style={`--i:${i}`} viewBox="0 0 1280 720"><path d={d} fill={fill} /></svg>
+  ))}
+</div>

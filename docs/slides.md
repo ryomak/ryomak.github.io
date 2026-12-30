@@ -51,12 +51,14 @@ export default function Demo() {
 
 ## 紙芝居テーマ
 
-`theme: kamishibai` にすると、雪の夜に置いた木の舞台の中で、紙を横に引き抜いてめくります。例は `src/content/slides/emv-agentic-commerce.mdx` です。
+`theme: kamishibai` にすると、画面全体が切り絵の一枚絵になり、紙を横に引き抜いてめくります。例は `src/content/slides/emv-agentic-commerce.mdx` です。
 
-- 1 枚を `<Full class="kami-cream">` で囲みます。背景は `kami-cream` / `kami-snow` / `kami-green` / `kami-red` / `kami-night`。絵を置けるのは 1100x562 です。
-- `<p class="kami-say">` は下の語りの帯、`<Chara who="santa" />` は登場人物（santa, reindeer, owl, bear, snowman, sleigh）です。
-- 出てくる動きは `pop` / `rise` / `drop` / `slide-in` / `walk`、ゆれは `bob` / `swing` のクラスで付けます。
-- 最後の紙に `<span data-step="1" data-finale></span>` を置くと、もう 1 クリックで扉が閉じて「おしまい」になります。
+- 1 枚を `<Full>` で囲み、最初に `<Scene name="night" />` で背景を敷きます。`night` / `forest` / `snow` / `dusk` / `room` / `plain` があり、`moon={[x, y, 半径]}` で月、`ground={y}` で雪の高さ、`calm` で木なしになります。座標は 1280x720 です。
+- `<h2>` は右端の縦書きの題です。長い題は `<br />` で 2 行にします。暗い背景では `class="on-dark"` を付けます。
+- `<p class="kami-say">` は下の雪に載る語りです。`<small>` を中に入れると注記になります。
+- `<Chara who="santa" />` は登場人物（santa, reindeer, owl, bear, snowman, sleigh）で、`left` / `top` / `width` で置きます。
+- 出てくる動きは `pop` / `rise` / `drop` / `walk`、ゆれは `bob` / `swing` のクラスで付けます。`kami-row` の子は順番に出ます。
+- 最後の紙に `<span data-step="1" data-finale></span>` を置くと、もう 1 クリックで幕が閉じて「おしまい」になります。
 
 ## 操作と URL
 

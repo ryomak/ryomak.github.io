@@ -4,11 +4,11 @@ import { useDeckStep } from '../useDeckStep'
 const PER_PURCHASE = 5000
 const TOTAL = 10000
 const ITEMS = [
-  { icon: '🧱', name: 'つみき', shop: 'もみの木トイ', price: 4000 },
-  { icon: '🎵', name: 'オルゴール', shop: 'こぐま商店', price: 4500 },
-  { icon: '📚', name: 'えほん', shop: 'ゆきの本屋', price: 3000 },
-  { icon: '🤖', name: '巨大ロボ', shop: 'もみの木トイ', price: 8000 },
-  { icon: '🧦', name: 'なぞの靴下', shop: 'きつね屋', price: 1000 },
+  { name: 'つみき', shop: 'もみの木トイ', price: 4000 },
+  { name: 'オルゴール', shop: 'こぐま商店', price: 4500 },
+  { name: 'えほん', shop: 'ゆきの本屋', price: 3000 },
+  { name: '巨大ロボ', shop: 'もみの木トイ', price: 8000 },
+  { name: 'なぞの靴下', shop: 'きつね屋', price: 1000 },
 ]
 const ALLOWED = ['もみの木トイ', 'こぐま商店', 'ゆきの本屋']
 const yen = (n: number) => `¥${n.toLocaleString('ja-JP')}`
@@ -74,7 +74,6 @@ export default function OtsukaiLedger() {
         <div className='kami-ledger-items'>
           {ITEMS.map(item => (
             <button type='button' key={item.name} onClick={() => buy(item)}>
-              <i>{item.icon}</i>
               <span>
                 {item.name}
                 <small>{item.shop}</small>
@@ -128,10 +127,10 @@ export default function OtsukaiLedger() {
         </ul>
         <p className={`kami-ledger-verdict${broken ? ' is-broken' : ''}`}>
           {broken
-            ? 'どの店でも署名は正しいのに、約束は破れた'
+            ? '署名はどれも正しいのに、約束は破れた'
             : shared
-              ? '合計と取り消しを、どの店からも確かめられる'
-              : '各店が見られるのは、署名された約束と自分の注文だけ'}
+              ? '合計と取り消しを、みんなで確かめられる'
+              : '店に見えるのは、約束と自分の注文だけ'}
         </p>
       </div>
     </div>

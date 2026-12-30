@@ -1,10 +1,12 @@
 ---
 /**
- * The wooden theatre the cards sit in: frame, garland, two doors.
- * The slot is the deck itself; everything around it is decoration and lets
- * clicks through.
+ * The paper-cut theatre around the cards: two sheets with a hand-cut opening,
+ * evergreen in the corners, and a curtain that opens on the first card.
+ * The slot is the deck itself; the rest is decoration and lets clicks through.
  */
-import '@fontsource/m-plus-rounded-1c/700.css'
+import '@fontsource/kaisei-decol/700.css'
+import '@fontsource/zen-maru-gothic/700.css'
+import { mat, rand, sprig, star } from './cut'
 import './kamishibai.css'
 
 interface Props {
@@ -12,69 +14,130 @@ interface Props {
 }
 const { title } = Astro.props
 
-// fixed pseudo-random numbers, so that every build draws the same garland
-const rand = (n: number) => {
-  const x = Math.sin(n * 127.1 + 11.7) * 43758.5453
-  return x - Math.floor(x)
-}
-const round = (n: number) => Math.round(n * 10) / 10
-// the cord hangs in five swags; bulbs sit on it
-const SWAGS = 5
-const LEFT = 48
-const SPAN = (1280 - LEFT * 2) / SWAGS
-const cord = Array.from({ length: SWAGS }, (_, i) => `M${LEFT + i * SPAN} 26q${SPAN / 2} 64 ${SPAN} 0`).join('')
-const COLORS = ['#ffd45e', '#ff6b5e', '#7fe0b0', '#8cc8ff']
-const bulbs = Array.from({ length: SWAGS * 5 }, (_, i) => {
-  const t = ((i % 5) + 0.5) / 5
-  return { x: round(LEFT + (Math.floor(i / 5) + t) * SPAN), y: round(26 + 128 * t * (1 - t)), color: COLORS[i % 4], delay: `${-(i % 4) * 0.6}s` }
-})
-const needles = Array.from({ length: 150 }, (_, i) => {
-  const t = i / 149
-  const x = LEFT + t * SPAN * SWAGS
-  const u = (t * SWAGS) % 1
-  const y = 26 + 128 * u * (1 - u)
-  return `M${round(x)} ${round(y)}l${round(rand(i) * 14 - 7)} ${i % 2 ? 13 : -11}`
-}).join('')
-const holly = [[74, 52, -20], [1206, 52, 20], [76, 648, 200], [1204, 648, 160]]
+const LEAF = [sprig(210, 9, 46, 9), sprig(170, 11, 30, 5), sprig(130, 7, 34, 8)]
+const GREENS = ['#4d7d6a', '#8fae98', '#c3a25e', '#2f5a4c']
+// [corner, sprigs as [shape, colour, angle, scale]]
+const CORNERS: [number, number, [number, number, number, number][]][] = [
+  [
+    30,
+    26,
+    [
+      [1, 1, 62, 1],
+      [0, 3, 78, 1],
+      [0, 0, 6, 1.1],
+      [1, 1, 22, 0.9],
+      [2, 2, 44, 0.9],
+      [2, 0, 96, 0.8],
+    ],
+  ],
+  [
+    1250,
+    26,
+    [
+      [1, 1, 118, 0.9],
+      [0, 3, 100, 0.8],
+      [0, 0, 172, 1],
+      [1, 1, 158, 0.9],
+      [2, 2, 138, 0.8],
+    ],
+  ],
+  [
+    26,
+    700,
+    [
+      [0, 3, -84, 0.8],
+      [1, 1, -60, 0.8],
+      [0, 0, -10, 0.8],
+      [2, 2, -36, 0.8],
+    ],
+  ],
+  [
+    1254,
+    700,
+    [
+      [0, 3, -98, 0.8],
+      [1, 1, -122, 0.8],
+      [0, 0, -168, 0.8],
+      [2, 2, -146, 0.8],
+    ],
+  ],
+]
+const BERRIES = [
+  [44, 44, 11],
+  [66, 34, 9],
+  [54, 64, 9],
+  [1236, 42, 10],
+  [1216, 32, 8],
+  [1228, 62, 8],
+  [42, 684, 9],
+  [60, 694, 7],
+  [1238, 684, 9],
+  [1222, 694, 7],
+]
+
+// a thread of small warm lights along the top
+const thread = (x: number) =>
+  30 + 34 * Math.sin((x / 1280) * Math.PI) ** 0.6 + 7 * Math.sin(x / 62)
+const threadPath = Array.from(
+  { length: 65 },
+  (_, i) => `${i ? 'L' : 'M'}${i * 20} ${thread(i * 20).toFixed(1)}`,
+).join('')
+const lights = Array.from({ length: 21 }, (_, i) => 100 + i * 54)
+const HANGING = [
+  [238, 88, 15],
+  [290, 68, 9],
+  [340, 80, 12],
+]
+const curtainStars = Array.from({ length: 40 }, (_, i) =>
+  star(
+    60 + (i % 5) * 140 + (Math.floor(i / 5) % 2) * 70,
+    60 + Math.floor(i / 5) * 86,
+    i % 3 ? 9 : 15,
+    4,
+    0.3,
+  ),
+).join('')
+const scallop = Array.from({ length: 10 }, () => 'q34 37 0 74').join('')
 ---
 
-<div class="kami-table" aria-hidden="true"></div>
-<div class="kami-board" aria-hidden="true"></div>
 <div class="kami-cards"><slot /></div>
 
 <div class="kami-front" aria-hidden="true">
-  <div class="kami-door is-left"><span class="kami-wreath"></span></div>
-  <div class="kami-door is-right"><span class="kami-wreath"></span></div>
-  <div class="kami-plate"><small>かみしばい</small><b class="is-start">{title}</b><b class="is-end">おしまい</b></div>
-  <div class="kami-frame"></div>
-  <svg class="kami-trim" viewBox="0 0 1280 720">
-    <path class="kami-snowcap" d="M50 40Q50 22 76 24Q200 8 330 22T640 18T960 22T1204 24Q1230 22 1230 40Q1214 58 1196 44Q1170 36 1150 46Q1124 58 1100 42Q900 34 760 42Q736 60 712 42Q560 34 420 42Q396 56 374 42Q250 36 180 44Q160 60 138 44Q104 36 84 48Q58 60 50 40Z" />
-    <path d={needles} stroke="#2f7d5b" stroke-width="7" stroke-linecap="round" fill="none" />
-    <path d={cord} stroke="#1e5a43" stroke-width="7" fill="none" />
-    {bulbs.map(b => (
-      <g transform={`translate(${b.x} ${b.y})`}>
-        <rect x="-4" y="0" width="8" height="8" rx="2" fill="#23423a" />
-        <circle class="kami-glow" cx="0" cy="17" r="19" fill={b.color} style={`animation-delay:${b.delay}`} />
-        <path class="kami-bulb" d="M-8 14Q-8 7 0 7Q8 7 8 14Q7 24 0 29Q-7 24-8 14Z" fill={b.color} style={`animation-delay:${b.delay}`} />
+  {['is-left', 'is-right'].map(side => (
+    <svg class:list={['kami-curtain', side]} viewBox="0 0 720 720">
+      <path d={`M0 -10H660${scallop}H0Z`} fill="#8f3024" /><path d={`M0 -10H630${scallop}H0Z`} fill="#a83a2c" />
+      <path d={curtainStars} fill="#c98a55" />
+    </svg>
+  ))}
+  <div class="kami-plate">
+    <span class="is-start">{title.split('と')[0]}と<br />{title.split('と').slice(1).join('と')}</span>
+    <span class="is-end">おしまい</span>
+  </div>
+
+  <svg class="kami-sheet" viewBox="0 0 1280 720"><path d={mat(574, 302, 2.6, 1)} fill="#2c5547" fill-rule="evenodd" /></svg>
+  <svg class="kami-sheet" viewBox="0 0 1280 720"><path d={mat(598, 322, 3.4, 4)} fill="#163029" fill-rule="evenodd" /></svg>
+  <svg class="kami-sheet kami-trim" viewBox="0 0 1280 720">
+    {HANGING.map(([x, y, r], i) => (
+      <g class="kami-hang" style={`--i:${i};transform-origin:${x}px 20px`}><path d={`M${x} 20V${y}`} stroke="#d9b36a" stroke-width="1.5" /><path d={star(x, y, r)} fill="#d9b36a" /></g>
+    ))}
+    <path d={threadPath} fill="none" stroke="#0e211c" stroke-width="2.5" />
+    {lights.map((x, i) => (
+      <g transform={`translate(${x} ${thread(x).toFixed(1)})`}>
+        <circle class="kami-glow" cx="0" cy="9" r="15" fill="#f6cf7a" style={`animation-delay:${(-rand(i) * 4).toFixed(1)}s`} />
+        <ellipse cx="0" cy="8" rx="4.5" ry="6.5" fill="#fbe6b0" />
       </g>
     ))}
-    {holly.map(([x, y, r]) => (
-      <g transform={`translate(${x} ${y}) rotate(${r})`}>
-        <path d="M0 0Q-12-20-32-14Q-30-24-48-24Q-46-6-30 2Q-16 8 0 0Z" fill="#2f7d5b" /><path d="M0 0Q12-20 32-14Q30-24 48-24Q46-6 30 2Q16 8 0 0Z" fill="#3d9670" />
-        <circle cx="-6" cy="4" r="8" fill="#d5383a" /><circle cx="8" cy="4" r="8" fill="#e8524d" /><circle cx="1" cy="-7" r="8" fill="#c42f33" />
-      </g>
-    ))}
-    <g class="kami-gift" transform="translate(230 706)"><path d="M-34-44H34V0H-34Z" fill="#d5383a" /><path d="M-7-44H7V0H-7Z" fill="#ffe9b8" /><path d="M0-44Q-26-70-28-52Q-26-42 0-44Q26-42 28-52Q26-70 0-44Z" fill="#f4bd3e" /></g>
-    <g class="kami-gift" transform="translate(294 706)"><path d="M-24-32H24V0H-24Z" fill="#3d9670" /><path d="M-24-20H24V-11H-24Z" fill="#fff3d6" /></g>
-    <g class="kami-gift" transform="translate(930 706)"><path d="M-30-50H30V0H-30Z" fill="#f4bd3e" /><path d="M-6-50H6V0H-6ZM-30-31H30V-20H-30Z" fill="#d5383a" /></g>
-    {[866, 350].map(x => (
-      <g transform={`translate(${x} 706)`}><path d="M-9-34H9V0H-9Z" fill="#fff8ec" /><circle class="kami-glow" cx="0" cy="-46" r="24" fill="#ffd45e" /><path class="kami-flame" d="M0-62Q10-48 0-37Q-10-48 0-62Z" fill="#ff9d3c" /></g>
-    ))}
+    {CORNERS.map(([x, y, sprigs]) => sprigs.map(([shape, color, angle, scale]) => (
+      <path d={LEAF[shape]} fill={GREENS[color]} transform={`translate(${x} ${y}) rotate(${angle}) scale(${scale})`} />
+    )))}
+    {BERRIES.map(([x, y, r]) => <circle cx={x} cy={y} r={r} fill="#b8412f" />)}
+    <path d={star(96, 92, 17)} fill="#e3bd72" /><path d={star(1172, 676, 13)} fill="#e3bd72" />
   </svg>
+  <div class="kami-grain"></div>
 </div>
 
 <script>
-  // the doors open once the first card is ready to be seen
+  // the curtain opens once the first card is ready to be seen
   const body = document.body
-  requestAnimationFrame(() => setTimeout(() => body.classList.add('is-doors-open'), 700))
+  requestAnimationFrame(() => setTimeout(() => body.classList.add('is-curtain-open'), 900))
 </script>

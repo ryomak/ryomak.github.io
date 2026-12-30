@@ -1,13 +1,11 @@
 ---
-/** Paper-cut cast of the kamishibai decks. Every figure is drawn in the same 200x240 box. */
+/** Paper-cut cast of the kamishibai decks. Every figure stands in the same 200x240 box. */
 interface Props {
   who: 'santa' | 'reindeer' | 'owl' | 'bear' | 'snowman' | 'sleigh'
-  /** closed eyes */
-  asleep?: boolean
   class?: string
   style?: string
 }
-const { who, asleep = false, class: className, style } = Astro.props
+const { who, class: className, style } = Astro.props
 const NAMES = {
   santa: 'サンタ',
   reindeer: 'トナカイロボ',
@@ -16,105 +14,92 @@ const NAMES = {
   snowman: 'ゆきだるま',
   sleigh: 'そり',
 }
-const eyes = (x1: number, x2: number, y: number) =>
-  asleep
-    ? `M${x1 - 6} ${y}q6 6 12 0M${x2 - 6} ${y}q6 6 12 0`
-    : `M${x1} ${y - 3}v6M${x2} ${y - 3}v6`
 ---
 
 <svg class:list={['kami-chara', `is-${who}`, className]} style={style} viewBox="0 0 200 240" role="img" aria-label={NAMES[who]}>
   {who === 'santa' && (
     <g>
-      <path d="M62 214h30v18H56q-2-12 6-18zM108 214h30q8 6 6 18h-36z" fill="#3b2a26" />
-      <path d="M42 218Q40 128 100 126Q160 128 158 218Z" fill="#d5383a" />
-      <path d="M90 128h20v92H90z" fill="#fff8ec" />
-      <path d="M43 180h114l1 18H42z" fill="#3b2a26" />
-      <rect x="86" y="177" width="28" height="24" rx="4" fill="#f4bd3e" />
-      <g class="kami-arm">
-        <path d="M150 146q28 2 30-26l-18-6q-4 14-18 14z" fill="#d5383a" />
-        <circle cx="172" cy="112" r="11" fill="#2f7d5b" />
-      </g>
-      <path d="M50 146q-24 12-16 40l18-2q0-16 10-22z" fill="#d5383a" />
-      <circle cx="42" cy="192" r="11" fill="#2f7d5b" />
-      <circle cx="100" cy="92" r="38" fill="#f9d3b4" />
-      <path d="M60 88Q58 148 100 152Q142 148 140 88Q128 106 100 100Q72 106 60 88Z" fill="#fff8ec" />
-      <path d="M82 108q18-12 36 0q-8 10-18 4q-10 6-18-4z" fill="#ece0cc" />
-      <circle cx="100" cy="99" r="7" fill="#ee9a84" />
-      <circle cx="76" cy="98" r="7" fill="#f3a99a" opacity=".7" /><circle cx="124" cy="98" r="7" fill="#f3a99a" opacity=".7" />
-      <path class="kami-eyes" d={eyes(85, 115, 86)} />
-      <path d="M60 68Q66 16 116 20Q154 26 160 62Q140 44 134 48L140 70Z" fill="#d5383a" />
-      <rect x="54" y="60" width="92" height="19" rx="9.5" fill="#fff8ec" />
-      <circle cx="160" cy="66" r="12" fill="#fff8ec" />
+      <path d="M66 226q-16 0-16 12h42v-12zM134 226q16 0 16 12h-42v-12z" fill="#2b2a2e" />
+      <path d="M50 146Q30 196 36 232H164Q170 196 150 146Z" fill="#8f3024" />
+      <path d="M36 216Q100 230 164 216V232H36Z" fill="#efe3ca" />
+      <path d="M46 162Q22 180 30 206L46 202Q48 184 58 176ZM154 162Q178 180 170 206L154 202Q152 184 142 176Z" fill="#a83a2c" />
+      <circle cx="37" cy="208" r="10" fill="#2f5a4c" /><circle cx="163" cy="208" r="10" fill="#2f5a4c" />
+      <path d="M50 122Q42 186 100 218Q158 186 150 122Z" fill="#fbf6ea" />
+      <path d="M72 158q2 20 14 32M128 158q-2 20-14 32M100 168v30" fill="none" stroke="#dfd2b6" stroke-width="3" stroke-linecap="round" />
+      <path d="M136 14C94 14 56 66 42 116Q100 138 158 116C152 78 142 46 128 30Q142 28 152 38Q152 20 136 14Z" fill="#b8412f" />
+      <path d="M70 92l4 7 7 4-7 4-4 7-4-7-7-4 7-4zM104 66l4 7 7 4-7 4-4 7-4-7-7-4 7-4zM130 92l4 7 7 4-7 4-4 7-4-7-7-4 7-4z" fill="#d9a45a" />
+      <circle cx="152" cy="42" r="10" fill="#fbf6ea" />
+      <path d="M36 110Q100 138 164 110L166 128Q100 158 34 128Z" fill="#fbf6ea" />
+      <path d="M100 156Q80 146 62 166Q84 176 100 164Q116 176 138 166Q120 146 100 156Z" fill="#efe3ca" />
+      <ellipse cx="100" cy="148" rx="13" ry="11" fill="#dd9a7c" />
     </g>
   )}
   {who === 'reindeer' && (
     <g>
-      <path d="M66 210h22v24H62zM112 210h22l4 24h-26z" fill="#6b432b" />
-      <path d="M48 214Q48 136 100 136Q152 136 152 214Z" fill="#a86f43" />
-      <rect x="74" y="164" width="52" height="38" rx="8" fill="#23423a" />
-      <path d="M82 183h10l5-9 7 18 5-9h9" fill="none" stroke="#8ff0c4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
-      <g fill="none" stroke="#6b432b" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M74 56Q58 40 56 16M62 36L42 30" /><path d="M126 56Q142 40 144 16M138 36L158 30" />
+      <path d="M64 204h11l-2 34h-8zM84 208h10v30h-9zM106 208h10l-1 30h-9zM125 204h11l-1 34h-8z" fill="#5a3b2d" />
+      <path d="M84 128Q82 154 62 170Q50 190 58 214Q100 226 142 214Q150 190 138 170Q118 154 116 128Z" fill="#8d5d41" />
+      <path d="M72 186l3 5 5 2-5 3-3 5-3-5-5-3 5-2zM128 186l3 5 5 2-5 3-3 5-3-5-5-3 5-2z" fill="#c99a70" />
+      <g fill="none" stroke="#5a3b2d" stroke-linecap="round" stroke-linejoin="round">
+        <path stroke-width="6" d="M88 66C78 52 54 50 48 18M112 66C122 52 146 50 152 18" /><path stroke-width="4.5" d="M62 46C50 46 36 40 32 26M74 54C70 42 72 32 78 22M138 46C150 46 164 40 168 26M126 54C130 42 128 32 122 22" />
       </g>
-      <g class="kami-led"><circle cx="56" cy="14" r="8" /><circle cx="42" cy="30" r="7" /><circle cx="144" cy="14" r="8" /><circle cx="158" cy="30" r="7" /></g>
-      <path d="M60 72Q34 60 30 78Q44 92 62 86zM140 72Q166 60 170 78Q156 92 138 86z" fill="#8c5a36" />
-      <path d="M58 86Q58 48 100 48Q142 48 142 86Q140 134 100 136Q60 134 58 86Z" fill="#a86f43" />
-      <ellipse cx="100" cy="112" rx="30" ry="22" fill="#e6c49c" />
-      <path class="kami-eyes" d={eyes(82, 118, 82)} />
-      <circle class="kami-nose" cx="100" cy="102" r="12" fill="#e8423f" /><circle cx="96" cy="98" r="3.5" fill="#fff" opacity=".85" />
-      <path d="M88 120q12 9 24 0" fill="none" stroke="#6b432b" stroke-width="4" stroke-linecap="round" />
-      <path d="M62 130q38 20 76 0l4 14q-42 22-84 0z" fill="#2f7d5b" /><path d="M118 144l20-4 6 34-18 4z" fill="#2f7d5b" />
+      <g class="kami-led"><circle cx="48" cy="16" r="5" /><circle cx="32" cy="24" r="4.5" /><circle cx="78" cy="20" r="4.5" /><circle cx="152" cy="16" r="5" /><circle cx="168" cy="24" r="4.5" /><circle cx="122" cy="20" r="4.5" /></g>
+      <path d="M80 82Q56 66 42 78Q56 98 80 94ZM120 82Q144 66 158 78Q144 98 120 94Z" fill="#7a4e37" /><path d="M74 84Q62 76 52 80Q62 90 75 90ZM126 84Q138 76 148 80Q138 90 125 90Z" fill="#d9a585" />
+      <path d="M100 58C74 58 70 82 78 108C82 130 88 142 100 142C112 142 118 130 122 108C130 82 126 58 100 58Z" fill="#a06f4c" />
+      <path d="M100 58Q92 82 100 104Q108 82 100 58Z" fill="#c99a70" /><ellipse cx="100" cy="126" rx="17" ry="15" fill="#d5ad87" />
+      <g class="kami-eyes"><circle cx="86" cy="98" r="4" /><circle cx="114" cy="98" r="4" /></g>
+      <circle class="kami-nose" cx="100" cy="121" r="9" fill="#c23f2d" />
+      <path d="M80 140Q100 154 120 140L124 156Q100 170 76 156Z" fill="#2f5a4c" /><path d="M108 156l14-4 8 40-15 3z" fill="#2f5a4c" /><path d="M111 172l14-3M113 181l14-3" stroke="#d9a45a" stroke-width="3" />
     </g>
   )}
   {who === 'owl' && (
     <g>
-      <path d="M78 216v14M88 216v14M112 216v14M122 216v14" stroke="#e39a2d" stroke-width="7" stroke-linecap="round" />
-      <path d="M42 130Q42 58 100 58Q158 58 158 130Q158 220 100 220Q42 220 42 130Z" fill="#6d6fa8" />
-      <path d="M62 160Q62 118 100 118Q138 118 138 160Q138 210 100 210Q62 210 62 160Z" fill="#e4def0" />
-      <path d="M78 150q7 8 14 0M108 150q7 8 14 0M93 168q7 8 14 0M78 186q7 8 14 0M108 186q7 8 14 0" fill="none" stroke="#a9a3cf" stroke-width="4" stroke-linecap="round" />
-      <path d="M44 128Q24 160 46 192Q58 164 54 130zM156 128Q176 160 154 192Q142 164 146 130z" fill="#54568c" />
-      <circle cx="78" cy="98" r="24" fill="#fff8ec" /><circle cx="122" cy="98" r="24" fill="#fff8ec" />
-      <circle cx="78" cy="98" r="24" fill="none" stroke="#f4bd3e" stroke-width="5" /><circle cx="122" cy="98" r="24" fill="none" stroke="#f4bd3e" stroke-width="5" />
-      <path class="kami-eyes is-big" d={eyes(80, 120, 98)} />
-      <path d="M92 110h16l-8 14z" fill="#e39a2d" />
-      <path d="M68 58V14h64v44z" fill="#2c2b45" /><rect x="68" y="42" width="64" height="11" fill="#d5383a" /><rect x="50" y="54" width="100" height="11" rx="5.5" fill="#2c2b45" />
-      <g class="kami-arm"><circle cx="172" cy="150" r="13" fill="none" stroke="#f4bd3e" stroke-width="7" /><path d="M172 163v36M172 186h12M172 197h10" stroke="#f4bd3e" stroke-width="7" stroke-linecap="round" /></g>
+      <path d="M78 220v16M88 222v14M112 222v14M122 220v16" stroke="#c89446" stroke-width="5" stroke-linecap="round" />
+      <path d="M52 34Q74 40 100 40Q126 40 148 34Q152 60 150 84Q168 160 136 208Q100 236 64 208Q32 160 50 84Q48 60 52 34Z" fill="#53677b" />
+      <path d="M50 104Q24 150 52 206Q68 170 64 118ZM150 104Q176 150 148 206Q132 170 136 118Z" fill="#3b4c5f" />
+      <path d="M66 140Q100 116 134 140Q144 190 100 218Q56 190 66 140Z" fill="#e8dcc2" />
+      <path d="M76 152q8 9 16 0M108 152q8 9 16 0M92 166q8 9 16 0M78 180q8 9 16 0M106 180q8 9 16 0M92 194q8 9 16 0" fill="none" stroke="#a9987a" stroke-width="3" stroke-linecap="round" />
+      <path d="M100 70Q78 54 60 68Q44 92 62 112Q84 124 100 104Q116 124 138 112Q156 92 140 68Q122 54 100 70Z" fill="#f3ead8" />
+      <circle cx="78" cy="90" r="15" fill="#d9a45a" /><circle cx="122" cy="90" r="15" fill="#d9a45a" />
+      <g class="kami-eyes"><circle cx="78" cy="90" r="9" /><circle cx="122" cy="90" r="9" /></g><circle cx="81" cy="87" r="3" fill="#fff" /><circle cx="125" cy="87" r="3" fill="#fff" />
+      <path d="M92 100L100 118L108 100Q100 94 92 100Z" fill="#b8412f" />
+      <path d="M100 128L80 118V138ZM100 128L120 118V138Z" fill="#a83a2c" />
+      <g class="kami-arm"><circle cx="164" cy="160" r="10" fill="none" stroke="#d9a45a" stroke-width="5" /><path d="M164 170v40M164 196h11M164 208h9" stroke="#d9a45a" stroke-width="5" stroke-linecap="round" /></g>
     </g>
   )}
   {who === 'bear' && (
     <g>
-      <path d="M62 212h30v20H56zM108 212h30l6 20h-36z" fill="#6d4a35" />
-      <path d="M44 218Q42 130 100 130Q158 130 156 218Z" fill="#8d6246" />
-      <path d="M66 146h68l8 74H58z" fill="#fff8ec" /><path d="M74 146h10l-3 74H68zM95 146h10v74H95zM116 146h10l6 74h-13z" fill="#e0645a" />
-      <g class="kami-arm"><path d="M148 150q28 0 26-32l-18 0q-2 14-14 16z" fill="#8d6246" /><path d="M150 82h32v32h-32z" fill="#f4bd3e" /><path d="M163 82h6v32h-6zM150 95h32v6h-32z" fill="#d5383a" /></g>
-      <circle cx="62" cy="56" r="17" fill="#8d6246" /><circle cx="138" cy="56" r="17" fill="#8d6246" /><circle cx="62" cy="56" r="8" fill="#d8a98a" /><circle cx="138" cy="56" r="8" fill="#d8a98a" />
-      <ellipse cx="100" cy="90" rx="48" ry="44" fill="#8d6246" />
-      <ellipse cx="100" cy="108" rx="24" ry="18" fill="#efd2b4" /><ellipse cx="100" cy="99" rx="9" ry="6" fill="#3b2a26" />
-      <path d="M100 104v7M90 112q10 8 20 0" fill="none" stroke="#3b2a26" stroke-width="4" stroke-linecap="round" />
-      <path class="kami-eyes" d={eyes(80, 120, 84)} />
-      <path d="M58 54Q64 22 100 22Q136 22 142 54z" fill="#2f7d5b" /><rect x="50" y="48" width="100" height="12" rx="6" fill="#23604a" />
+      <path d="M58 218q-12 4-12 18h42v-18zM142 218q12 4 12 18h-42v-18z" fill="#4c3429" />
+      <path d="M62 116Q36 160 42 222Q100 236 158 222Q164 160 138 116Z" fill="#76513d" />
+      <path d="M70 134Q100 146 130 134L140 216Q100 226 60 216Z" fill="#f3ead8" /><path d="M80 138l-7 80M94 141l-3 81M107 141l3 81M121 138l7 80" stroke="#b8412f" stroke-width="3.5" />
+      <circle cx="64" cy="48" r="16" fill="#76513d" /><circle cx="136" cy="48" r="16" fill="#76513d" /><circle cx="64" cy="48" r="8" fill="#c08a69" /><circle cx="136" cy="48" r="8" fill="#c08a69" />
+      <path d="M100 36C60 36 50 66 54 90C58 118 78 128 100 128C122 128 142 118 146 90C150 66 140 36 100 36Z" fill="#8a624b" />
+      <ellipse cx="100" cy="102" rx="22" ry="17" fill="#dcb892" /><path d="M90 93q10-6 20 0q-4 9-10 10q-6-1-10-10z" fill="#2b2a2e" /><path d="M100 102v8" stroke="#2b2a2e" stroke-width="3" />
+      <g class="kami-eyes"><circle cx="80" cy="80" r="4" /><circle cx="120" cy="80" r="4" /></g>
+      <path d="M74 122Q100 138 126 122L128 132Q100 148 72 132Z" fill="#2f5a4c" />
+      <g class="kami-arm"><path d="M144 144Q170 150 168 176L150 178Q146 166 136 164Z" fill="#76513d" /><path d="M140 176h40v36h-40z" fill="#a83a2c" /><path d="M156 176h7v36h-7zM140 190h40v7h-40z" fill="#e3bd72" /><path d="M160 176q-16-14-15-3q4 5 15 3q11 2 15-3q1-11-15 3z" fill="#e3bd72" /></g>
     </g>
   )}
   {who === 'snowman' && (
     <g>
-      <circle cx="100" cy="174" r="58" fill="#fdfcf8" /><path d="M54 209A58 58 0 0 0 158 178A62 62 0 0 1 54 209Z" fill="#d6e4ec" />
-      <circle cx="100" cy="86" r="42" fill="#fdfcf8" /><path d="M66 111A42 42 0 0 0 142 86A46 46 0 0 1 66 111Z" fill="#d6e4ec" />
-      <path d="M64 118q36 20 72 0l4 14q-40 22-80 0z" fill="#d5383a" /><path d="M66 128l18 6-6 36-18-4z" fill="#d5383a" />
-      <path class="kami-eyes" d={eyes(84, 116, 80)} />
-      <path d="M100 88l30 8-30 6z" fill="#ee8632" /><path d="M84 106q14 10 28 0" fill="none" stroke="#3b2a26" stroke-width="4" stroke-linecap="round" />
-      <path d="M66 50l14-32 58 18-10 30z" fill="#2f7d5b" /><path d="M69 42l61 19-3 9-62-19z" fill="#f4bd3e" /><rect x="52" y="48" width="92" height="10" rx="5" transform="rotate(16 98 53)" fill="#23604a" />
-      <path d="M58 170h84v50H58z" fill="#fff8ec" /><path d="M54 166h44v56H54zM102 166h44v56h-44z" fill="#fff3d6" stroke="#b77b3a" stroke-width="5" />
-      <path d="M63 180h26M63 192h26M63 204h16M111 180h26M111 192h26" stroke="#c9a877" stroke-width="4" stroke-linecap="round" />
-      <g class="kami-arm"><path d="M150 164l26-26" stroke="#6b432b" stroke-width="7" stroke-linecap="round" /><path d="M172 146l-26 58 6 2 28-56z" fill="#f4bd3e" /></g>
+      <path d="M46 160L16 128M24 137l-12 2M26 139l-2-14" stroke="#5a3b2d" stroke-width="5" stroke-linecap="round" fill="none" />
+      <circle cx="100" cy="176" r="60" fill="#fbf6ea" /><path d="M146 138A60 60 0 0 1 60 221A74 74 0 0 0 146 138Z" fill="#d5dfd9" />
+      <circle cx="100" cy="86" r="40" fill="#fbf6ea" /><path d="M131 61A40 40 0 0 1 72 114A48 48 0 0 0 131 61Z" fill="#d5dfd9" />
+      <path d="M66 62Q68 18 104 18Q138 22 136 64Q100 50 66 62Z" fill="#2f5a4c" /><path d="M60 60Q100 44 142 62L142 74Q100 58 60 72Z" fill="#244a3e" /><circle cx="104" cy="15" r="9" fill="#d9a45a" />
+      <g class="kami-eyes"><circle cx="86" cy="84" r="4" /><circle cx="114" cy="84" r="4" /></g>
+      <path d="M99 90L128 99L99 101Z" fill="#cf7a3c" /><path d="M86 108q10 7 20 1" fill="none" stroke="#2b2a2e" stroke-width="3" stroke-linecap="round" />
+      <path d="M66 114Q100 134 134 114L138 130Q100 152 62 130Z" fill="#a83a2c" /><path d="M70 130l17 7-8 38-16-5z" fill="#a83a2c" /><path d="M66 160l16 4" stroke="#e3bd72" stroke-width="3" />
+      <path d="M58 172Q80 164 100 174Q120 164 142 172V220Q120 212 100 222Q80 212 58 220Z" fill="#6d4a2f" /><path d="M63 168Q82 162 100 171Q118 162 137 168V212Q118 206 100 215Q82 206 63 212Z" fill="#f3e6c8" />
+      <path d="M100 171v44M71 178q11-3 21 1M71 188q11-3 21 1M71 198q9-2 14 0M108 179q10-4 21-1M108 189q10-4 21-1" fill="none" stroke="#b79a68" stroke-width="2.5" stroke-linecap="round" />
+      <g class="kami-arm"><path d="M150 166l24-28" stroke="#5a3b2d" stroke-width="5" stroke-linecap="round" /><path d="M176 98q14 18-2 44l-6 14 0-16q-6-24 8-42z" fill="#d9a45a" /></g>
     </g>
   )}
   {who === 'sleigh' && (
     <g>
-      <path d="M20 120Q24 186 60 190H150Q184 186 182 132L160 128Q156 154 136 154H74Q54 154 50 112Q26 98 20 120Z" fill="#d5383a" />
-      <path d="M20 120Q24 186 60 190H150Q184 186 182 132" fill="none" stroke="#f4bd3e" stroke-width="7" stroke-linecap="round" />
-      <path d="M66 190v24M138 190v24" stroke="#b77b3a" stroke-width="8" /><path d="M26 216H164Q188 216 186 192" fill="none" stroke="#b77b3a" stroke-width="9" stroke-linecap="round" />
-      <g transform="rotate(-9 104 116)"><rect x="66" y="88" width="80" height="54" rx="8" fill="#2f7d5b" /><path d="M66 102h80v11H66z" fill="#23423a" /><rect x="76" y="121" width="18" height="12" rx="3" fill="#f4bd3e" /><path d="M102 128h32" stroke="#bfeadb" stroke-width="5" stroke-linecap="round" /></g>
-      <path d="M56 154h100l-6 14H62z" fill="#a92a2f" />
+      <path d="M118 78h44v52h-44z" fill="#2f5a4c" transform="rotate(8 140 104)" /><path d="M137 78h7v52h-7z" fill="#e3bd72" transform="rotate(8 140 104)" />
+      <g transform="rotate(-10 88 98)"><rect x="52" y="72" width="74" height="50" rx="6" fill="#e3bd72" /><path d="M52 84h74v10H52z" fill="#2b2a2e" /><rect x="60" y="102" width="15" height="10" rx="2" fill="#a83a2c" /><path d="M84 107h32" stroke="#a07833" stroke-width="3" stroke-linecap="round" /></g>
+      <path d="M14 104C-2 84 24 64 36 84C44 102 44 124 70 126H138C156 126 164 112 166 96Q184 92 188 106Q188 176 142 186H64Q26 180 26 124Q24 110 14 104Z" fill="#a83a2c" />
+      <path d="M50 144Q104 156 168 138" fill="none" stroke="#e3bd72" stroke-width="3" /><path d="M76 162l4 6 6 3-6 3-4 6-4-6-6-3 6-3zM108 164l4 6 6 3-6 3-4 6-4-6-6-3 6-3zM140 160l4 6 6 3-6 3-4 6-4-6-6-3 6-3z" fill="#e3bd72" />
+      <path d="M66 186v24M138 186v24" stroke="#8a6a35" stroke-width="5" /><path d="M20 212H160Q192 212 190 186Q184 176 178 186" fill="none" stroke="#c89446" stroke-width="6" stroke-linecap="round" />
     </g>
   )}
 </svg>

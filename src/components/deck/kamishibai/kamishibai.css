@@ -1,85 +1,82 @@
-/* The kamishibai theme: picture cards in a wooden theatre on a snowy night.
-   The card is the 1100x562 box at (90, 70) of the 1280x720 stage. */
+/* The kamishibai theme: every card is one full-bleed paper-cut picture.
+   Coordinates are those of the 1280x720 stage. Keep content within
+   x 96-1180, y 90-660; the paper mat and the evergreen cover the rest. */
 
 .deck-html:has(.deck-theme-kamishibai) {
-  background: #173a52;
+  background: #163029;
 }
 .deck-theme-kamishibai {
-  --deck-bg: #173a52;
-  --deck-ink: #33272a;
-  --deck-muted: #6d5a55;
-  --deck-line: rgba(51, 39, 42, 0.2);
-  --deck-accent: #c42f33;
-  --deck-warm: #ffd45e;
-  --deck-panel: #fff8ec;
-  --deck-code-bg: #f3e6cf;
-  --deck-strong: #33272a;
-  --kami-font: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', sans-serif;
-  font-family: var(--kami-font);
+  --deck-bg: #163029;
+  --deck-ink: #2b2a2e;
+  --deck-muted: #665a50;
+  --deck-line: rgba(43, 42, 46, 0.24);
+  --deck-accent: #a83a2c;
+  --deck-warm: #e3bd72;
+  --deck-panel: #f7f0e1;
+  --deck-code-bg: #e8dcc2;
+  --deck-strong: #2b2a2e;
+  --cream: #f7f0e1;
+  --ink: #2b2a2e;
+  --red: #a83a2c;
+  --gold: #e3bd72;
+  --green: #2f5a4c;
+  --display: 'Kaisei Decol', 'Hiragino Mincho ProN', serif;
+  --text: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', sans-serif;
+  --lift: drop-shadow(0 5px 5px rgba(18, 20, 26, 0.34));
+  position: relative;
+  z-index: 0;
+  font-family: var(--text);
   font-weight: 700;
 }
-.deck-theme-kamishibai .deck,
-.deck-theme-kamishibai .deck-stage {
+.deck-theme-kamishibai :is(.deck, .deck-stage) {
   background: none;
 }
 .deck-theme-kamishibai .deck-ui {
-  --deck-muted: #f5e9d3;
+  --deck-muted: #e6eade;
   --deck-ink: #fff;
   z-index: 12;
-  opacity: 0.8;
+  opacity: 1;
 }
-/* on a taller window the controls sit below the theatre, on white snow */
-@media (max-aspect-ratio: 8 / 5) {
+/* the controls sit on the mat, between the evergreen of the corners */
+@media (min-aspect-ratio: 8 / 5) and (min-width: 901px) {
   .deck-theme-kamishibai .deck-ui {
-    background: #5f3820;
-    opacity: 1;
+    padding-inline: 16vw;
   }
 }
-/* the plate on the doors already shows it, and presents stand here */
+/* deck.ts sets the scale inline; until then the stage would flash at full size */
+@media screen and (scripting: enabled) {
+  .deck-theme-kamishibai .deck-stage:not([style]) {
+    opacity: 0;
+  }
+}
 .deck-theme-kamishibai .deck-title {
   visibility: hidden;
 }
 .deck-theme-kamishibai .deck-tool-pdf {
-  color: #fff;
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  color: var(--deck-muted);
 }
 .deck-theme-kamishibai .deck-help {
   background: var(--deck-panel);
 }
 
-/* --------------------------------------------------------------------- sky */
+/* ---------------------------------------------------------- around the stage */
 .kami-sky {
   position: fixed;
   inset: 0;
   z-index: -1;
   overflow: hidden;
-  background: #173a52;
-}
-.deck-theme-kamishibai {
-  position: relative;
-  z-index: 0;
-}
-.kami-hills {
-  position: absolute;
-  bottom: 0;
-  width: 100%;
-  height: 56%;
-}
-.kami-star,
-.kami-flake {
-  position: absolute;
-  border-radius: 50%;
-}
-.kami-star {
-  width: 4px;
-  height: 4px;
-  background: #ffe9b8;
-  animation: kami-twinkle 5s ease-in-out infinite;
+  background: #163029;
 }
 .kami-flake {
-  top: -16px;
+  position: absolute;
+  top: -12px;
   width: var(--size);
   height: var(--size);
-  background: #fff;
+  border-radius: 50%;
+  background: #cfdccb;
   animation: kami-fall linear infinite;
 }
 @keyframes kami-fall {
@@ -87,200 +84,120 @@
     translate: var(--sway) 52vh;
   }
   to {
-    translate: 0 106vh;
-  }
-}
-@keyframes kami-twinkle {
-  50% {
-    opacity: 0.2;
+    translate: 0 104vh;
   }
 }
 
-/* ----------------------------------------------------------------- theatre */
-.kami-table {
-  position: absolute;
-  left: -40px;
-  right: -40px;
-  top: 668px;
-  height: 44px;
-  border-radius: 10px;
-  background: #7a4a2a;
-  border-top: 10px solid #f8fbfc;
-}
-/* what shows behind the last card, and while one is being pulled out */
-.kami-board {
-  position: absolute;
-  inset: 60px 80px 78px;
-  background: #4c2c1a;
-}
-.kami-cards {
-  position: absolute;
-  inset: 0;
-}
+/* ------------------------------------------------------------------ theatre */
+.kami-cards,
 .kami-front {
   position: absolute;
   inset: 0;
+  overflow: hidden;
+}
+.kami-front {
   z-index: 5;
   pointer-events: none;
 }
-.kami-frame {
-  position: absolute;
-  inset: 34px 54px 52px;
-  border: 36px solid #a7683a;
-  border-radius: 16px;
-  background:
-    linear-gradient(#8a5229, #8a5229) 0 0 / 100% 4px no-repeat,
-    linear-gradient(#8a5229, #8a5229) 0 100% / 100% 4px no-repeat,
-    linear-gradient(#8a5229, #8a5229) 0 0 / 4px 100% no-repeat,
-    linear-gradient(#8a5229, #8a5229) 100% 0 / 4px 100% no-repeat;
-  box-shadow:
-    0 0 0 5px #8a5229,
-    0 14px 0 5px rgba(20, 24, 34, 0.25);
-}
-.kami-trim {
+.kami-sheet,
+.kami-stars {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  overflow: visible;
 }
-.kami-snowcap {
-  fill: #f8fbfc;
+.kami-sheet {
+  filter: drop-shadow(0 3px 9px rgba(12, 16, 20, 0.45));
+}
+.kami-trim {
+  filter: var(--lift);
+}
+.kami-grain {
+  position: absolute;
+  inset: 0;
+  background: url('./grain.png');
 }
 .kami-glow {
-  opacity: 0.3;
-  animation: kami-glow 2.4s ease-in-out infinite;
-}
-.kami-bulb {
-  animation: kami-bulb 2.4s ease-in-out infinite;
+  opacity: 0.38;
+  animation: kami-glow 4s ease-in-out infinite;
 }
 @keyframes kami-glow {
   50% {
-    opacity: 0.04;
+    opacity: 0.08;
   }
 }
-@keyframes kami-bulb {
-  50% {
-    opacity: 0.55;
-  }
-}
-.kami-flame {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: kami-flame 0.9s ease-in-out infinite alternate;
-}
-@keyframes kami-flame {
-  from {
-    transform: scale(1, 0.92) rotate(-4deg);
-  }
-  to {
-    transform: scale(0.92, 1.12) rotate(5deg);
-  }
+.kami-hang {
+  animation: kami-swing 3.4s calc(var(--i) * -1.3s) ease-in-out infinite alternate;
 }
 
-/* doors: closed until the deck is ready, closed again on the last click */
-.kami-front {
-  perspective: 1800px;
-}
-.kami-door {
+/* closed until the deck is ready, and closed again on the last click */
+.kami-curtain {
   position: absolute;
-  top: 66px;
-  width: 552px;
-  height: 572px;
-  overflow: hidden;
-  background: repeating-linear-gradient(90deg, #b9774a 0 88px, #a7683a 88px 92px);
-  box-shadow: inset 0 0 0 12px #8a5229;
-  transition: transform 1.5s cubic-bezier(0.6, 0, 0.25, 1), visibility 1.5s;
+  top: 0;
+  left: 0;
+  width: 720px;
+  height: 720px;
+  filter: drop-shadow(6px 0 12px rgba(12, 16, 20, 0.5));
+  transition: transform 1.7s cubic-bezier(0.65, 0, 0.2, 1), visibility 1.7s;
 }
-.kami-door.is-left {
-  left: 88px;
-  transform-origin: 0 50%;
+.kami-curtain.is-right {
+  left: 560px;
+  transform: scaleX(-1);
 }
-.kami-door.is-right {
-  right: 88px;
-  transform-origin: 100% 50%;
-}
-.is-doors-open .kami-door.is-left {
-  transform: rotateY(-100deg);
+.is-curtain-open .kami-curtain {
+  transform: translateX(-800px);
   visibility: hidden;
 }
-.is-doors-open .kami-door.is-right {
-  transform: rotateY(100deg);
-  visibility: hidden;
-}
-.kami-wreath {
-  position: absolute;
-  top: 66px;
-  width: 400px;
-  height: 400px;
-  border-radius: 50%;
-  background: #2f7d5b;
-  -webkit-mask: radial-gradient(circle, transparent 128px, #000 129px);
-  mask: radial-gradient(circle, transparent 128px, #000 129px);
-}
-.kami-wreath::before {
-  content: '';
-  position: absolute;
-  inset: 12px;
-  border: 46px dotted #45a07a;
-  border-radius: 50%;
-}
-.kami-wreath::after {
-  content: '';
-  position: absolute;
-  inset: 26px;
-  border: 20px dotted #e8524d;
-  border-radius: 50%;
-  rotate: 8deg;
-}
-.is-left .kami-wreath {
-  right: -200px;
-}
-.is-right .kami-wreath {
-  left: -200px;
+.is-curtain-open .kami-curtain.is-right {
+  transform: translateX(800px) scaleX(-1);
 }
 .kami-plate {
   position: absolute;
   left: 50%;
-  top: 336px;
+  top: 356px;
+  display: grid;
+  place-items: center;
+  width: 250px;
+  height: 460px;
   translate: -50% -50%;
-  box-sizing: border-box;
-  min-width: 520px;
-  padding: 20px 40px 24px;
-  border-radius: 12px;
-  background: #fff8ec;
-  box-shadow: 0 0 0 7px #d5383a;
-  color: #33272a;
+  border-radius: 125px;
+  background: var(--cream);
+  box-shadow:
+    inset 0 0 0 9px var(--cream),
+    inset 0 0 0 11px #c89446,
+    0 8px 22px rgba(12, 16, 20, 0.45);
+  color: var(--ink);
+  font-family: var(--display);
   font-size: 34px;
-  line-height: 1.4;
-  text-align: center;
-  white-space: nowrap;
-  transition: opacity 0.35s, scale 0.35s, visibility 0.35s;
+  line-height: 1.7;
+  letter-spacing: 0.06em;
+  transition: opacity 0.4s, scale 0.6s, visibility 0.6s;
 }
-.kami-plate small {
-  display: block;
-  color: #c42f33;
-  font-size: 22px;
+.kami-plate span {
+  writing-mode: vertical-rl;
 }
 .kami-plate .is-end {
   display: none;
   font-size: 58px;
 }
-.is-doors-open .kami-plate {
+.is-curtain-open .kami-plate {
   opacity: 0;
-  scale: 0.8;
+  scale: 0.9;
   visibility: hidden;
 }
-.is-doors-open .deck-stage:has(.slide.is-current[data-current-step='1'] [data-finale]) {
-  .kami-door {
+.is-curtain-open .deck-stage:has(.slide.is-current[data-current-step='1'] [data-finale]) {
+  .kami-curtain {
     transform: none;
     visibility: visible;
+  }
+  .kami-curtain.is-right {
+    transform: scaleX(-1);
   }
   .kami-plate {
     opacity: 1;
     scale: 1;
     visibility: visible;
-    transition-delay: 1.1s;
+    transition-delay: 1.3s;
   }
   .is-start {
     display: none;
@@ -290,99 +207,83 @@
   }
 }
 
-/* ------------------------------------------------------------------- cards */
+/* -------------------------------------------------------------------- cards */
 /* The front card is pulled out to the left; the next one was already behind it. */
 .deck-theme-kamishibai .slide {
   z-index: 0;
   padding: 0;
+  overflow: hidden;
   background: none;
+  box-shadow: 0 0 34px rgba(12, 16, 20, 0.6);
   opacity: 1;
   transform: none;
-  transition: transform 0.95s cubic-bezier(0.55, 0, 0.3, 1), visibility 0s 0.95s;
+  transition: transform 1.1s cubic-bezier(0.6, 0, 0.25, 1), visibility 0s 1.1s;
 }
 .deck-theme-kamishibai .slide.is-current {
   z-index: 1;
-  transition: transform 0.95s cubic-bezier(0.55, 0, 0.3, 1), visibility 0s;
+  transition: transform 1.1s cubic-bezier(0.6, 0, 0.25, 1), visibility 0s;
 }
 .deck-theme-kamishibai .slide.is-past {
   z-index: 2;
-  transform: translateX(-1500px) rotate(-1.5deg);
+  transform: translateX(-1330px) rotate(-1deg);
 }
 .deck-theme-kamishibai .slide::after {
   content: none;
 }
 .deck-theme-kamishibai .deck-full {
-  inset: 70px 90px 88px;
-  overflow: hidden;
-  border-radius: 6px;
-  color: var(--deck-ink);
-}
-.kami-cream {
-  background: #fff3dc;
-}
-.kami-snow {
-  background: radial-gradient(circle, #fff 5px, transparent 6px) 0 0 / 74px 74px, #d9ebf3;
-}
-.kami-green {
-  background: #2c6b52;
-}
-.kami-red {
-  background: #b5353a;
-}
-.kami-night {
-  background: radial-gradient(circle, #456a92 2px, transparent 3px) 20px 14px / 130px 96px, #24476b;
+  color: var(--ink);
 }
 .deck-theme-kamishibai .slide :is(h1, h2, h3, p, li, ul) {
   margin: 0;
   padding: 0;
-  font-family: var(--kami-font);
   letter-spacing: 0;
 }
 .deck-theme-kamishibai .slide ul {
   list-style: none;
 }
-.deck-theme-kamishibai .deck-full > h2 {
-  position: absolute;
-  left: 44px;
-  top: 28px;
-  z-index: 2;
-  color: #33272a;
-  font-size: 42px;
-  line-height: 1.3;
-}
-.deck-theme-kamishibai .slide :is(.kami-green, .kami-red, .kami-night) > :is(h1, h2) {
-  color: #fff8ec;
-}
 .deck-theme-kamishibai .slide :is(b, strong) {
   color: inherit;
 }
-/* the storyteller's line */
+.deck-theme-kamishibai .slide .on-dark {
+  color: var(--cream);
+}
+/* the title runs down the right edge, where a kamishibai is read from */
+.deck-theme-kamishibai .deck-full > h2 {
+  position: absolute;
+  right: 104px;
+  top: 104px;
+  z-index: 3;
+  color: inherit;
+  font-family: var(--display);
+  font-size: 44px;
+  line-height: 1.42;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+}
+/* the storyteller's line, written on the snow */
 .deck-theme-kamishibai .slide .kami-say {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  box-sizing: border-box;
-  height: 82px;
-  padding: 0 36px;
-  background: #fffaf0;
-  border-top: 5px dashed #d5383a;
-  color: #33272a;
+  left: 110px;
+  right: 110px;
+  top: 598px;
+  z-index: 4;
+  color: var(--ink);
+  font-family: var(--display);
   font-size: 27px;
-  line-height: 1.35;
+  line-height: 1.5;
   text-align: center;
 }
-.kami-say small {
-  color: #6d5a55;
-  font-size: 19px;
-}
-.kami-say span small {
+.deck-theme-kamishibai .slide .kami-say small {
   display: block;
+  color: var(--deck-muted);
+  font-family: var(--text);
+  font-size: 17px;
+}
+.deck-theme-kamishibai .slide .kami-say:has(small) {
+  top: 586px;
+  font-size: 25px;
+  line-height: 1.4;
 }
 .kami-say .deck-frame {
   display: block;
@@ -390,147 +291,152 @@
 .kami-say .deck-frame.is-off {
   display: none;
 }
+.kami-scene {
+  position: absolute;
+  inset: 0;
+}
+.kami-stars {
+  animation: kami-glow 6s ease-in-out infinite alternate;
+  opacity: 0.8;
+}
+.kami-stars.is-still {
+  animation: none;
+}
 
-/* -------------------------------------------------------------------- cast */
+/* --------------------------------------------------------------------- cast */
 .kami-chara {
   position: absolute;
+  z-index: 2;
   overflow: visible;
+  filter: var(--lift);
 }
 .kami-eyes {
-  fill: none;
-  stroke: #33272a;
-  stroke-width: 7;
-  stroke-linecap: round;
+  fill: #2b2a2e;
   transform-box: fill-box;
   transform-origin: center;
-  animation: kami-blink 4.6s infinite;
-}
-.kami-eyes.is-big {
-  stroke-width: 12;
+  animation: kami-blink 5.2s infinite;
 }
 @keyframes kami-blink {
   0%,
-  94%,
+  95%,
   100% {
     transform: none;
   }
-  97% {
+  97.5% {
     transform: scaleY(0.1);
+  }
+}
+.kami-led {
+  fill: #f6cf7a;
+  animation: kami-led 2.4s ease-in-out infinite alternate;
+}
+@keyframes kami-led {
+  to {
+    opacity: 0.45;
   }
 }
 .kami-arm {
   transform-box: fill-box;
   transform-origin: 0 100%;
-  animation: kami-wave 1.6s ease-in-out infinite alternate;
+  animation: kami-wave 2s ease-in-out infinite alternate;
 }
 @keyframes kami-wave {
   from {
-    transform: rotate(-5deg);
+    transform: rotate(-4deg);
   }
   to {
-    transform: rotate(9deg);
-  }
-}
-.kami-led {
-  fill: #8ff0c4;
-  animation: kami-twinkle 1.8s ease-in-out infinite;
-}
-.kami-nose {
-  animation: kami-nose 1.2s ease-in-out infinite alternate;
-}
-@keyframes kami-nose {
-  to {
-    fill: #ff8578;
+    transform: rotate(6deg);
   }
 }
 .kami-chara.bob {
   transform-origin: 50% 100%;
-  animation: kami-bob 2.2s ease-in-out infinite alternate;
-}
-.kami-chara.doze {
-  transform-origin: 50% 100%;
-  animation: kami-doze 2.8s ease-in-out infinite alternate;
-}
-.kami-chara.run {
-  animation: kami-run 0.42s ease-in-out infinite alternate;
+  animation: kami-bob 2.6s ease-in-out infinite alternate;
 }
 .kami-chara.is-late {
-  animation-delay: -1.1s;
+  animation-delay: -1.3s;
 }
 @keyframes kami-bob {
   from {
-    transform: rotate(-1.8deg);
+    transform: rotate(-1.6deg);
   }
   to {
-    transform: rotate(1.8deg) translateY(-4px);
+    transform: rotate(1.6deg) translateY(-4px);
   }
 }
+.kami-chara.doze {
+  transform-origin: 50% 100%;
+  animation: kami-doze 3.2s ease-in-out infinite alternate;
+}
 @keyframes kami-doze {
-  to {
-    transform: rotate(6deg) scaleY(0.98);
+  from {
+    transform: rotate(3deg);
   }
+  to {
+    transform: rotate(9deg) scaleY(0.97);
+  }
+}
+.kami-chara.run {
+  animation: kami-run 0.46s ease-in-out infinite alternate;
 }
 @keyframes kami-run {
   from {
-    transform: translateY(0) rotate(-3deg);
+    transform: rotate(-3deg);
   }
   to {
-    transform: translateY(-14px) rotate(3deg);
+    transform: translateY(-13px) rotate(3deg);
   }
 }
 
-/* --------------------------------------------------------------- entrances */
-.slide.is-current :is(.pop, .slide-in):not(.is-off) {
-  animation: kami-pop 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+/* ---------------------------------------------------------------- entrances */
+.slide.is-current .kami-rise-up {
+  animation: kami-rise-up 1.1s calc(0.1s + var(--i) * 0.13s) cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
 }
-.slide.is-current .walk {
-  animation: kami-walk 1.7s 1.2s cubic-bezier(0.3, 0.6, 0.4, 1) backwards;
+@keyframes kami-rise-up {
+  from {
+    transform: translateY(230px);
+  }
 }
-.slide.is-current .walk.is-late {
-  animation-delay: 1.5s;
+.slide.is-current .kami-bigmoon {
+  animation: kami-moonrise 1.9s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
 }
-.slide.is-current .walk.is-later {
-  animation-delay: 1.8s;
+@keyframes kami-moonrise {
+  from {
+    transform: translateY(360px);
+  }
+}
+.slide.is-current .pop:not(.is-off) {
+  animation: kami-pop 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+@keyframes kami-pop {
+  from {
+    transform: scale(0.5) rotate(-7deg);
+  }
 }
 .slide.is-current :is(.rise, .drop) {
-  animation: kami-rise 0.7s calc(0.45s + var(--i, 0) * 0.14s) cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
+  animation: kami-rise 0.8s calc(0.6s + var(--i, 0) * 0.13s) cubic-bezier(0.3, 1.35, 0.5, 1) backwards;
 }
 .slide.is-current .drop {
   animation-name: kami-drop;
 }
-.slide.is-current .slide-in:not(.is-off) {
-  animation-name: kami-slide-in;
-}
-:is(.kami-cast, .kami-rope, .kami-advent, .kami-gifts, .kami-socks) > :nth-child(2) { --i: 1; }
-:is(.kami-cast, .kami-rope, .kami-advent, .kami-gifts, .kami-socks) > :nth-child(3) { --i: 2; }
-:is(.kami-cast, .kami-rope, .kami-advent, .kami-gifts, .kami-socks) > :nth-child(4) { --i: 3; }
-:is(.kami-cast, .kami-rope, .kami-advent, .kami-gifts, .kami-socks) > :nth-child(5) { --i: 4; }
-:is(.kami-cast, .kami-rope, .kami-advent, .kami-gifts, .kami-socks) > :nth-child(6) { --i: 5; }
-.kami-advent > :nth-child(7) { --i: 6; }
-.kami-advent > :nth-child(8) { --i: 7; }
-@keyframes kami-pop {
-  from {
-    transform: scale(0.4) rotate(-6deg);
-  }
-}
 @keyframes kami-rise {
   from {
-    transform: translateY(420px);
+    transform: translateY(460px);
   }
 }
 @keyframes kami-drop {
   from {
-    transform: translateY(-460px) rotate(16deg);
+    transform: translateY(-560px) rotate(14deg);
   }
 }
-@keyframes kami-slide-in {
-  from {
-    transform: translateX(260px);
-  }
+.slide.is-current .walk {
+  animation: kami-walk 1.9s calc(1.5s + var(--i, 0) * 0.28s) cubic-bezier(0.3, 0.6, 0.4, 1) backwards;
+}
+.walk.from-left {
+  --from: -520px;
 }
 @keyframes kami-walk {
   0% {
-    transform: translateX(640px);
+    transform: translateX(var(--from, 520px));
   }
   15%, 45%, 75% {
     rotate: -5deg;
@@ -540,298 +446,359 @@
   }
 }
 .swing {
-  transform-origin: 50% -60px;
-  animation: kami-swing 2.6s ease-in-out infinite alternate;
+  transform-origin: 50% -140px;
+  animation: kami-swing 3.2s ease-in-out infinite alternate;
 }
 .swing:nth-child(even) {
-  animation-delay: -1.7s;
+  animation-delay: -2.1s;
 }
 @keyframes kami-swing {
   from {
-    transform: rotate(-2.4deg);
+    transform: rotate(-1.7deg);
   }
   to {
-    transform: rotate(2.4deg);
+    transform: rotate(1.7deg);
   }
 }
+.kami-row > :nth-child(2) { --i: 1; }
+.kami-row > :nth-child(3) { --i: 2; }
+.kami-row > :nth-child(4) { --i: 3; }
+.kami-row > :nth-child(5) { --i: 4; }
+.kami-row > :nth-child(6) { --i: 5; }
+.kami-row > :nth-child(7) { --i: 6; }
+.kami-row > :nth-child(8) { --i: 7; }
 
-/* ------------------------------------------------------------ single cards */
-.kami-moon {
-  position: absolute;
-  right: 70px;
-  top: 44px;
-  width: 120px;
-  height: 120px;
-  border-radius: 50%;
-  background: #ffe9b8;
+/* ------------------------------------------------------------- paper pieces */
+/* a slip of paper: clipped corners read as cut by hand */
+.kami-slip {
+  background: var(--cream);
+  clip-path: polygon(0.6% 1.5%, 50% 0, 99.6% 1%, 100% 52%, 99.2% 99%, 47% 100%, 0.8% 98.4%, 0 45%);
 }
-.kami-ground {
-  position: absolute;
-  left: -10%;
-  bottom: -190px;
-  width: 120%;
-  height: 330px;
-  border-radius: 50%;
-  background: #f8fbfc;
+.kami-shade {
+  filter: var(--lift);
 }
-.deck-theme-kamishibai .kami-cover h1 {
+
+/* ------------------------------------------------------------------- 1 cover */
+.deck-theme-kamishibai .slide .kami-cover h1 {
   position: absolute;
-  left: 56px;
-  top: 56px;
-  font-size: 62px;
-  line-height: 1.3;
-}
-.deck-theme-kamishibai .slide .kami-sub {
-  position: absolute;
-  left: 58px;
-  top: 246px;
-  color: #ffd45e;
-  font-size: 30px;
+  left: 50%;
+  top: 274px;
+  z-index: 2;
+  translate: -50% -50%;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 60px;
+  font-weight: 700;
   line-height: 1.5;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
 }
-.deck-theme-kamishibai .slide .kami-date {
-  position: absolute;
-  left: 58px;
-  bottom: 30px;
-  color: #24476b;
-  font-size: 26px;
+.slide.is-current .kami-cover h1 {
+  animation: kami-moonrise 1.9s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
 }
 
+/* -------------------------------------------------------------------- 2 talk */
 .kami-bubble {
   position: absolute;
-  padding: 18px 26px;
-  border-radius: 26px;
-  background: #fff;
-  box-shadow: 0 0 0 4px #33272a;
-  font-size: 27px;
-  line-height: 1.45;
+  z-index: 2;
+  filter: var(--lift);
+}
+.kami-bubble p {
+  padding: 24px 40px !important;
+  border-radius: 50% / 46%;
+  background: var(--cream);
+  font-family: var(--display);
+  font-size: 26px !important;
+  line-height: 1.55 !important;
+  text-align: center;
 }
 .kami-bubble::after {
   content: '';
   position: absolute;
-  bottom: 24px;
-  border: 11px solid transparent;
-}
-.kami-bubble.is-left::after {
-  right: 100%;
-  border-right: 20px solid #33272a;
+  left: 34px;
+  bottom: -12px;
+  width: 44px;
+  height: 44px;
+  background: var(--cream);
+  clip-path: polygon(30% 0, 100% 24%, 0 100%);
 }
 .kami-bubble.is-right::after {
-  left: 100%;
-  border-left: 20px solid #33272a;
+  right: 34px;
+  left: auto;
+  scale: -1 1;
+}
+.kami-window {
+  position: absolute;
+  left: 452px;
+  top: 0;
 }
 .kami-asks {
   position: absolute;
-  left: 284px;
-  right: 284px;
-  top: 356px;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
+  left: 404px;
+  top: 396px;
+  z-index: 2;
+  display: flex;
+  gap: 18px;
 }
 .deck-theme-kamishibai .slide .kami-asks li {
+  width: 126px;
+  box-sizing: border-box;
   margin: 0;
-  padding: 12px 0;
-  border-radius: 14px;
-  background: #ffd45e;
-  font-size: 19px;
-  line-height: 1.4;
+  padding: 20px 0 16px;
+  background: var(--gold);
+  clip-path: polygon(50% 0, 100% 13%, 99% 99%, 1% 100%, 0 13%);
+  font-size: 20px;
+  line-height: 1.45;
   text-align: center;
 }
 .kami-asks b {
   display: block;
-  color: #b0282c;
-  font-size: 25px;
+  color: #8a2a1e !important;
+  font-family: var(--display);
+  font-size: 22px;
 }
 
-.kami-cast {
+/* -------------------------------------------------------------------- 3 cast */
+.kami-puppets {
   position: absolute;
-  inset: 104px 30px 100px;
+  left: 88px;
+  top: 0;
+  width: 960px;
+  height: 100%;
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  gap: 12px;
 }
-.kami-cast > div {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 16px 6px 0;
-  border-radius: 14px;
-  background: #fff3dc;
+.kami-puppets > div {
+  position: relative;
+}
+.kami-puppets .kami-chara {
+  left: 12px;
+  top: 236px;
+  width: 136px;
+}
+.kami-puppets > :nth-child(even) .kami-chara {
+  top: 190px;
+}
+.kami-puppets > div::before {
+  content: '';
+  position: absolute;
+  left: 76px;
+  top: 340px;
+  width: 8px;
+  height: 166px;
+  background: #b08a52;
+}
+.kami-names {
+  position: absolute;
+  left: 88px;
+  top: 512px;
+  z-index: 3;
+  width: 960px;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
   text-align: center;
 }
-.kami-cast .kami-chara {
-  position: static;
-  width: 138px;
+.deck-theme-kamishibai .slide .kami-names p {
+  font-size: 18px;
+  line-height: 1.38;
 }
-.kami-cast b {
-  margin-top: 8px;
+.kami-names b {
+  display: block;
+  margin-bottom: 3px;
+  font-family: var(--display);
   font-size: 23px;
 }
-.kami-cast span {
-  margin-top: 6px;
-  color: #6d5a55;
+.kami-names em {
+  display: grid;
+  place-items: center;
+  height: 50px;
+  color: var(--red);
   font-size: 18px;
-  line-height: 1.4;
+  font-style: normal;
+  line-height: 1.25;
+}
+.deck-theme-kamishibai .slide .kami-lead {
+  position: absolute;
+  left: 420px;
+  top: 112px;
+  z-index: 2;
+  font-family: var(--display);
+  font-size: 28px;
+  line-height: 1.6;
 }
 
-.kami-rope {
+/* ------------------------------------------------------------------- 4 draft */
+.kami-string {
   position: absolute;
-  left: 36px;
-  right: 36px;
-  top: 128px;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.kami-tags {
+  position: absolute;
+  left: 104px;
+  top: 164px;
+  z-index: 2;
+  width: 926px;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 16px;
+  gap: 14px;
 }
-.kami-rope::before {
-  content: '';
-  position: absolute;
-  left: -60px;
-  right: -60px;
-  top: -8px;
-  height: 5px;
-  background: #ffd45e;
+.kami-tags > div {
+  filter: var(--lift);
 }
-.kami-card {
-  position: relative;
-  min-height: 140px;
-  padding: 24px 14px 10px;
-  border-radius: 6px;
-  background: #fff8ec;
-  font-size: 21px;
+.kami-tags > :nth-child(1) { margin-top: 2px; }
+.kami-tags > :nth-child(2) { margin-top: 22px; }
+.kami-tags > :nth-child(3) { margin-top: 28px; }
+.kami-tags > :nth-child(4) { margin-top: 22px; }
+.kami-tags > :nth-child(5) { margin-top: 2px; }
+.deck-theme-kamishibai .slide .kami-tags p {
+  height: 138px;
+  box-sizing: border-box;
+  padding: 34px 14px 0;
+  background: var(--cream);
+  clip-path: polygon(22% 0, 78% 0, 100% 17%, 99% 100%, 1% 99%, 0 17%);
+  font-size: 20px;
   line-height: 1.4;
-  rotate: -1.6deg;
+  text-align: center;
 }
-.kami-card:nth-child(even) {
-  rotate: 1.6deg;
-}
-.kami-card::before {
-  content: '';
-  position: absolute;
-  left: calc(50% - 7px);
-  top: -18px;
-  width: 14px;
-  height: 32px;
-  border-radius: 4px;
-  background: #d5383a;
-}
-.kami-card time {
+.kami-tags time {
   display: block;
-  margin-bottom: 4px;
-  color: #b0282c;
-  font-size: 23px;
+  color: var(--red);
+  font-family: var(--display);
+  font-size: 24px;
+}
+.kami-facts {
+  position: absolute;
+  left: 116px;
+  top: 362px;
+  z-index: 2;
+  width: 760px;
+}
+.deck-theme-kamishibai .slide .kami-facts p {
+  display: grid;
+  grid-template-columns: 146px 1fr;
+  align-items: baseline;
+  margin-bottom: 9px;
+  font-size: 22px;
+  line-height: 1.42;
+}
+.kami-facts b {
+  color: var(--red) !important;
+  font-family: var(--display);
+  font-size: 24px;
 }
 .deck-theme-kamishibai .slide .kami-stamp {
   position: absolute;
-  right: 46px;
-  top: 318px;
-  z-index: 2;
-  padding: 2px 22px;
-  border: 7px solid #ff7d72;
-  border-radius: 12px;
-  color: #ff7d72;
-  font-size: 50px;
-  line-height: 1.3;
-  rotate: -9deg;
+  left: 894px;
+  top: 366px;
+  z-index: 3;
+  width: 128px;
+  height: 128px;
+  box-sizing: border-box;
+  padding-top: 24px !important;
+  text-align: center;
+  border-radius: 10px;
+  background: var(--red);
+  box-shadow: inset 0 0 0 6px var(--red), inset 0 0 0 8px var(--cream);
+  color: var(--cream);
+  font-family: var(--display);
+  font-size: 32px;
+  line-height: 1.25;
+  rotate: -6deg;
 }
 .slide.is-current .kami-stamp:not(.is-off) {
   animation: kami-stamp 0.45s cubic-bezier(0.5, 0, 0.9, 0.4) backwards;
 }
 @keyframes kami-stamp {
   from {
-    transform: scale(3.4);
+    transform: scale(3);
   }
 }
-.kami-notes {
-  position: absolute;
-  left: 44px;
-  top: 306px;
-  width: 760px;
-}
-.deck-theme-kamishibai .slide .kami-notes p {
-  display: grid;
-  grid-template-columns: 86px 1fr;
-  margin-bottom: 9px;
-  color: #fff8ec;
-  font-size: 22px;
-  line-height: 1.4;
-}
-.kami-notes b {
-  color: #ffd45e !important;
-}
 
-.kami-two {
+/* --------------------------------------------------------------- 5 two modes */
+.kami-turn {
+  transition: color 0.6s 0.2s;
+}
+.slide[data-current-step='1'] .kami-turn {
+  color: var(--cream) !important;
+}
+.kami-half {
   position: absolute;
-  inset: 108px 40px 106px;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 28px;
+  inset: 0;
+  z-index: 1;
 }
-.kami-panel {
-  display: flex;
-  flex-direction: column;
-  padding: 20px 26px;
-  border-radius: 18px;
+.kami-half.is-night {
+  left: 556px;
+  filter: drop-shadow(-6px 0 10px rgba(12, 16, 20, 0.45));
 }
-.kami-panel.is-day {
-  background: #bfe3ee;
+.kami-half.is-night > .kami-nightsheet {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  clip-path: polygon(3% 0, 100% 0, 100% 100%, 4% 100%, 1% 86%, 4% 70%, 0.6% 54%, 3.6% 38%, 0.4% 20%);
 }
-.kami-panel.is-dusk {
-  background: #35496f;
-  color: #fff8ec;
+.kami-half.is-night .kami-scene {
+  left: -556px;
 }
-.deck-theme-kamishibai .slide .kami-panel h3 {
+.slide.is-current .is-night:not(.is-off) {
+  animation: kami-from-right 1s cubic-bezier(0.3, 0.8, 0.3, 1) backwards;
+}
+@keyframes kami-from-right {
+  from {
+    transform: translateX(760px);
+  }
+}
+.deck-theme-kamishibai .slide .kami-half h3 {
+  position: absolute;
+  top: 104px;
+  left: 116px;
   color: inherit;
-  font-size: 31px;
+  font-family: var(--display);
+  font-size: 36px;
+  line-height: 1.3;
 }
-.kami-panel h3 small {
-  margin-left: 10px;
-  font-size: 23px;
+.kami-half h3 small {
+  display: block;
+  font-size: 24px;
 }
-.deck-theme-kamishibai .slide .kami-panel p {
-  font-size: 23px;
-  line-height: 1.45;
-}
-.kami-mini {
-  position: relative;
-  flex: 1;
-}
-.kami-mini .kami-chara {
-  bottom: 6px;
-  left: 4px;
-  width: 132px;
-}
-.kami-mini .kami-chara:last-child {
-  right: 4px;
-  left: auto;
-}
-.kami-paper {
+.deck-theme-kamishibai .slide .kami-half > p {
   position: absolute;
-  left: 50%;
-  top: 44px;
-  translate: -50% 0;
-  padding: 12px 14px;
-  border-radius: 6px;
-  background: #fff8ec;
-  color: #33272a;
-  font-size: 19px;
-  font-style: normal;
-  line-height: 1.4;
+  left: 116px;
+  top: 202px;
+  width: 400px;
+  font-size: 22px;
+  line-height: 1.55;
+}
+.deck-theme-kamishibai .slide .is-night > :is(h3, p) {
+  left: 56px;
+}
+.kami-note {
+  position: absolute;
+  z-index: 3;
+  filter: var(--lift);
+}
+.deck-theme-kamishibai .slide .kami-note p {
+  padding: 12px 18px;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 20px;
+  line-height: 1.45;
+  text-align: center;
   white-space: nowrap;
-  rotate: -3deg;
 }
 .kami-zzz {
   position: absolute;
-  left: 122px;
-  top: -10px;
-  color: #ffd45e;
-  font-size: 34px;
+  z-index: 3;
+  color: var(--gold);
+  font-family: var(--display);
+  font-size: 36px;
   font-style: normal;
-  animation: kami-zzz 2.8s ease-in-out infinite;
+  animation: kami-zzz 3.2s ease-in-out infinite;
 }
 .kami-zzz u {
-  font-size: 20px;
+  font-size: 22px;
   text-decoration: none;
 }
 @keyframes kami-zzz {
@@ -848,264 +815,269 @@
   }
 }
 
-/* the three tiers fall onto the trunk one by one, from the bottom */
-.kami-tree {
+/* --------------------------------------------------------- 6 parts of a promise */
+.kami-chain {
   position: absolute;
-  left: 70px;
-  top: 96px;
-  width: 400px;
-  height: 376px;
-}
-.kami-tree i {
-  position: absolute;
-  left: 50%;
-  font-style: normal;
-}
-.kami-tree .trunk {
-  bottom: -10px;
-  width: 54px;
-  height: 60px;
-  margin-left: -27px;
-  background: #7a4a2a;
-}
-.kami-tree .tier {
+  left: 100px;
+  top: 150px;
+  z-index: 2;
+  width: 940px;
   display: grid;
-  place-items: end center;
-  box-sizing: border-box;
-  padding-bottom: 20px;
-  color: #fff;
-  font-size: 32px;
-  clip-path: polygon(50% 0, 100% 88%, 88% 100%, 76% 88%, 63% 100%, 50% 88%, 37% 100%, 24% 88%, 12% 100%, 0 88%);
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
 }
-.kami-tree .t1 {
-  bottom: 34px;
-  width: 380px;
-  height: 180px;
-  margin-left: -190px;
-  background: #1e5a43;
+.kami-chain > div {
+  filter: var(--lift);
 }
-.kami-tree .t2 {
-  bottom: 132px;
-  width: 300px;
-  height: 160px;
-  margin-left: -150px;
-  background: #2f7d5b;
+.kami-chain > :nth-child(even) {
+  margin-top: 30px;
 }
-.kami-tree .t3 {
-  bottom: 216px;
-  width: 216px;
-  height: 140px;
-  margin-left: -108px;
-  background: #45a07a;
+.deck-theme-kamishibai .slide .kami-chain p {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 175px;
+  border-radius: 50%;
+  background: var(--c);
+  color: var(--k, var(--ink));
+  font-size: 18px;
+  line-height: 1.4;
+  text-align: center;
 }
-.kami-tree .star {
-  bottom: 326px;
-  margin-left: -28px;
-  color: #f4a91e;
-  font-size: 56px;
-  line-height: 1;
+.kami-chain b {
+  margin-bottom: 4px;
+  font-family: var(--display);
+  font-size: 25px;
+  line-height: 1.15;
 }
-.slide.is-current .kami-tree [data-step]:not(.is-off) {
-  animation: kami-tier 0.7s cubic-bezier(0.4, 0, 0.6, 1) backwards;
+.kami-kinds {
+  position: absolute;
+  left: 130px;
+  top: 390px;
+  z-index: 2;
+  width: 880px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
 }
-.slide.is-current .kami-tree .star:not(.is-off) {
-  animation: kami-star 0.8s 0.55s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+.deck-theme-kamishibai .slide .kami-kinds p {
+  font-size: 22px;
+  line-height: 1.5;
+}
+.kami-kinds b {
+  display: block;
+  color: var(--gold) !important;
+  font-family: var(--display);
+  font-size: 27px;
+}
+
+/* -------------------------------------------------------------------- 7 tree */
+.kami-tier {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 7px 7px rgba(18, 20, 26, 0.38));
+}
+.slide.is-current .kami-tier[data-step]:not(.is-off) {
+  animation: kami-tier 0.8s cubic-bezier(0.4, 0, 0.6, 1) backwards;
 }
 @keyframes kami-tier {
   from {
-    transform: translateY(-420px);
+    transform: translateY(-620px);
   }
   62% {
     transform: none;
   }
-  76% {
-    transform: scale(1.08, 0.88);
+  78% {
+    transform: translateY(7px);
   }
+}
+.slide.is-current .kami-tier.is-star:not(.is-off) {
+  transform-origin: 310px 112px;
+  animation: kami-star 0.9s 0.65s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
 }
 @keyframes kami-star {
   from {
     transform: scale(0) rotate(-220deg);
   }
 }
-.kami-tiers {
+.kami-layer {
   position: absolute;
-  left: 512px;
-  right: 40px;
-  top: 98px;
-  display: grid;
-  gap: 12px;
+  left: 560px;
+  z-index: 2;
+  width: 480px;
 }
-.kami-tiers > div {
-  height: 114px;
-  box-sizing: border-box;
-  padding: 11px 22px;
-  border-radius: 12px;
-  background: #fffaf0;
-  border-left: 12px solid #45a07a;
+.kami-layer::before {
+  content: '';
+  position: absolute;
+  right: calc(100% + 14px);
+  top: 22px;
+  width: var(--w);
+  border-top: 2px dashed #a8843f;
 }
-.kami-tiers > div:nth-child(2) {
-  border-color: #2f7d5b;
-}
-.kami-tiers > div:nth-child(3) {
-  border-color: #1e5a43;
-}
-.deck-theme-kamishibai .slide .kami-tiers h3 {
-  color: #1e5a43;
-  font-size: 24px;
-}
-.deck-theme-kamishibai .slide .kami-tiers p {
-  font-size: 21px;
+.deck-theme-kamishibai .slide .kami-layer h3 {
+  color: var(--red);
+  font-family: var(--display);
+  font-size: 28px;
   line-height: 1.4;
 }
-.kami-tiers b {
-  color: #b0282c !important;
+.deck-theme-kamishibai .slide .kami-layer p {
+  font-size: 21px;
+  line-height: 1.5;
 }
 
-/* letters travel between the figures; each click is one more delivery */
+/* ----------------------------------------------------------------- 8 letters */
 .kami-flow .kami-chara {
-  transition: transform 1.1s cubic-bezier(0.5, 0, 0.3, 1);
+  transition: transform 1.2s cubic-bezier(0.5, 0, 0.3, 1);
 }
 .kami-env {
   position: absolute;
-  left: 96px;
-  top: 330px;
-  z-index: 2;
-  display: grid;
-  place-items: end center;
-  width: 118px;
-  height: 76px;
-  box-sizing: border-box;
-  padding-bottom: 5px;
-  border-radius: 7px;
-  background:
-    linear-gradient(to bottom right, transparent 49%, #d9c39a 50% 53%, transparent 54%) 0 0 / 50% 34px no-repeat,
-    linear-gradient(to bottom left, transparent 49%, #d9c39a 50% 53%, transparent 54%) 100% 0 / 50% 34px no-repeat,
-    #fff8ec;
-  box-shadow: 0 0 0 3px #d5383a;
-  color: #b0282c;
-  font-size: 23px;
-  font-style: normal;
-  line-height: 1.3;
+  left: 156px;
+  top: 452px;
+  z-index: 3;
+  width: 122px;
+  height: 80px;
+  filter: var(--lift);
   opacity: 0;
-  transition: transform 1.1s cubic-bezier(0.5, 0, 0.3, 1), opacity 0.3s;
+  transition: transform 1.2s cubic-bezier(0.5, 0, 0.3, 1), opacity 0.35s;
+}
+.kami-env text {
+  font-family: var(--display);
+  font-size: 23px;
+  text-anchor: middle;
 }
 .kami-env.e2 {
-  left: 330px;
+  left: 372px;
 }
 .kami-env:is(.e3, .e4) {
-  left: 700px;
-  top: 250px;
+  left: 690px;
+  top: 340px;
   transform: scale(0.5);
 }
 .slide:is([data-current-step='1'], [data-current-step='2'], [data-current-step='3'], [data-current-step='4']) .e1 {
   opacity: 1;
-  transform: translate(192px, 24px) rotate(-5deg);
+  transform: translate(180px, 24px) rotate(-5deg);
 }
 .slide:is([data-current-step='2'], [data-current-step='3'], [data-current-step='4']) .e2 {
   opacity: 1;
-  transform: translate(256px, 24px) rotate(4deg);
+  transform: translate(196px, 24px) rotate(4deg);
 }
 .slide:is([data-current-step='3'], [data-current-step='4']) .f-deer {
-  transform: translateX(108px);
+  transform: translateX(96px);
 }
 .slide:is([data-current-step='3'], [data-current-step='4']) .e2 {
-  transform: translate(364px, 24px) rotate(4deg);
+  transform: translate(292px, 24px) rotate(4deg);
 }
 .slide[data-current-step='4'] .e3 {
   opacity: 1;
-  transform: translate(128px, -94px) rotate(-4deg);
+  transform: translate(122px, -148px) rotate(-4deg);
 }
 .slide[data-current-step='4'] .e4 {
   opacity: 1;
-  transform: translate(128px, 130px) rotate(4deg);
+  transform: translate(122px, 116px) rotate(4deg);
 }
 .kami-knot {
   position: absolute;
-  left: 822px;
-  top: 252px;
+  left: 873px;
+  top: 270px;
   z-index: 1;
-  padding: 8px 16px;
-  border-radius: 20px;
-  background: #ffd45e;
-  font-size: 20px;
-  font-style: normal;
+  height: 190px;
+  border-left: 3px dashed var(--gold);
   opacity: 0;
   transition: opacity 0.4s;
 }
-.kami-knot::before {
-  content: '';
+.kami-knot span {
   position: absolute;
-  left: 50%;
-  top: -34px;
-  z-index: -1;
-  height: 120px;
-  border-left: 5px dashed #ffd45e;
+  left: -60px;
+  top: 70px;
+  width: 120px;
+  padding: 7px 0;
+  border-radius: 20px;
+  background: var(--gold);
+  color: var(--ink);
+  font-size: 18px;
+  text-align: center;
 }
 .slide[data-current-step='4'] .kami-knot {
   opacity: 1;
-  transition-delay: 0.9s;
+  transition-delay: 1s;
 }
 
-.kami-verbs {
+/* -------------------------------------------------------------------- 10 book */
+.kami-book {
   position: absolute;
-  left: 384px;
-  right: 40px;
-  top: 104px;
-  display: grid;
-  gap: 11px;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 10px 14px rgba(18, 20, 26, 0.45));
 }
-.deck-theme-kamishibai .slide .kami-verbs li {
-  display: grid;
-  grid-template-columns: 160px 1fr;
-  align-items: center;
-  height: 62px;
-  margin: 0;
-  padding: 0 20px;
-  border-radius: 12px;
-  background: #fffaf0;
-  font-size: 22px;
-  line-height: 1.3;
+.kami-page {
+  position: absolute;
+  top: 178px;
+  z-index: 2;
+  width: 400px;
 }
-.kami-verbs b {
-  color: #b0282c !important;
+.deck-theme-kamishibai .slide .kami-page h3 {
+  margin-bottom: 8px;
+  color: var(--red);
+  font-family: var(--display);
   font-size: 27px;
 }
-.kami-nots {
-  position: absolute;
-  left: 384px;
-  right: 40px;
-  top: 408px;
-  display: flex;
-  gap: 12px;
+.deck-theme-kamishibai .slide .kami-page li {
+  display: grid;
+  grid-template-columns: 148px 1fr;
+  align-items: baseline;
+  margin: 0;
+  padding: 7px 0;
+  border-bottom: 1.5px dotted #b79a68;
+  font-size: 19px;
+  line-height: 1.45;
 }
-.kami-nots span {
-  flex: 1;
-  padding: 11px 0;
-  border-radius: 24px;
-  background: #35496f;
-  color: #fff8ec;
-  font-size: 20px;
-  text-align: center;
+.kami-page li b {
+  font-family: var(--display);
+  font-size: 22px;
 }
-.kami-nots b {
-  color: #ffd45e !important;
+.kami-page.is-record li b {
+  font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
+  font-size: 16.5px;
+}
+.kami-page.is-record li.in {
+  padding-left: 22px !important;
+  grid-template-columns: 148px 1fr;
+}
+.slide.is-current .kami-page.is-record:not(.is-off) li {
+  animation: kami-write 0.5s calc(var(--i, 0) * 0.12s) ease-out backwards;
+}
+@keyframes kami-write {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
 }
 
+/* ---------------------------------------------------------- 11 advent calendar */
 .kami-advent {
   position: absolute;
-  left: 40px;
-  right: 40px;
-  top: 104px;
+  left: 142px;
+  top: 254px;
+  z-index: 3;
+  width: 860px;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 14px;
+  gap: 20px 22px;
 }
 .kami-advent > div {
   position: relative;
-  height: 142px;
-  border-radius: 10px;
-  background: #fff3dc;
-  perspective: 700px;
+  height: 122px;
+  background: #f6cf7a;
+  box-shadow: 0 0 0 6px #4c2a26, inset 0 5px 10px rgba(80, 40, 10, 0.4);
+  perspective: 2600px;
 }
 .kami-advent span {
   position: absolute;
@@ -1114,218 +1086,193 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  font-size: 21px;
+  gap: 5px;
+  font-size: 20px;
   text-align: center;
 }
 .kami-advent b {
-  color: #b0282c !important;
+  color: #8a2a1e !important;
   font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
-  font-size: 20px;
+  font-size: 17px;
   line-height: 1.25;
   letter-spacing: -0.03em;
 }
 .kami-advent i {
   position: absolute;
-  inset: 0;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  box-sizing: border-box;
+  border: 5px solid #2f5a4c;
+  background: repeating-linear-gradient(#2f5a4c 0 4px, #3d6e5d 4px 13px);
+  transition: transform 1s calc(var(--i, 0) * 0.12s) cubic-bezier(0.4, 0, 0.3, 1);
+}
+.kami-advent i:first-of-type {
+  left: 0;
+  transform-origin: 0 50%;
+}
+.kami-advent i:last-of-type {
+  right: 0;
+  transform-origin: 100% 50%;
+}
+.kami-advent u {
+  position: absolute;
+  left: calc(50% - 25px);
+  top: calc(50% - 25px);
   display: grid;
   place-items: center;
-  border-radius: 10px;
-  background: #2f7d5b;
-  box-shadow: inset 0 0 0 5px #ffd45e;
-  color: #ffd45e;
-  font-size: 58px;
-  font-style: normal;
-  transform-origin: 0 50%;
-  transition: transform 0.8s calc(var(--i, 0) * 0.11s) cubic-bezier(0.5, 0, 0.3, 1), visibility 0s calc(0.5s + var(--i, 0) * 0.11s);
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: var(--cream);
+  color: var(--red);
+  font-family: var(--display);
+  font-size: 27px;
+  text-decoration: none;
+  transition: scale 0.3s calc(var(--i, 0) * 0.12s);
 }
-.kami-advent > div:nth-child(3n) i {
-  background: #24476b;
-}
-.slide:is([data-current-step='1'], [data-current-step='2']) .kami-advent i {
-  transform: rotateY(-105deg);
-  visibility: hidden;
-}
-.deck-theme-kamishibai .slide .kami-level {
-  position: absolute;
-  left: 40px;
-  right: 40px;
-  top: 414px;
-  color: #fff8ec;
-  font-size: 25px;
-  text-align: center;
-}
-.kami-level b {
-  margin: 0 6px;
-  color: #ffd45e !important;
+.slide:is([data-current-step='1'], [data-current-step='2']) .kami-advent {
+  i:first-of-type {
+    transform: rotateY(-98deg);
+  }
+  i:last-of-type {
+    transform: rotateY(98deg);
+  }
+  u {
+    scale: 0;
+  }
 }
 
-.kami-balls {
-  position: absolute;
-  inset: 98px 0 82px;
-  overflow: hidden;
-  border-top: 10px solid #7a4a2a;
-}
+/* ------------------------------------------------------------- 12 neighbours */
 .kami-balls > div {
   position: absolute;
   left: var(--x);
   top: var(--y);
+  z-index: 2;
+  width: var(--s);
+  height: var(--s);
+  filter: var(--lift);
+}
+.deck-theme-kamishibai .slide .kami-balls p {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: var(--s);
-  height: var(--s);
+  height: 100%;
   border-radius: 50%;
   background: var(--c);
-  font-size: 19px;
+  color: var(--k, var(--ink));
+  font-size: 18px;
   line-height: 1.4;
   text-align: center;
+}
+.kami-balls b {
+  font-family: var(--display);
+  font-size: 21px;
+  line-height: 1.2;
 }
 .kami-balls > div::before {
   content: '';
   position: absolute;
-  bottom: calc(100% + 12px);
+  left: calc(50% - 1px);
+  bottom: calc(100% + 8px);
   height: 600px;
-  border-left: 3px solid #ffe9b8;
+  border-left: 2px solid #d9b36a;
 }
 .kami-balls > div::after {
   content: '';
   position: absolute;
+  left: calc(50% - 13px);
   bottom: calc(100% - 5px);
-  width: 34px;
-  height: 20px;
-  border-radius: 5px;
-  background: #f4bd3e;
-}
-.kami-balls b {
-  font-size: 22px;
-  line-height: 1.25;
-}
-.kami-balls > .is-main {
-  font-size: 24px;
+  width: 26px;
+  height: 17px;
+  border-radius: 4px 4px 0 0;
+  background: #c89446;
 }
 .kami-balls > .is-main b {
-  font-size: 30px;
+  font-size: 32px;
+}
+.kami-balls > .is-main p {
+  font-size: 22px;
 }
 
+/* ------------------------------------------------------------------ 13 socks */
 .kami-socks {
   position: absolute;
-  left: 40px;
-  right: 40px;
-  top: 118px;
+  left: 104px;
+  top: 194px;
+  z-index: 2;
+  width: 936px;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 14px;
-}
-.kami-socks::before {
-  content: '';
-  position: absolute;
-  left: -60px;
-  right: -60px;
-  top: -6px;
-  height: 10px;
-  background: #7a4a2a;
 }
 .kami-socks > div {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  color: #fff8ec;
   text-align: center;
   transform-origin: 50% 0;
 }
-.kami-socks i {
+.kami-socks svg {
+  display: block;
   width: 150px;
   height: 200px;
-  background: #d5383a;
-  clip-path: path('M44 0H112V110Q112 128 98 138L50 178Q24 200 6 180Q-10 158 16 138L38 120Q44 114 44 104Z');
+  margin: 0 auto 10px;
+  filter: var(--lift);
 }
-.kami-socks > div:nth-child(odd) i {
-  background: #45a07a;
-}
-.kami-socks > div::before {
-  content: '';
-  position: absolute;
-  left: calc(50% - 40px);
-  top: 0;
-  z-index: 1;
-  width: 86px;
-  height: 34px;
-  border-radius: 8px;
-  background: #fff8ec;
-}
-.kami-socks > div::after {
-  content: '?';
-  position: absolute;
-  left: calc(50% - 10px);
-  top: 48px;
-  font-size: 50px;
-  line-height: 1;
+.deck-theme-kamishibai .slide .kami-socks p {
+  font-size: 18px;
+  line-height: 1.4;
 }
 .kami-socks b {
   display: grid;
   place-items: center;
-  height: 66px;
-  margin-top: 4px;
-  color: #ffd45e !important;
+  height: 64px;
+  color: var(--gold) !important;
+  font-family: var(--display);
   font-size: 24px;
   line-height: 1.3;
 }
-.kami-socks span {
-  margin-top: 4px;
-  font-size: 19px;
-  line-height: 1.4;
-}
 
+/* ------------------------------------------------------------------ 14 gifts */
 .kami-gifts {
   position: absolute;
-  inset: 112px 40px 106px;
+  left: 108px;
+  top: 124px;
+  z-index: 2;
+  width: 920px;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 18px;
+  gap: 24px;
 }
 .kami-gifts > div {
   position: relative;
-  border-radius: 12px;
-  background: #fff;
-  box-shadow: inset 0 0 0 4px #2f7d5b;
+  height: 190px;
+  filter: var(--lift);
 }
-.kami-gifts span {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 0 28px;
-  font-size: 23px;
-  line-height: 1.45;
+.deck-theme-kamishibai .slide .kami-gifts p {
+  height: 100%;
+  box-sizing: border-box;
+  padding: 26px 32px;
+  font-size: 21px;
+  line-height: 1.55;
 }
 .kami-gifts b {
-  color: #b0282c !important;
+  display: block;
+  margin-bottom: 4px;
+  color: var(--red) !important;
+  font-family: var(--display);
   font-size: 29px;
 }
 /* wrapping paper that comes off when the card is shown */
-.kami-gifts i {
+.kami-gifts svg {
   position: absolute;
   inset: 0;
-  z-index: 1;
-  border-radius: 12px;
-  background:
-    linear-gradient(#ffd45e, #ffd45e) 50% 0 / 40px 100% no-repeat,
-    linear-gradient(#ffd45e, #ffd45e) 0 50% / 100% 34px no-repeat,
-    #d5383a;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
   opacity: 0;
 }
-.kami-gifts > div:nth-child(even) i {
-  background:
-    linear-gradient(#fff3dc, #fff3dc) 50% 0 / 40px 100% no-repeat,
-    linear-gradient(#fff3dc, #fff3dc) 0 50% / 100% 34px no-repeat,
-    #2f7d5b;
-}
-.slide.is-current .kami-gifts i {
-  animation: kami-unwrap 0.9s calc(1.1s + var(--i, 0) * 0.35s) cubic-bezier(0.5, 0, 0.7, 0.3) both;
+.slide.is-current .kami-gifts svg {
+  animation: kami-unwrap 1s calc(1.4s + var(--i, 0) * 0.35s) cubic-bezier(0.5, 0, 0.7, 0.3) both;
 }
 @keyframes kami-unwrap {
   from {
@@ -1340,261 +1287,277 @@
   }
   to {
     opacity: 0;
-    transform: translateY(620px) rotate(14deg);
+    transform: translateY(640px) rotate(14deg);
   }
 }
 
-.kami-refs section {
-  padding: 18px 24px;
-  border-radius: 14px;
-  background: #fffaf0;
+/* ---------------------------------------------------------------- 15 sources */
+.kami-refs {
+  position: absolute;
+  left: 120px;
+  top: 120px;
+  z-index: 2;
+  width: 900px;
 }
 .deck-theme-kamishibai .slide .kami-refs h3 {
-  margin-bottom: 8px;
-  color: #1e5a43;
-  font-size: 26px;
+  margin: 0 0 6px;
+  color: var(--red);
+  font-family: var(--display);
+  font-size: 27px;
 }
 .deck-theme-kamishibai .slide .kami-refs li {
-  margin: 0 0 9px;
-  font-size: 20px;
-  line-height: 1.45;
+  margin: 0 0 7px;
+  font-size: 21px;
+  line-height: 1.5;
+}
+.deck-theme-kamishibai .slide .kami-refs ul {
+  margin-bottom: 22px;
+}
+.deck-theme-kamishibai .slide .kami-refs a {
+  color: var(--ink);
+  text-decoration-color: var(--red);
 }
 
-.deck-theme-kamishibai .slide .kami-end > h2 {
-  left: 60px;
-  top: 50px;
-  font-size: 52px;
+/* -------------------------------------------------------------------- 16 end */
+.kami-ride {
+  position: absolute;
+  left: 452px;
+  top: 206px;
+  z-index: 2;
+  width: 380px;
+  height: 200px;
+}
+.kami-ride > svg:first-child {
+  position: absolute;
+  inset: 0;
+}
+.kami-ride .kami-chara {
+  left: 0;
+  top: 0;
+  width: 150px;
+}
+.kami-ride .kami-chara:last-child {
+  left: 150px;
+  top: 0;
+  width: 205px;
+}
+.slide.is-current .kami-ride {
+  animation:
+    kami-fly 3.8s 0.9s cubic-bezier(0.2, 0.6, 0.3, 1) backwards,
+    kami-hover 2.8s 4.7s ease-in-out infinite alternate;
+}
+@keyframes kami-fly {
+  from {
+    transform: translate(860px, -230px) rotate(-16deg);
+  }
+  60% {
+    transform: translate(110px, 30px) rotate(5deg);
+  }
+}
+@keyframes kami-hover {
+  to {
+    transform: translateY(-13px) rotate(-2deg);
+  }
 }
 .deck-theme-kamishibai .slide .kami-merry {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 40px;
-  color: #b0282c;
-  font-size: 46px;
+  top: 590px;
+  z-index: 4;
+  color: var(--red);
+  font-family: var(--display);
+  font-size: 44px;
+  line-height: 1.3;
   text-align: center;
 }
-.kami-ride {
-  position: absolute;
-  left: 420px;
-  top: 196px;
-  width: 340px;
-  height: 180px;
-}
-.kami-ride .kami-chara {
-  left: 0;
-  top: 0;
-  width: 140px;
-}
-.kami-ride .kami-chara:last-child {
-  left: 130px;
-  top: 6px;
-  width: 170px;
-}
-.slide.is-current .kami-ride {
-  animation:
-    kami-fly 3.4s 0.6s cubic-bezier(0.2, 0.6, 0.3, 1) backwards,
-    kami-hover 2.4s 4s ease-in-out infinite alternate;
-}
-@keyframes kami-fly {
-  from {
-    transform: translate(820px, -190px) rotate(-14deg);
-  }
-  60% {
-    transform: translate(120px, 24px) rotate(4deg);
-  }
-}
-@keyframes kami-hover {
-  to {
-    transform: translateY(-12px) rotate(-2deg);
-  }
-}
 
-/* ------------------------------------------------------ the budget try-out */
+/* -------------------------------------------------------- 9 the budget try-out */
 .kami-ledger {
   position: absolute;
-  left: 40px;
-  right: 40px;
-  top: 100px;
+  left: 112px;
+  top: 104px;
+  z-index: 2;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 30px;
+  grid-template-columns: 440px 440px;
+  gap: 40px;
 }
 .deck-theme-kamishibai .slide .kami-ledger p {
   font-size: 19px;
-  line-height: 1.4;
-}
-.kami-ledger-rule {
-  height: 66px;
+  line-height: 1.45;
 }
 .kami-ledger-rule b {
   display: block;
-  color: #b0282c !important;
-  font-size: 22px;
+  color: var(--red) !important;
+  font-family: var(--display);
+  font-size: 25px;
 }
 .kami-ledger button {
-  border: 3px solid #33272a;
-  border-radius: 12px;
-  background: #fff;
-  color: #33272a;
+  border: 0;
+  border-radius: 9px;
+  background: var(--cream);
+  box-shadow: 0 3px 6px rgba(43, 30, 16, 0.3);
+  color: var(--ink);
   font: inherit;
   font-size: 19px;
   cursor: pointer;
-  transition: translate 0.12s, background-color 0.2s;
+  transition: translate 0.12s, background-color 0.2s, box-shadow 0.12s;
 }
 .kami-ledger button:hover:not(:disabled) {
   translate: 0 -2px;
+  box-shadow: 0 6px 9px rgba(43, 30, 16, 0.3);
 }
 .kami-ledger button:active:not(:disabled) {
-  translate: 0 3px;
+  translate: 0 2px;
+  box-shadow: 0 1px 2px rgba(43, 30, 16, 0.4);
 }
 .kami-ledger button:focus-visible {
-  outline: 4px solid #2f7d5b;
+  outline: 3px solid var(--green);
   outline-offset: 2px;
 }
 .kami-ledger button:disabled {
-  opacity: 0.55;
+  opacity: 0.6;
   cursor: default;
 }
 .kami-ledger-items {
   display: grid;
-  gap: 8px;
-  margin-top: 6px;
+  gap: 11px;
+  margin-top: 14px;
 }
 .kami-ledger-items button {
   display: grid;
-  grid-template-columns: 44px 1fr auto;
+  grid-template-columns: 1fr auto;
   align-items: center;
-  height: 50px;
-  padding: 0 16px;
+  height: 54px;
+  padding: 0 20px;
   text-align: left;
 }
-.kami-ledger-items i {
-  font-size: 26px;
-  font-style: normal;
+.kami-ledger-items button b {
+  color: var(--red);
+  font-family: var(--display);
+  font-size: 22px;
+}
+.kami-ledger-items span {
+  font-size: 21px;
 }
 .kami-ledger small {
   margin-left: 12px;
-  color: #6d5a55;
+  color: var(--deck-muted);
   font-size: 17px;
 }
 .kami-ledger-tools {
   display: flex;
-  gap: 10px;
+  gap: 11px;
 }
 .kami-ledger-tools button {
-  height: 50px;
-  padding: 0 14px;
+  height: 54px;
+  padding: 0 12px;
+  font-size: 18px;
+  white-space: nowrap;
 }
 .kami-ledger .is-switch {
   flex: 1;
 }
 .kami-ledger .is-switch[aria-pressed='true'] {
-  border-color: #1e5a43;
-  background: #2f7d5b;
-  color: #fff;
+  background: var(--green);
+  color: var(--cream);
 }
 .kami-meter {
   position: relative;
-  height: 48px;
-  margin-top: 14px;
+  height: 52px;
+  margin-top: 16px;
   overflow: hidden;
-  border: 3px solid #33272a;
-  border-radius: 12px;
-  background: #fff;
+  border-radius: 26px;
+  background: #cdb88f;
+  box-shadow: inset 0 3px 6px rgba(43, 30, 16, 0.35);
 }
 .kami-meter i {
   position: absolute;
   inset: 0;
-  background: #9fdcc0;
+  background: #9dbca9;
   transform-origin: 0 50%;
-  transition: transform 0.5s cubic-bezier(0.3, 1.2, 0.5, 1);
+  transition: transform 0.6s cubic-bezier(0.3, 1.2, 0.5, 1);
 }
 .kami-meter.is-over i {
-  background: #ff9a8d;
+  background: #dd7c66;
 }
 .kami-meter span {
   position: relative;
   display: grid;
   place-items: center;
   height: 100%;
-  font-size: 21px;
+  font-size: 20px;
 }
-.kami-ledger-log {
-  height: 160px;
-  margin-top: 12px !important;
+.deck-theme-kamishibai .slide .kami-ledger-log {
+  height: 172px;
+  margin-top: 14px;
 }
 .deck-theme-kamishibai .slide .kami-ledger-log li {
   display: flex;
   align-items: center;
-  height: 36px;
-  margin: 0 0 4px;
-  padding: 0 12px;
-  border-radius: 8px;
-  background: #e2f3ea;
+  height: 41px;
+  margin: 0;
+  padding: 0 6px;
+  border-bottom: 1.5px dotted #a3875a;
   font-size: 19px;
   line-height: 1.2;
 }
-.deck-theme-kamishibai .slide .kami-ledger-log .is-ng {
-  background: #fbdcd6;
-}
 .deck-theme-kamishibai .slide .kami-ledger-log .is-empty {
-  background: none;
-  color: #6d5a55;
+  border: 0;
+  color: var(--deck-muted);
 }
 .kami-ledger-log b {
-  width: 76px;
-  color: #1e5a43 !important;
+  width: 80px;
+  color: var(--green) !important;
+  font-family: var(--display);
 }
 .kami-ledger-log .is-ng b {
-  color: #b0282c !important;
+  color: var(--red) !important;
 }
 .kami-ledger-log small {
   margin-left: auto;
 }
 .deck-theme-kamishibai .slide .kami-ledger-verdict {
-  color: #1e5a43;
-  font-size: 20px;
+  color: var(--green);
+  font-family: var(--display);
+  font-size: 21px;
 }
 .deck-theme-kamishibai .slide .kami-ledger-verdict.is-broken {
-  color: #b0282c;
+  color: var(--red);
 }
 
-/* --------------------------------------------- overview, print, less motion */
-.deck.is-overview :is(.kami-front, .kami-table, .kami-board) {
+/* ----------------------------------------------- overview, print, less motion */
+.deck.is-overview .kami-front {
   display: none;
 }
 .deck.is-overview .kami-cards {
   display: contents;
 }
 .deck-theme-kamishibai .deck.is-overview .slide {
-  background: #a7683a;
+  border: 0;
   transform: scale(0.25);
   transition: none;
 }
 @media (max-width: 768px) and (orientation: portrait) {
-  .deck-theme-kamishibai .slide {
-    overflow: visible;
-  }
   .deck-theme-kamishibai .deck.is-overview .slide {
     transform: scale(0.13);
   }
 }
 @media print {
   .kami-front,
-  .kami-table,
-  .kami-board,
   .kami-sky {
     display: none !important;
   }
   .kami-cards {
     position: static;
+    overflow: visible;
   }
   .deck-theme-kamishibai .slide {
+    box-shadow: none;
     transition: none;
   }
-  .deck-theme-kamishibai .slide *,
-  .deck-theme-kamishibai .slide {
+  .deck-theme-kamishibai .slide,
+  .deck-theme-kamishibai .slide * {
     animation: none !important;
   }
 }
