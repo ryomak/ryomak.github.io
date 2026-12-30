@@ -2276,9 +2276,9 @@
     "@swup/plugin" "^4.0.0"
 
 "@swup/head-plugin@^2.0.0":
-  version "2.2.1"
-  resolved "https://registry.yarnpkg.com/@swup/head-plugin/-/head-plugin-2.2.1.tgz#fcf9681f8131121d4f2ffee8ed8865d0f2b8d4d0"
-  integrity sha512-GmUTkjAvkaXkf6VWaHXH623lrnvo+vQzc6DFcyox99ec+HkGVWpgGvrz2imq2veLyFk5o348SEvNnSQyXYxkiA==
+  version "2.3.2"
+  resolved "https://registry.yarnpkg.com/@swup/head-plugin/-/head-plugin-2.3.2.tgz#68d664d5a95a28550d51c636e8e03ddf4fbbe443"
+  integrity sha512-NYT6ovZWBGgvIaLlR9RgGs01VUXL4Eq5Q958rfqzsA1Sq2TKvjxmAb1GDQCjDx3ukXmV+9o8yXlBiWCS0QzSAg==
   dependencies:
     "@swup/plugin" "^4.0.0"
 
