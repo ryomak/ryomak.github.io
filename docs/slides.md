@@ -56,6 +56,7 @@ export default function Demo() {
 - 本文は `<Sheet title="題" sec="出典">` で囲みます。中は Markdown の表や箇条書きをそのまま書けます。`tone` は帯の色（green / navy / red / brown）、`dark` は図に向く夜の紙です。使える高さは 460px ほどです。
 - 中で使うクラスは、横並びの `kami-cols`（列数は `--n`）、紙片の `kami-paper`、結論の帯 `key`、注記の `note`、行を詰める `kami-tight` です。
 - `<Lanes lanes={[…]} steps={[{ lane: 0, text: '…', at: 1 }]} />` は処理の流れの図です。`at` は現れるクリック数です。
+- `<Phone screens={[…]} />` は、スマホの画面と、その説明を並べた図です。1 クリックで 1 画面進みます。書ける項目は `Phone.astro` の `Screen` にあります。
 - 表紙は `<Full class="kami-cover">` に `<Scene moon={[x, y, 半径]} />` を敷きます。
 
 ## 操作と URL

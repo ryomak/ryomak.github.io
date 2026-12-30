@@ -1,0 +1,53 @@
+---
+/** A paper phone beside its story. One screen and one line of the story per click. */
+interface Screen {
+  /** one line of the story */
+  title: string
+  text: string
+  /** the bar on top of the screen; without it, the screen is a lock screen */
+  app?: string
+  tone?: 'shop' | 'bank' | 'agent' | 'key'
+  /** the big line of the screen, or the clock of a lock screen */
+  head: string
+  /** speech in a chat, `me` is the shopper */
+  chat?: { me?: boolean; text: string }[]
+  rows?: [string, string][]
+  /** digits of a one-time code */
+  code?: string
+  push?: { app: string; text: string }
+  /** what the shopper does last */
+  act?: { finger?: boolean; done?: boolean; stop?: boolean; label: string }
+}
+interface Props {
+  screens: Screen[]
+}
+const { screens } = Astro.props
+---
+
+<div class="kami-phone-row">
+  <div class="kami-phone">
+    {screens.map((s, i) => (
+      <div class:list={['deck-frame kami-screen', s.app ? `is-${s.tone ?? 'shop'}` : 'is-lock']} data-frame={i}>
+        {s.app && <b class="kami-app">{s.app}</b>}
+        <strong>{s.head}</strong>
+        {s.chat?.map(c => <p class:list={['kami-talk', c.me && 'is-me']}>{c.text}</p>)}
+        {s.rows && <dl>{s.rows.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+        {s.code && <p class="kami-code">{[...s.code].map((n, j) => <i style={`--i:${j}`}>{n}</i>)}</p>}
+        {s.push && <p class="kami-push"><b>{s.push.app}</b>{s.push.text}</p>}
+        {s.act && (
+          <p class:list={['kami-act', s.act.finger && 'is-finger', s.act.done && 'is-done', s.act.stop && 'is-stop']}>
+            {s.act.finger && (
+              <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 27C10 9 38 9 38 27V33M16 37C15 34 15 31 15.500 27C16 16 32 16 32 27C32 33 31 37 29 41M22 41C24 36 24 32 24 27" /></svg>
+            )}
+            {s.act.done && <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M11 25L21 35L38 14" /></svg>}
+            {s.act.stop && <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 14L34 34M34 14L14 34" /></svg>}
+            <span>{s.act.label}</span>
+          </p>
+        )}
+      </div>
+    ))}
+  </div>
+  <ol class="kami-story">
+    {screens.map(s => <li><b>{s.title}</b><span>{s.text}</span></li>)}
+  </ol>
+</div>

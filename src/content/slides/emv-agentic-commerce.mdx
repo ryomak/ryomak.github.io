@@ -9,6 +9,7 @@ slides: true
 import Scene from '@components/deck/kamishibai/Scene.astro'
 import Sheet from '@components/deck/kamishibai/Sheet.astro'
 import Lanes from '@components/deck/kamishibai/Lanes.astro'
+import Phone from '@components/deck/kamishibai/Phone.astro'
 import ConstraintLab from '@components/deck/kamishibai/ConstraintLab.tsx'
 
 <Full class="kami-cover">
@@ -61,6 +62,72 @@ import ConstraintLab from '@components/deck/kamishibai/ConstraintLab.tsx'
   <Frame at={1}>
     <p class="key">だから、取引の情報に加えて「本人が何を任せたか」を、参加者の間で共有できる必要がある。</p>
   </Frame>
+</Sheet>
+
+---
+
+<Sheet title="体験 1：今の通販と、3DS" sec="EMV 3-D Secure" tone="navy">
+  <Phone screens={[
+    { title: '店の画面でカードを入れる', text: '品物も金額も、本人が目の前で見ている。', app: 'お店', head: 'お支払い', rows: [['ランプ', '¥4,800'], ['カード', '•••• 1234']], act: { label: '支払う' } },
+    { title: '銀行が、静かに危険度を見る', text: 'いつもの端末や買い方なら、本人には何も出ない。', app: 'お店', head: '確認しています…', rows: [['端末', 'いつもの'], ['金額', 'いつもの']] },
+    { title: '気になるときだけ、3DS の画面が出る', text: 'コードの入力や、銀行アプリでの承認を求める。', app: '銀行', tone: 'bank', head: '本人確認', rows: [['支払い先', 'お店'], ['金額', '¥4,800']], code: '294817', act: { label: '送信' } },
+    { title: 'その場で買い物が終わる', text: '本人の確認は、支払う瞬間に、銀行の画面で済む。', app: 'お店', head: 'ご注文ありがとうございます', act: { done: true, label: '購入しました' } },
+  ]} />
+</Sheet>
+
+---
+
+<Sheet title="体験 2：その場で、エージェントに買わせる" sec="Visa / AP2 / Stripe" tone="brown">
+  <Phone screens={[
+    { title: '最初に 1 度だけ、パスキーを作る', text: 'カードを登録し、発行会社の本人確認を通して、端末と結ぶ。', app: 'パスキー', tone: 'key', head: 'このカードを、この端末で使う', rows: [['カード', '•••• 1234'], ['発行会社', '確認済み']], act: { finger: true, label: '指紋を登録' } },
+    { title: '話して選ぶ', text: 'エージェントが店を回り、カートまで用意する。', app: 'エージェント', tone: 'agent', head: '買い物の相談', chat: [{ me: true, text: '5,000 円以内で、読書用のランプ' }, { text: '¥4,800 のランプがあります。買いますか？' }, { me: true, text: 'お願い' }] },
+    { title: '中身を見て、指紋か顔で承認する', text: 'AP2 では、エージェントとは別の、信頼できる画面が出す。', app: 'お支払いの承認', tone: 'key', head: 'ランプを買います', rows: [['店', 'Merchant A'], ['金額', '¥4,800']], act: { finger: true, label: '指紋で承認' } },
+    { title: 'コードの入力なしで終わる', text: 'ただし、銀行が 3DS を求めれば、本人の画面に出る。', app: 'エージェント', tone: 'agent', head: '注文できました', act: { done: true, label: '明日届きます' } },
+  ]} />
+</Sheet>
+
+---
+
+<Sheet title="体験 3：条件を決めて、後で買わせる" sec="Visa Intelligent Commerce / AP2" tone="brown">
+  <Phone screens={[
+    { title: '条件を先に承認する', text: '店、上限、期限を見て、指紋か顔で承認する。', app: 'お支払いの承認', tone: 'key', head: '下がったら買います', rows: [['店', 'Merchant A'], ['上限', '¥5,000'], ['期限', '1/8 まで']], act: { finger: true, label: '指紋で承認' } },
+    { title: '本人は離れ、エージェントが見張る', text: '承認した条件が、エージェントにできることの上限になる。', head: '14:20', push: { app: 'エージェント', text: '見張っています。今は ¥6,200 です。' } },
+    { title: '条件がそろうと、通知が来る', text: 'Visa は今のところ、この場面で通知と承認を求めている。', head: '8:05', push: { app: 'エージェント', text: '¥4,800 になりました。買ってよいですか？' } },
+    { title: '確かめて、もう 1 度承認する', text: '条件に収まらないときも、AP2 では本人に戻して承認を取り直せる。', app: 'お支払いの承認', tone: 'key', head: 'ランプを買います', rows: [['店', 'Merchant A'], ['金額', '¥4,800'], ['上限', '¥5,000']], act: { finger: true, label: '指紋で承認' } },
+    { title: '買い物が終わる', text: '定期の購入なら、Visa では毎回の再認証は要らない。', app: 'エージェント', tone: 'agent', head: '注文できました', act: { done: true, label: '¥4,800 で買いました' } },
+  ]} />
+</Sheet>
+
+---
+
+<Sheet title="体験 4：本人がいないと、3DS で止まる" sec="Mastercard Developers" tone="navy">
+  <Phone screens={[
+    { title: 'エージェントが買おうとする', text: '本人は別のことをしていて、画面を見ていない。', app: 'エージェント', tone: 'agent', head: '購入しています', rows: [['店', 'Merchant A'], ['金額', '¥4,800']] },
+    { title: '銀行が 3DS の確認を求める', text: 'エージェントは、本人の代わりに答えられない。ここで止まる。', app: '銀行', tone: 'bank', head: '本人確認', rows: [['コード', '未入力']], act: { stop: true, label: '本人がいません' } },
+    { title: '銀行アプリに通知を送る', text: '買い物と切り離す方式（decoupled）なら、後から答えられる。', head: '12:41', push: { app: '銀行アプリ', text: 'Merchant A で ¥4,800 のお支払い。承認しますか？' } },
+    { title: '本人が、銀行アプリで承認する', text: '使えるかどうかは、銀行の対応しだい。', app: '銀行アプリ', tone: 'bank', head: 'お支払いの承認', rows: [['店', 'Merchant A'], ['金額', '¥4,800']], act: { finger: true, label: '承認する' } },
+  ]} />
+</Sheet>
+
+---
+
+<Sheet title="体験は、どこまで来ているか" sec="2026.12 時点" tone="navy">
+
+<div class="kami-tight">
+
+| | 分かっていること |
+| --- | --- |
+| Visa | 指示をパスキーなどで承認する。定期の購入を除き、1 週間を過ぎると再認証を求めることがある |
+| 欧州の実例 | 2026 年 7 月、条件を決めたうえで、最後に生体認証で確定する取引を実施（ING、Visa など） |
+| 日本の実例 | 2026 年 5 月、パスキーを使う送迎予約を本番環境で実施（Mastercard など） |
+| 3DS | エージェント取引の扱いに、統一された枠組みはまだない（2026 年 3 月時点） |
+| FIDO | AP2 と VI をまとめた仕様の初版を、2027 年半ばに出す予定 |
+
+</div>
+
+<p class="key">確認の場所は「支払う瞬間の、銀行の画面」から「任せるときの、自分の端末」へ移っていく。</p>
+<p class="note">筆者の見立て：当面は、任せるときと買う直前の 2 回の承認が多く、仕様がそろうと後者が減ります。</p>
+
 </Sheet>
 
 ---
@@ -594,8 +661,7 @@ import ConstraintLab from '@components/deck/kamishibai/ConstraintLab.tsx'
 
 ---
 
-<Sheet title="参考資料">
-  <div class="kami-tight">
+<Sheet title="参考資料：仕様">
   <h3>EMVCo</h3>
   <ul>
     <li><a href="https://www.emvco.com/news-publications/emvco-requests-feedback-on-framework-for-secure-interoperable-and-scalable-card-based-agentic-payments/">意見募集の発表（2026.9.1）</a>、<a href="https://www.emvco.com/knowledge-hub/how-emvco-is-working-to-enable-secure-interoperable-and-scalable-card-based-agentic-payments/">Task Force 議長の解説（2026.9.1）</a></li>
@@ -606,10 +672,21 @@ import ConstraintLab from '@components/deck/kamishibai/ConstraintLab.tsx'
     <li><a href="https://github.com/agent-intent/verifiable-intent">公開仕様</a>（Overview、Credential Format、Constraints、Security Model）</li>
     <li><a href="https://fidoalliance.org/building-the-trust-layer-for-agentic-payments-with-ap2-and-verifiable-intent/">FIDO Alliance の解説（2026.5.26）</a></li>
   </ul>
+  <p class="note">2026 年 12 月 25 日までの公開情報です。和訳、要約、図は筆者によります。EMV は EMVCo, LLC の登録商標または商標です。</p>
+</Sheet>
+
+---
+
+<Sheet title="参考資料：体験と解説">
+  <h3>買い物の体験</h3>
+  <ul>
+    <li><a href="https://developer.visa.com/docs/visa-intelligent-commerce/vic-agent-apis-and-workflows">Visa Intelligent Commerce</a>、<a href="https://developer.mastercard.com/merchant-cloud/documentation/tutorials-and-guides/agentic-commerce-guide/21/">Mastercard の実装ガイド</a>、<a href="https://ap2-protocol.org/ap2/flows/">AP2 の流れ</a>、<a href="https://docs.stripe.com/agentic-commerce/agents/embedded">Stripe</a></li>
+    <li><a href="https://www.uspaymentsforum.org/wp-content/uploads/2026/03/US-Payments-Forum-3DS_Mini-Series-Brief-4-March2026.pdf">US Payments Forum（2026.3）</a>、<a href="https://www.w3.org/2026/09/ecommerce-agents/slides/Jean_Luc_Di_Manno_FIDO.pdf">FIDO の W3C 資料（2026.9）</a></li>
+    <li><a href="https://worldline.com/en/home/top-navigation/media-relations/press-release/pr-2026_07_02_01">欧州の取引（2026.7.2）</a>、<a href="https://www.mastercard.com/jp/ja/news-and-trends/stories-japan/2026/may/mastercard-completes-first-agentic-transaction-in-japan.html">日本の取引（2026.5.20）</a></li>
+  </ul>
   <h3 style="margin-top: 12px">解説記事</h3>
   <ul>
     <li><a href="https://www.pymnts.com/?p=4269674">PYMNTS（2026.10.2）</a>、<a href="https://finovate.com/emvco-releases-framework-for-card-based-agentic-payments/">Finovate（2026.9.3）</a>、<a href="https://www.digitaltransactions.net/emvcos-effort-to-reinforce-trust-in-card-based-agentic-commerce/">Digital Transactions（2026.9.1）</a></li>
   </ul>
-  <p class="note">2026 年 12 月 25 日までの公開情報です。和訳、要約、図は筆者によります。EMV は EMVCo, LLC の登録商標または商標です。</p>
-  </div>
+  <p class="note">スマホの画面は、流れを説明するために筆者が描いた例です。実際の画面とは違います。</p>
 </Sheet>
