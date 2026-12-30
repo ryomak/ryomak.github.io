@@ -4,12 +4,15 @@ import path from 'node:path'
 /** Flat pastel colors behind emoji. Also exposed as --tile-1 to --tile-6. */
 export const TILE_COLORS = [
   '#fff1a8',
-  '#dcefc8',
+  '#bfeadb',
   '#d3e8f8',
   '#fbdcdc',
   '#ffe0c2',
   '#e5dcf5',
 ]
+
+/** Jade, the site's main color; used for cards that aren't one article. */
+export const JADE_TILE = TILE_COLORS[1]
 
 /** The same emoji always gets the same color. */
 export function getTileColor(emoji: string): string {
