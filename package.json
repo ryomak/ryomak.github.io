@@ -45,6 +45,7 @@
     "dayjs": "^1.11.10",
     "fs-extra": "^11.2.0",
     "hastscript": "^9.0.0",
+    "katex": "^0.16.0",
     "markdown-it": "^14.1.0",
     "mdast-util-to-string": "^4.0.0",
     "overlayscrollbars": "^2.6.1",

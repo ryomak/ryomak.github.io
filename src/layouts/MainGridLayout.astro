@@ -161,6 +161,9 @@ const enableBanner = siteConfig.banner.enable
         opacity: 1;
         transform: none;
     }
+    .reveal.is-instant {
+        transition: none;
+    }
     @media (prefers-reduced-motion: reduce) {
         .reveal {
             opacity: 1;
@@ -205,15 +208,29 @@ const enableBanner = siteConfig.banner.enable
         items.forEach(el => io.observe(el))
     }
 
+    // After an in-site navigation the page itself fades in, so what is on the
+    // first screen must not wait for a second, staggered fade.
+    function showFirstScreen() {
+        for (const el of document.querySelectorAll('.reveal:not(.is-visible)')) {
+            if (el.getBoundingClientRect().top + window.scrollY < window.innerHeight)
+                el.classList.add('is-visible', 'is-instant')
+        }
+    }
+
     function onPage() {
         applyHomeLayout()
+        initReveal()
+    }
+    function onNavigate() {
+        applyHomeLayout()
+        showFirstScreen()
         initReveal()
     }
 
     onPage()
     const bindSwup = () => {
         const swup = (window as any).swup
-        if (swup?.hooks) swup.hooks.on('page:view', onPage)
+        if (swup?.hooks) swup.hooks.on('page:view', onNavigate)
     }
     if ((window as any).swup?.hooks) bindSwup()
     else document.addEventListener('swup:enable', bindSwup)

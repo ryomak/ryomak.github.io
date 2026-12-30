@@ -4,6 +4,7 @@ import '@fontsource/roboto/400.css'
 import '@fontsource/roboto/500.css'
 import '@fontsource/roboto/700.css'
 import '@fontsource/m-plus-rounded-1c/700.css'
+import 'katex/dist/katex.min.css'
 import ImageWrapper from '@components/misc/ImageWrapper.astro'
 
 import { TILE_COLORS } from '@utils/emoji-utils'
@@ -98,8 +99,6 @@ const favicons: Favicon[] =
 			'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
 		})(window,document,'script','dataLayer','GTM-K9ZP23RC');</script>
         <!-- End Google Tag Manager -->
-
-		<link rel="stylesheet" href="https://cdn.staticfile.org/KaTeX/0.16.9/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
 
 		<link rel="alternate" type="application/rss+xml" title={profileConfig.name} href={`${Astro.site}rss.xml`}/>
 
