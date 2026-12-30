@@ -1,5 +1,6 @@
 ---
 title: Markdown で書くスライド
+emoji: '🖥️'
 published: 2026-07-26
 description: remark プラグインで Markdown をスライドに分割するデモ
 event: demo

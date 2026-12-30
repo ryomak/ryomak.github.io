@@ -1,5 +1,6 @@
 ---
 title: はじめてのEMが知るべきチーム運営の基礎
+emoji: '🧭'
 published: 2026-07-27
 description: はじめてEMになる人向けに、チームを前に進めるための基本を整理する
 event: draft

@@ -1,5 +1,6 @@
 ---
 title: 事業計画書の作り方
+emoji: '💼'
 published: 2026-07-27
 description: 事業計画を、意思決定の資料として組み立てる
 event: draft

@@ -1,5 +1,6 @@
 ---
 title: OAuthと認証認可の基礎
+emoji: '🔐'
 published: 2026-07-27
 description: OAuth、JWT、Cookie、セッションの違いを実装目線で整理する
 event: draft

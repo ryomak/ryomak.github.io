@@ -64,6 +64,7 @@ export type PinnedRepository = {
 
 export type FeedItem = {
   title: string
+  emoji?: string
   published: Date
   draft: boolean
   description: string

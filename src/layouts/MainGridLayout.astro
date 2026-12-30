@@ -46,33 +46,40 @@ const enableBanner = siteConfig.banner.enable
 </Layout>
 
 <style is:global>
-    /* ===== Margiela palette, site-wide =====
-       Ivory raw-canvas + ink, monochrome. Overrides the theme's green so every
-       page (home, blog, works, archive, art) shares one deconstructed language. */
+    /* Flat, light palette taken from the avatar: yellow backdrop, green jacket.
+       Pastel tile colors live in src/utils/emoji-utils.ts. */
     :root {
-        --primary: #262521 !important;
-        --page-bg: #f2efe9 !important;
-        --card-bg: #fbfaf6 !important;
-        --deep-text: #1a1a18 !important;
-        --title-active: #000 !important;
-        --line-color: rgba(25, 25, 25, 0.16) !important;
-        --meta-divider: rgba(25, 25, 25, 0.22) !important;
-        --btn-regular-bg: #ece9e1 !important;
-        --btn-regular-bg-hover: #e4e0d5 !important;
-        --btn-regular-bg-active: #dcd7c9 !important;
-        --btn-content: #45423a !important;
-        --btn-plain-bg-hover: #ece9e1 !important;
-        --btn-plain-bg-active: #e4e0d5 !important;
-        --btn-card-bg-hover: #f3f1ea !important;
-        --btn-card-bg-active: #e9e6dd !important;
-        --selection-bg: #e2ddcf !important;
-        --float-panel-bg: #fbfaf6 !important;
+        --primary: #4f7d2a !important;
+        --accent-yellow: #ffe98a;
+        --page-bg: #fffdf6 !important;
+        --card-bg: #fffdf6 !important;
+        --deep-text: #3b3a36 !important;
+        --text-muted: #716e64;
+        --title-active: #4f7d2a !important;
+        --line-color: #ece5d0 !important;
+        --line-divider: #ece5d0 !important;
+        --meta-divider: #d9d1b8 !important;
+        --btn-regular-bg: #f7f2e3 !important;
+        --btn-regular-bg-hover: #f1ead4 !important;
+        --btn-regular-bg-active: #ebe2c6 !important;
+        --btn-content: #55524a !important;
+        --btn-plain-bg-hover: #f7f2e3 !important;
+        --btn-plain-bg-active: #f1ead4 !important;
+        --btn-card-bg-hover: #f7f2e3 !important;
+        --btn-card-bg-active: #f1ead4 !important;
+        --selection-bg: #ffe98a !important;
+        --codeblock-bg: #2d2b27 !important;
+        --float-panel-bg: #fffdf6 !important;
+        --font-rounded: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', sans-serif;
     }
+    /* Only the night-time home page ([data-city]) is dark. */
     html.dark {
         --primary: #ece7dc !important;
         --page-bg: #100f0e !important;
-        --card-bg: #1a1917 !important;
+        --card-bg: #100f0e !important;
         --deep-text: #ece7dc !important;
+        --text-muted: #a5a095;
+        --font-rounded: 'Roboto', sans-serif;
         --title-active: #fff !important;
         --line-color: rgba(236, 231, 220, 0.16) !important;
         --meta-divider: rgba(236, 231, 220, 0.22) !important;
@@ -88,16 +95,35 @@ const enableBanner = siteConfig.banner.enable
         --float-panel-bg: #1a1917 !important;
     }
 
-    /* The theme never set a base text colour, so any element without an explicit
-       `color` (page headers, chapter/section headings, markdown headings, plain
-       text in cards) fell through to the UA default — black — which is
-       invisible now that the canvas is dark. Anchor inheritance to the palette. */
+    /* Anchor inherited text to the palette. */
     html,
     body {
         color: var(--deep-text);
     }
     h1, h2, h3, h4, h5, h6 {
         color: var(--deep-text);
+        font-family: var(--font-rounded);
+    }
+
+    .prose {
+        --tw-prose-body: var(--deep-text);
+        --tw-prose-headings: var(--deep-text);
+        --tw-prose-bold: var(--deep-text);
+    }
+
+    /* Flat shell: surfaces share the page colour, so space separates them. */
+    #content-wrapper {
+        padding: 0 1.25rem;
+    }
+    @media (min-width: 768px) {
+        #content-wrapper {
+            padding: 0;
+        }
+    }
+    @media (min-width: 1024px) {
+        #main-grid:not(.is-home-layout) {
+            column-gap: 3rem;
+        }
     }
 
     /* Home is a full-width portfolio: hide the blog sidebar and span content.
@@ -114,6 +140,7 @@ const enableBanner = siteConfig.banner.enable
     }
     #main-grid.is-home-layout #content-wrapper {
         grid-column: 1 / -1;
+        padding: 0;
         overflow: visible; /* don't clip the hero animation / reveal transforms */
     }
 
@@ -148,8 +175,10 @@ const enableBanner = siteConfig.banner.enable
         const path = location.pathname.replace(/\/+$/, '')
         const isHome = path === ''
         grid.classList.toggle('is-home-layout', isHome)
-        // The Zanarkand night palette applies to the home page only; reverts on navigation.
-        document.documentElement.classList.toggle('home-city', isHome)
+        // The Zanarkand night palette applies only where that scene is on the page.
+        const isCity = document.querySelector('[data-city]') !== null
+        document.documentElement.classList.toggle('home-city', isCity)
+        document.documentElement.classList.toggle('dark', isCity)
     }
     // Reveal-on-scroll for any `.reveal` element on the page.
     function initReveal() {

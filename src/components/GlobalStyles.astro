@@ -185,8 +185,6 @@ color_set({
 @layer components {
     .card-base {
         @apply overflow-hidden bg-[var(--card-bg)] transition;
-        border-radius: 2px;
-        border: 1px solid var(--line-color);
     }
     h1, h2, h3, h4, h5, h6, p, a, span, li, ul, ol, blockquote, code, pre, table, th, td, strong {
         @apply transition;
@@ -202,7 +200,7 @@ color_set({
     }
     .float-panel {
         @apply top-[5.25rem] overflow-hidden bg-[var(--float-panel-bg)] transition;
-        border-radius: 2px;
+        border-radius: 0.75rem;
         border: 1px solid var(--line-color);
     }
     .float-panel.closed {

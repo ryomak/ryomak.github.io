@@ -3,6 +3,8 @@ import { defineCollection, z } from 'astro:content'
 const postsCollection = defineCollection({
   schema: z.object({
     title: z.string(),
+    /** icon shown in lists, like Zenn's `emoji` */
+    emoji: z.string().optional(),
     published: z.date(),
     draft: z.boolean().optional(),
     description: z.string().optional(),
@@ -18,6 +20,8 @@ const feedCollection = defineCollection({
   type: 'data',
   schema: z.object({
     title: z.string(),
+    /** icon shown in lists, like Zenn's `emoji` */
+    emoji: z.string().optional(),
     published: z.string().transform(str => new Date(str)),
     draft: z.boolean().optional(),
     description: z.string().optional(),
@@ -32,6 +36,8 @@ const feedCollection = defineCollection({
 const slidesCollection = defineCollection({
   schema: z.object({
     title: z.string(),
+    /** icon shown in lists, like Zenn's `emoji` */
+    emoji: z.string().optional(),
     published: z.date(),
     description: z.string().optional(),
     draft: z.boolean().optional(),

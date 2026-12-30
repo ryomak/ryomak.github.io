@@ -1,5 +1,6 @@
 ---
 title: "OSS: テンプレートを使ってコードを生成するツール"
+emoji: '⚙️'
 published: 2020-02-22
 description: "Goでテンプレートからコードを生成するツールを作成"
 tags: [tech,oss]

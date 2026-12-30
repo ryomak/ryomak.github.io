@@ -1,0 +1,50 @@
+---
+import { getEmojiSvg, getTileColor } from '@utils/emoji-utils'
+
+interface Props {
+  emoji: string
+  /** sm: archive rows, md: article lists, lg: article header */
+  size?: 'sm' | 'md' | 'lg'
+}
+const { emoji, size = 'md' } = Astro.props
+const svg = await getEmojiSvg(emoji)
+---
+<span class:list={['emoji-tile', `is-${size}`]} style={`background:${getTileColor(emoji)}`} aria-hidden="true">
+  {svg ? <Fragment set:html={svg} /> : emoji}
+</span>
+
+<style lang="stylus">
+  .emoji-tile
+    display: inline-flex
+    align-items: center
+    justify-content: center
+    flex-shrink: 0
+    line-height: 1
+    transition: transform 0.2s ease
+  .emoji-tile :global(svg)
+    width: 1em
+    height: 1em
+  .is-md
+    width: 5rem
+    height: 5rem
+    border-radius: 1.25rem
+    font-size: 2.4rem
+  .is-sm
+    width: 2.1rem
+    height: 2.1rem
+    border-radius: 0.65rem
+    font-size: 1.1rem
+  .is-lg
+    width: 7rem
+    height: 7rem
+    border-radius: 1.75rem
+    font-size: 3.6rem
+  a:hover > .is-md
+    transform: rotate(-4deg) scale(1.04)
+
+  @media (max-width: 768px)
+    .is-md
+      width: 4rem
+      height: 4rem
+      font-size: 1.9rem
+</style>

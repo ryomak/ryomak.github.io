@@ -38,6 +38,7 @@ if (fs.existsSync(fullPath)) {
 
 const content = `---
 title: ${args[0]}
+emoji: '📝'
 published: ${getDate()}
 description: ''
 image: ''

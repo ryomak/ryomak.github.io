@@ -1,5 +1,6 @@
 ---
 title: プロンプトエンジニアリング： CodePrompt
+emoji: '🤖'
 published: 2023-04-08
 description: "擬似プログラムで目標達成のコンサルティングを試す"
 #image: "./cover.jpeg"

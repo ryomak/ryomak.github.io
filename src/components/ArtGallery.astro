@@ -15,7 +15,7 @@ const sortedArts = [...arts].sort((a, b) => new Date(b.at).getTime() - new Date(
   />
 
   <!-- Editor CTA -->
-  <a href="https://p5go-editor.ryomak.jp/" class="editor-card reveal card-base group" target="_blank" rel="noopener">
+  <a href="https://p5go-editor.ryomak.jp/" class="editor-card reveal group" target="_blank" rel="noopener">
     <div class="editor-icon">
       <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <polyline points="16 18 22 12 16 6"></polyline>
@@ -37,11 +37,9 @@ const sortedArts = [...arts].sort((a, b) => new Date(b.at).getTime() - new Date(
   </a>
 
   <!-- Gallery -->
-  <div class="gallery-section card-base">
+  <div class="gallery-section">
     <div class="section-head reveal">
-      <span class="sh-caret">&gt;</span>
       <h2 class="sh-title">Works</h2>
-      <div class="sh-rule"></div>
     </div>
 
     <div class="art-gallery">
@@ -66,7 +64,6 @@ const sortedArts = [...arts].sort((a, b) => new Date(b.at).getTime() - new Date(
             <span class="artwork-name">{art.name.replace(/_/g, ' ')}</span>
             <span class="artwork-date">{art.at}</span>
           </div>
-          <div class="card-accent"></div>
         </a>
       ))}
     </div>
@@ -83,25 +80,22 @@ const sortedArts = [...arts].sort((a, b) => new Date(b.at).getTime() - new Date(
     align-items: center
     gap: 1rem
     padding: 1.15rem 1.4rem
-    margin-bottom: 1rem
+    margin-bottom: 2rem
     text-decoration: none
     color: inherit
-    transition: border-color 0.25s ease
+    background: var(--btn-regular-bg)
+    border-radius: 0.75rem
+    transition: background 0.2s ease
   .editor-card:hover
-    border-color: var(--meta-divider)
+    background: var(--btn-regular-bg-hover)
   .editor-icon
     display: flex
     align-items: center
     justify-content: center
     width: 52px
     height: 52px
-    border-radius: 2px
-    border: 1px solid var(--line-color)
     color: var(--primary)
     flex-shrink: 0
-    transition: transform 0.3s ease
-  .editor-card:hover .editor-icon
-    transform: rotate(-6deg) scale(1.05)
   .editor-text
     flex: 1
     min-width: 0
@@ -118,13 +112,13 @@ const sortedArts = [...arts].sort((a, b) => new Date(b.at).getTime() - new Date(
   .editor-sub
     font-size: 0.82rem
     margin: 0
-    color: rgba(128, 128, 128, 0.9)
+    color: var(--text-muted)
   .editor-cta
     display: inline-flex
     align-items: center
     gap: 0.45rem
     padding: 0.6rem 1.1rem
-    border-radius: 2px
+    border-radius: 0.75rem
     background: var(--primary)
     /* --primary is near-white on the dark canvas, so the label has to take the
        page colour rather than a hard-coded white */
@@ -138,24 +132,17 @@ const sortedArts = [...arts].sort((a, b) => new Date(b.at).getTime() - new Date(
 
   // Gallery section
   .gallery-section
-    padding: 1.6rem 1.5rem 1.8rem
+    padding-bottom: 1.8rem
 
   .section-head
     display: flex
     align-items: center
     gap: 0.7rem
     margin-bottom: 1.4rem
-  .sh-caret
-    display: none
   .sh-title
-    font-family: 'JetBrains Mono Variable', ui-monospace, monospace
     font-size: 1.15rem
-    font-weight: 500
+    font-weight: 700
     letter-spacing: -0.01em
-  .sh-rule
-    flex: 1
-    height: 1px
-    background: var(--line-color)
 
   .art-gallery
     display: grid
@@ -167,18 +154,12 @@ const sortedArts = [...arts].sort((a, b) => new Date(b.at).getTime() - new Date(
     display: block
     position: relative
     background: var(--btn-regular-bg)
-    border-radius: 2px
+    border-radius: 0.75rem
     overflow: hidden
     text-decoration: none
     color: inherit
-    border: 1px solid var(--line-color)
-    transition: border-color 0.25s ease
-  .artwork-card:hover
-    border-color: var(--meta-divider)
   .artwork-card:hover .card-overlay
     opacity: 1
-  .artwork-card:hover .card-accent
-    transform: scaleX(1)
 
   .card-image-wrapper
     position: relative
@@ -208,7 +189,7 @@ const sortedArts = [...arts].sort((a, b) => new Date(b.at).getTime() - new Date(
     color: var(--page-bg)
     padding: 0.4rem 1rem
     background: var(--primary)
-    border-radius: 2px
+    border-radius: 0.75rem
 
   .card-info
     display: flex
@@ -225,18 +206,7 @@ const sortedArts = [...arts].sort((a, b) => new Date(b.at).getTime() - new Date(
   .artwork-date
     font-family: 'JetBrains Mono Variable', ui-monospace, monospace
     font-size: 0.73rem
-    color: rgba(140, 140, 140, 0.85)
-
-  .card-accent
-    position: absolute
-    bottom: 0
-    left: 0
-    right: 0
-    height: 3px
-    background: var(--primary)
-    transform: scaleX(0)
-    transform-origin: left
-    transition: transform 0.3s ease
+    color: var(--text-muted)
 
   @media (max-width: 640px)
     .editor-card
@@ -247,6 +217,4 @@ const sortedArts = [...arts].sort((a, b) => new Date(b.at).getTime() - new Date(
     .art-gallery
       grid-template-columns: repeat(auto-fill, minmax(150px, 1fr))
       gap: 1rem
-    .gallery-section
-      padding: 1.2rem 1rem 1.4rem
 </style>

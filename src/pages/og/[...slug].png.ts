@@ -1,6 +1,7 @@
 import { getCollection } from 'astro:content'
 import { profileConfig, siteConfig } from '@/config'
 import { type OgCard, getOgImage } from '@components/OgImage'
+import { DEFAULT_POST_EMOJI, DEFAULT_SLIDE_EMOJI } from '@constants/constants'
 import { OG_DEFAULT_KEY, ogKey, ogSections } from '@utils/og-utils'
 import type { APIContext } from 'astro'
 import { arts, getArtWasmName } from '../../../art/data/data'
@@ -17,7 +18,7 @@ export async function getStaticPaths() {
   const cards: [key: string, card: OgCard][] = [
     [
       OG_DEFAULT_KEY,
-      { title: siteConfig.title, description: profileConfig.bio },
+      { title: siteConfig.title, description: profileConfig.bio, emoji: '👋' },
     ],
     ...Object.entries(ogSections).map(([name, card]): [string, OgCard] => [
       ogKey.section(name),
@@ -28,6 +29,7 @@ export async function getStaticPaths() {
       {
         title: data.title,
         description: data.description,
+        emoji: data.emoji ?? DEFAULT_POST_EMOJI,
         label: data.category ?? 'Blog',
         meta: formatDate(data.published),
       },
@@ -37,15 +39,16 @@ export async function getStaticPaths() {
       {
         title: data.title,
         description: data.description,
+        emoji: data.emoji ?? DEFAULT_SLIDE_EMOJI,
         label: 'Slides',
         meta: formatDate(data.published),
-        theme: data.theme,
       },
     ]),
     ...arts.map((art): [string, OgCard] => [
       ogKey.art(getArtWasmName(art)),
       {
         title: art.name,
+        emoji: '🎨',
         label: 'Art',
         meta: art.at,
         artwork: `art/${art.language}/${art.name}/art.gif`,

@@ -1,5 +1,6 @@
 ---
 title: "OSS: Goのアプリケーション用エラーハンドリングライブラリ"
+emoji: '🚨'
 published: 2024-04-25
 description: "Goのアプリケーション用エラーハンドリングライブラリを作成"
 tags: [tech,oss]

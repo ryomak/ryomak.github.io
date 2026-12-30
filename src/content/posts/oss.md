@@ -1,5 +1,6 @@
 ---
 title: OSSコントリビュート
+emoji: '🤝'
 published: 2023-12-29
 description: "コントリビュートしたOSSを記録していく"
 tags: [tech,oss]

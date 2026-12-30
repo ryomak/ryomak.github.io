@@ -1,5 +1,6 @@
 ---
 title: "OSS: GoでP5.jsを実行するライブラリ p5go"
+emoji: '🎨'
 published: 2024-10-14
 description: "Goでクリエイティブコーディングをしたく、ライブラリ作ってみました"
 tags: [tech,oss]

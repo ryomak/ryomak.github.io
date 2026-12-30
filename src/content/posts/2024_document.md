@@ -1,5 +1,6 @@
 ---
 title: 2024_個人的に見返したい資料集
+emoji: '🗂️'
 published: 2024-04-26
 description: "個人的に見返したい資料をまとめていく"
 tags: [Learning]

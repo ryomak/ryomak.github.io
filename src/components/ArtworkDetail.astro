@@ -115,19 +115,7 @@ const wasmFilePath = `/wasm/${art.language}_${art.name}.wasm`
 <style>
 
 
-    body {
-        background-color: var(--art-bg-color);
-        color: var(--art-text-color);
-        font-family: 'Roboto', sans-serif;
-    }
-
-
     .artwork-detail {
-
-        --art-primary-color: #00cc99;
-        --art-secondary-color: #ff00ff;
-        --art-bg-color: #0a0a0a;
-        --art-text-color: #ffffff;
 
         width: 97%;
         margin: 8px auto;
@@ -135,10 +123,8 @@ const wasmFilePath = `/wasm/${art.language}_${art.name}.wasm`
 		display: flex;
 		flex-direction: column;
 		gap: 1em;
-        background: rgba(24, 24, 24, 0.9);
-        border-radius: 20px;
-        box-shadow: 0 0 30px rgba(0, 255, 255, 0.3);
-        backdrop-filter: blur(15px);
+        background: var(--btn-regular-bg);
+        border-radius: 1.25rem;
     }
 
     .artwork-container {
@@ -158,7 +144,6 @@ const wasmFilePath = `/wasm/${art.language}_${art.name}.wasm`
 		align-content: center;
         overflow: hidden;
         border-radius: 15px;
-        box-shadow: 0 0 40px rgba(0, 255, 255, 0.4);
         padding: 12px;
     }
 
@@ -195,27 +180,25 @@ const wasmFilePath = `/wasm/${art.language}_${art.name}.wasm`
 
     #generate-button {
         padding: 0.8rem 2rem;
-        background-color: rgba(0, 255, 255, 0.3);
-        color: var(--art-primary-color);
-        border: 2px solid var(--art-primary-color);
+        background-color: var(--primary);
+        color: var(--page-bg);
+        font-family: var(--font-rounded);
+        font-weight: 700;
         border-radius: 30px;
-        font-size: 1.2rem;
+        font-size: 1rem;
         cursor: pointer;
-        transition: all 0.3s ease;
+        transition: opacity 0.2s ease;
     }
 
     #generate-button:hover {
-        background-color: var(--art-primary-color);
-        color: var(--art-bg-color);
-        box-shadow: 0 0 20px var(--art-primary-color);
+        opacity: 0.85;
     }
 
     .go-code {
-        background: rgba(255, 255, 255, 0.1);
-        border-radius: 15px;
+        background: var(--page-bg);
+        border-radius: 0.75rem;
         padding: 1.5rem;
         overflow-x: auto;
-        border: 1px solid var(--art-primary-color);
     }
 	.go-code::-webkit-scrollbar {
         display: none;
@@ -226,32 +209,9 @@ const wasmFilePath = `/wasm/${art.language}_${art.name}.wasm`
     }
 
     .go-code code {
-        color: var(--art-primary-color);
-        font-family: 'Courier New', monospace;
-        font-size: 1rem;
-    }
-
-    .artwork-info {
-        text-align: center;
-        padding: 24px;
-        background: rgba(255, 255, 255, 0.1);
-        border-radius: 15px;
-		box-sizing: border-box;
-        box-shadow: 0 0 30px rgba(255, 0, 255, 0.3);
-    }
-
-    .artwork-info h1 {
-        font-size: 30px;
-        color: var(--art-primary-color);
-        text-shadow: 0 0 15px var(--art-primary-color);
-    }
-
-    .artwork-info p {
-        font-size: 20px;
-        color: var(--art-text-color);
-        max-width: 800px;
-        margin: 0 auto;
-        line-height: 1.8;
+        color: var(--deep-text);
+        font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
+        font-size: 0.85rem;
     }
 
     @media (min-width: 768px) {
@@ -274,9 +234,5 @@ const wasmFilePath = `/wasm/${art.language}_${art.name}.wasm`
             max-height: 400px;
             max-width: 500px;
         }
-    }
-
-	.artwork-detail {
-        animation: glow 5s infinite alternate;
     }
 </style>

@@ -8,15 +8,20 @@ export const OG_DEFAULT_KEY = 'none'
 /** Top-level pages; their sub pages (pagination, tags...) share the card. */
 export const ogSections: Record<
   string,
-  { title: string; description: string }
+  { title: string; description: string; emoji: string }
 > = {
-  archive: { title: 'Logs', description: '投稿の一覧' },
-  blog: { title: 'Blog', description: '技術記事・日々の記録' },
-  art: { title: 'Art', description: 'Go で描くクリエイティブコーディング' },
-  slides: { title: 'Slides', description: '登壇資料とスライド' },
+  archive: { title: 'Logs', description: '投稿の一覧', emoji: '🗓️' },
+  blog: { title: 'Blog', description: '技術記事・日々の記録', emoji: '📝' },
+  art: {
+    title: 'Art',
+    description: 'Go で描くクリエイティブコーディング',
+    emoji: '🎨',
+  },
+  slides: { title: 'Slides', description: '登壇資料とスライド', emoji: '🖥️' },
   'portfolio-3d': {
     title: '3D Portfolio',
     description: 'Backend Engineer Portfolio',
+    emoji: '🏙️',
   },
 }
 

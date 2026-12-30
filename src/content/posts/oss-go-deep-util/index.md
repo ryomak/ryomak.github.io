@@ -1,5 +1,6 @@
 ---
 title: "OSS: GoでDeepLearningを実行するためのユーティリティ"
+emoji: '🧮'
 published: 2019-12-15
 description: "GoでDeepLearningを実行するためのユーティリティ"
 tags: [tech,oss]

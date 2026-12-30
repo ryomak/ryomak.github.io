@@ -1,5 +1,6 @@
 ---
 title: 2024年ISUCONに「mukonoso」で参加し惨敗でした  
+emoji: '🔥'
 published: 2024-12-09  
 description: "2024年12月8日に開催されたISUCONに参加したが惨敗。来年出るためにも備忘録を残す"  
 #image: "./cover.jpeg"  
