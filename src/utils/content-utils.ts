@@ -24,13 +24,15 @@ export async function getSortedPosts(category?: string) {
     return dateA > dateB ? -1 : 1
   })
 
-  for (let i = 1; i < sorted.length; i++) {
-    sorted[i].data.nextSlug = sorted[i - 1].slug
-    sorted[i].data.nextTitle = sorted[i - 1].data.title
+  // External articles have no page here, so prev/next skips over them.
+  const ownPosts = sorted.filter(post => !post.data.external)
+  for (let i = 1; i < ownPosts.length; i++) {
+    ownPosts[i].data.nextSlug = ownPosts[i - 1].slug
+    ownPosts[i].data.nextTitle = ownPosts[i - 1].data.title
   }
-  for (let i = 0; i < sorted.length - 1; i++) {
-    sorted[i].data.prevSlug = sorted[i + 1].slug
-    sorted[i].data.prevTitle = sorted[i + 1].data.title
+  for (let i = 0; i < ownPosts.length - 1; i++) {
+    ownPosts[i].data.prevSlug = ownPosts[i + 1].slug
+    ownPosts[i].data.prevTitle = ownPosts[i + 1].data.title
   }
 
   return sorted
