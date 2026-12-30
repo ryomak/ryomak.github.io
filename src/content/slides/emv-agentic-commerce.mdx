@@ -1,0 +1,263 @@
+---
+title: トナカイのおつかいと約束の台帳
+emoji: '🦌'
+published: 2026-12-25
+description: EMVCo の Agentic Commerce 仕様（EMV Agentic Payments のドラフト）を、クリスマスの紙芝居で読む
+theme: kamishibai
+slides: true
+---
+import Chara from '@components/deck/kamishibai/Chara.astro'
+import OtsukaiLedger from '@components/deck/kamishibai/OtsukaiLedger.tsx'
+
+<Full class="kami-night kami-cover">
+  <i class="kami-moon"></i>
+  <i class="kami-ground"></i>
+  <h1>トナカイのおつかいと<br />約束の台帳</h1>
+  <p class="kami-sub">EMV の Agentic Commerce 仕様を<br />紙芝居で読む</p>
+  <p class="kami-date">2026.12.25</p>
+  <Chara who="santa" class="walk" style="left: 520px; bottom: 34px; width: 210px" />
+  <Chara who="reindeer" class="walk is-late" style="left: 700px; bottom: 26px; width: 230px" />
+  <Chara who="snowman" class="walk is-later" style="left: 900px; bottom: 52px; width: 170px" />
+</Full>
+
+---
+
+<Full class="kami-cream">
+  <h2>サンタは、いそがしい</h2>
+  <Chara who="santa" class="bob" style="left: 50px; top: 170px; width: 230px" />
+  <Chara who="reindeer" class="bob is-late" style="left: 822px; top: 170px; width: 230px" />
+  <div class="kami-bubble is-left" style="left: 290px; top: 100px">プレゼントの買い出し、<br />ぼくのカードでお願い！</div>
+  <div class="kami-bubble is-right pop" data-step="1" style="right: 296px; top: 222px">まかせて！<br />AIエージェントですから</div>
+  <ul class="kami-asks">
+    <li data-step="2" class="pop"><b>本当に</b>サンタが頼んだ？</li>
+    <li data-step="3" class="pop"><b>いくらまで</b>許した？</li>
+    <li data-step="4" class="pop"><b>あとから</b>確かめられる？</li>
+  </ul>
+  <p class="kami-say">お店の前に、カードの持ち主はいません。ここから話が始まります。</p>
+</Full>
+
+---
+
+<Full class="kami-green">
+  <h2>きょうの登場人物</h2>
+  <div class="kami-cast">
+    <div class="rise"><Chara who="santa" /><b>サンタ</b><span>Consumer<br />頼む人</span></div>
+    <div class="rise"><Chara who="reindeer" /><b>トナカイロボ</b><span>Agent<br />代わりに買う AI</span></div>
+    <div class="rise"><Chara who="owl" /><b>ふくろう銀行</b><span>Payment Credential Provider<br />発行元など</span></div>
+    <div class="rise"><Chara who="bear" /><b>おもちゃ屋</b><span>Merchant<br />品物を売る</span></div>
+    <div class="rise"><Chara who="sleigh" /><b>そり</b><span>Payment system<br />支払いを運ぶ</span></div>
+    <div class="rise"><Chara who="snowman" /><b>ゆきだるま</b><span>Intent Service Provider<br />約束の台帳を持つ</span></div>
+  </div>
+  <p class="kami-say"><span>「約束」は仕様の言葉で <b>Intent</b>。本人が許した買い物の内容です。</span></p>
+</Full>
+
+---
+
+<Full class="kami-night">
+  <h2>この絵本は、まだ下書き</h2>
+  <div class="kami-rope">
+    <div class="kami-card drop"><time>2025.11.20</time>EMVCo が検討中だと公表</div>
+    <div class="kami-card drop"><time>2026.9.1</time><b>v1.0 DRAFT</b> を公開し、意見を募集</div>
+    <div class="kami-card drop"><time>2026.9.30</time>意見の締め切り</div>
+    <div class="kami-card drop"><time>2026.11.10</time>数百件の意見に、これから対応と報告</div>
+    <div class="kami-card drop"><time>2026.12.25</time>正式版はまだ見当たらない</div>
+  </div>
+  <p class="kami-stamp" data-step="1">DRAFT</p>
+  <div class="kami-notes" data-step="1">
+    <p><b>正式名</b>EMV Agentic Payments – Framework for Specifications</p>
+    <p><b>中身</b>仕様を作るための枠組み。API、メッセージ形式、スキーマは決めていない</p>
+    <p><b>範囲</b>カード払いだけ。複数カードに分ける支払いも対象外</p>
+  </div>
+  <p class="kami-say">いま実装できる仕様ではなく、これから作る仕様の設計図です。</p>
+</Full>
+
+---
+
+<Full class="kami-cream">
+  <h2>おつかいには、ふたつある</h2>
+  <div class="kami-two">
+    <section class="kami-panel is-day">
+      <h3>Immediate <small>その場で決める</small></h3>
+      <div class="kami-mini"><Chara who="santa" class="bob" /><i class="kami-paper">つみき<br />¥4,000</i><Chara who="reindeer" class="bob is-late" /></div>
+      <p>本人が<b>品物、店、金額</b>を見て承認する</p>
+    </section>
+    <section class="kami-panel is-dusk pop" data-step="1">
+      <h3>Autonomous <small>任せて眠る</small></h3>
+      <div class="kami-mini"><Chara who="santa" asleep class="doze" /><i class="kami-zzz">Z<b>z</b><u>z</u></i><i class="kami-paper">1回 ¥5,000<br />合計 ¥10,000</i><Chara who="reindeer" class="run" /></div>
+      <p>本人は<b>上限、期間、店</b>だけを承認し、最後の値はエージェントが決める</p>
+    </section>
+  </div>
+  <p class="kami-say">むずかしいのは右。買うのは何日もあとで、本人はそこにいません。</p>
+</Full>
+
+---
+
+<Full class="kami-snow">
+  <h2>約束は、三段のツリーで守る</h2>
+  <div class="kami-tree">
+    <i class="trunk"></i>
+    <i class="tier t1" data-step="1"><b>L1</b></i>
+    <i class="tier t2" data-step="2"><b>L2</b></i>
+    <i class="tier t3" data-step="3"><b>L3</b></i>
+    <i class="star" data-step="3">★</i>
+  </div>
+  <div class="kami-tiers">
+    <div data-step="3" class="slide-in"><h3>L3 Autonomous Fulfilment</h3><p><b>エージェント</b>が署名。実際の品物と金額。<br />任せたときだけ使う</p></div>
+    <div data-step="2" class="slide-in"><h3>L2 Authorised Intent</h3><p><b>本人</b>が署名。その場なら品物と金額、<br />任せるなら条件とエージェントの公開鍵</p></div>
+    <div data-step="1" class="slide-in"><h3>L1 Trust Anchor</h3><p><b>カードの発行元など</b>が署名。<br />本人の鍵とカードを結びつける</p></div>
+  </div>
+  <p class="kami-say">下の段が上の段の鍵を保証します。署名の鎖の土台は Verifiable Intent です。</p>
+</Full>
+
+---
+
+<Full class="kami-night kami-flow">
+  <h2>約束の手紙が、旅をする</h2>
+  <i class="kami-ground"></i>
+  <Chara who="owl" style="left: 40px; top: 196px; width: 160px" />
+  <Chara who="santa" class="f-santa" style="left: 296px; top: 196px; width: 170px" />
+  <Chara who="reindeer" class="f-deer" style="left: 540px; top: 196px; width: 170px" />
+  <Chara who="bear" style="left: 932px; top: 74px; width: 150px" />
+  <Chara who="sleigh" style="left: 916px; top: 272px; width: 170px" />
+  <i class="kami-env e1">L1</i>
+  <i class="kami-env e2">L2</i>
+  <i class="kami-env e3">買い物</i>
+  <i class="kami-env e4">支払い</i>
+  <i class="kami-knot">同じハッシュ</i>
+  <div class="kami-say">
+    <Frame at={0}>手紙は 3 通。クリックで順に配ります。</Frame>
+    <Frame at={1}>銀行からサンタへ。カードと、サンタの公開鍵を結ぶ L1。</Frame>
+    <Frame at={2}>サンタからトナカイへ。条件と、トナカイの公開鍵を入れた L2。</Frame>
+    <Frame at={3}>何日かあと、トナカイが店へ走る。サンタへの確認はもう要らない。</Frame>
+    <Frame at={4}>L3 は二つに分ける。店は買い物、決済側は支払いだけを見る。</Frame>
+  </div>
+</Full>
+
+---
+
+<Full class="kami-cream kami-try">
+  <h2>署名だけで、足りるかな？</h2>
+  <OtsukaiLedger client:load />
+  <p class="kami-say">台帳なしで 3 つ買ってみよう。<small>説明用のモデルで、ドラフトが定めた判定手順ではありません</small></p>
+</Full>
+
+---
+
+<Full class="kami-snow">
+  <h2>台帳の番人、Intent Services</h2>
+  <Chara who="snowman" class="bob" style="left: 50px; top: 118px; width: 290px" />
+  <ul class="kami-verbs">
+    <li data-step="1" class="pop"><b>Register</b>約束を登録し、変わらない番号をつける</li>
+    <li data-step="2" class="pop"><b>Reference</b>その番号で、みんなが同じ約束を指す</li>
+    <li data-step="3" class="pop"><b>Retrieve</b>許された参加者が、約束と今の状態を引き出す</li>
+    <li data-step="4" class="pop"><b>Manage</b>取引の前、最中、あとまで状態を保つ</li>
+  </ul>
+  <div class="kami-nots" data-step="5">
+    <span>同意は<b>作らない</b></span><span>支払いは<b>処理しない</b></span><span>承認の可否は<b>決めない</b></span>
+  </div>
+  <p class="kami-say">署名は「頼まれた証拠」、台帳は「いまどうなっているか」。補い合う関係です。</p>
+</Full>
+
+---
+
+<Full class="kami-red">
+  <h2>台帳に並ぶ、8つの状態</h2>
+  <div class="kami-advent">
+    <div><span><b>REGISTERED</b>登録された</span><i>1</i></div>
+    <div><span><b>APPROVED</b>承認された</span><i>2</i></div>
+    <div><span><b>PARTIALLY_COMPLETED</b>一部だけ終わった</span><i>3</i></div>
+    <div><span><b>SUSPENDED</b>止めている</span><i>4</i></div>
+    <div><span><b>COMPLETED</b>終わった</span><i>5</i></div>
+    <div><span><b>COMPLETED_WITH_<wbr />EXCEPTIONS</b>例外つきで終わった</span><i>6</i></div>
+    <div><span><b>REVOKED</b>取り消された</span><i>7</i></div>
+    <div><span><b>FAILED</b>失敗した</span><i>8</i></div>
+  </div>
+  <p class="kami-level" data-step="2"><b>親の約束</b>と<b>ひとつずつの注文</b>、2 つの高さで状態を持つ</p>
+  <p class="kami-say">
+    <span>クリックで窓が開きます。<small>状態名は第三者の解説による。和訳は筆者。遷移の規則は未定義</small></span>
+  </p>
+</Full>
+
+---
+
+<Full class="kami-green">
+  <h2>ほかの仕様とは、どうつながる？</h2>
+  <div class="kami-balls">
+    <div class="swing" style="--x: 205px; --y: 196px; --s: 168px; --c: #8cc8ff"><b>AP2</b>参加者の段取り</div>
+    <div class="swing" style="--x: 40px; --y: 40px; --s: 190px; --c: #8cc8ff"><b>Verifiable<br />Intent</b>頼まれた証拠</div>
+    <div class="swing is-main" style="--x: 420px; --y: 62px; --s: 270px; --c: #ffd45e"><b>Intent Services</b>いまの状態を<br />そろえる</div>
+    <div class="swing" data-step="1" style="--x: 745px; --y: 198px; --s: 156px; --c: #ff9a8d"><b>SRC</b>Click to Pay<br />の土台</div>
+    <div class="swing" data-step="1" style="--x: 912px; --y: 206px; --s: 156px; --c: #ff9a8d"><b>DPC</b>カードの証明書</div>
+    <div class="swing" data-step="1" style="--x: 722px; --y: 32px; --s: 156px; --c: #ff9a8d"><b>3-D Secure</b>本人の認証</div>
+    <div class="swing" data-step="1" style="--x: 898px; --y: 42px; --s: 156px; --c: #ff9a8d"><b>Tokenisation</b>番号の置き換え</div>
+  </div>
+  <p class="kami-say">青は FIDO Alliance に寄贈済み。赤は、変わるかもしれない EMV 仕様。</p>
+</Full>
+
+---
+
+<Full class="kami-night">
+  <h2>まだ空っぽの靴下</h2>
+  <div class="kami-socks">
+    <div class="swing"><i></i><b>API と<br />データ形式</b><span>将来の仕様へ</span></div>
+    <div class="swing"><i></i><b>台帳を<br />持つ人</b><span>運営者は指定なし</span></div>
+    <div class="swing"><i></i><b>損をかぶる人</b><span>責任の規則は対象外</span></div>
+    <div class="swing"><i></i><b>Know Your<br />Agent</b><span>今後検討する可能性</span></div>
+    <div class="swing"><i></i><b>AI取引の印</b><span>今後検討する可能性</span></div>
+  </div>
+  <p class="kami-say">「AI が買い間違えたら誰が払う？」の答えは、この下書きにはありません。</p>
+</Full>
+
+---
+
+<Full class="kami-cream">
+  <h2>いまのうちに包んでおく、4つの備え</h2>
+  <div class="kami-gifts">
+    <div><span><b>約束に番号を</b>変わらない intent ID を、注文、決済、返金のすべてに残す</span><i></i></div>
+    <div><span><b>状態は二段で</b>親の約束と注文を分け、一部完了や例外を表せるようにする</span><i></i></div>
+    <div><span><b>合計は一か所で</b>残額の確認と引き当てを不可分にし、再送でも二重に減らさない</span><i></i></div>
+    <div><span><b>証拠は別に</b>署名された同意を保存し、台帳からはハッシュで結ぶ</span><i></i></div>
+  </div>
+  <p class="kami-say">ここは筆者の考えです。仕様が変わっても、むだになりにくい所から。</p>
+</Full>
+
+---
+
+<Full class="kami-snow kami-refs">
+  <h2>この紙芝居のもとになった話</h2>
+  <div class="kami-two">
+    <section>
+      <h3>公式の発表</h3>
+      <ul>
+        <li><a href="https://www.emvco.com/resources/emv-agentic-payments-framework-for-specifications-v1-0-draft-comment-period-ends-30-sept-2026/">EMVCo：ドラフトの公開ページ</a></li>
+        <li><a href="https://www.emvco.com/news-publications/emvco-requests-feedback-on-framework-for-secure-interoperable-and-scalable-card-based-agentic-payments/">EMVCo：意見募集の発表（2026.9.1）</a></li>
+        <li><a href="https://www.emvco.com/news-publications/advancing-secure-agentic-payments-highlights-from-the-emvco-hanoi-board-of-advisors-meeting/">EMVCo：ハノイ会合の報告（2026.11.10）</a></li>
+        <li><a href="https://www.emvco.com/news-publications/emvco-working-on-how-global-specifications-can-support-agentic-payments/">EMVCo：検討中の公表（2025.11.20）</a></li>
+        <li><a href="https://fidoalliance.org/building-the-trust-layer-for-agentic-payments-with-ap2-and-verifiable-intent/">FIDO Alliance：AP2 と Verifiable Intent</a></li>
+      </ul>
+    </section>
+    <section>
+      <h3>第三者の解説</h3>
+      <ul>
+        <li><a href="https://www.pci-proxy.com/blog-posts/emvco-agentic-payments-framework-explained">PCI Proxy：用語、層、対象外の範囲</a></li>
+        <li><a href="https://fintechmode.substack.com/p/emv-agentic-payments-framework-for">Fintech Mode：2 つのモード、2 段の状態</a></li>
+        <li><a href="https://blog.starpointllp.com/2026/09/emvco-enters-the-intent-wars/">Starpoint：台帳の機能、8 つの状態</a></li>
+        <li><a href="https://www.pymnts.com/artificial-intelligence-2/2026/google-and-mastercard-contribute-agentic-commerce-standards-to-fido-alliance/">PYMNTS：FIDO への寄贈（2026.4）</a></li>
+      </ul>
+    </section>
+  </div>
+  <p class="kami-say"><span>ドラフト本文は読んでいません。<small>閲覧に EMVCo の利用規約への同意が要るため、層、状態、対象外の細部は右の解説によります</small></span></p>
+</Full>
+
+---
+
+<Full class="kami-night kami-end">
+  <i class="kami-moon"></i>
+  <i class="kami-ground"></i>
+  <h2>約束は、結んだあとも<br />見守るもの</h2>
+  <div class="kami-ride"><Chara who="reindeer" /><Chara who="sleigh" /></div>
+  <Chara who="santa" class="bob" style="left: 90px; bottom: 30px; width: 180px" />
+  <Chara who="snowman" class="bob is-late" style="left: 850px; bottom: 34px; width: 180px" />
+  <p class="kami-merry">Merry Christmas!</p>
+  <span data-step="1" data-finale></span>
+</Full>

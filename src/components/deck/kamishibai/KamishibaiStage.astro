@@ -1,0 +1,80 @@
+---
+/**
+ * The wooden theatre the cards sit in: frame, garland, two doors.
+ * The slot is the deck itself; everything around it is decoration and lets
+ * clicks through.
+ */
+import '@fontsource/m-plus-rounded-1c/700.css'
+import './kamishibai.css'
+
+interface Props {
+  title: string
+}
+const { title } = Astro.props
+
+// fixed pseudo-random numbers, so that every build draws the same garland
+const rand = (n: number) => {
+  const x = Math.sin(n * 127.1 + 11.7) * 43758.5453
+  return x - Math.floor(x)
+}
+const round = (n: number) => Math.round(n * 10) / 10
+// the cord hangs in five swags; bulbs sit on it
+const SWAGS = 5
+const LEFT = 48
+const SPAN = (1280 - LEFT * 2) / SWAGS
+const cord = Array.from({ length: SWAGS }, (_, i) => `M${LEFT + i * SPAN} 26q${SPAN / 2} 64 ${SPAN} 0`).join('')
+const COLORS = ['#ffd45e', '#ff6b5e', '#7fe0b0', '#8cc8ff']
+const bulbs = Array.from({ length: SWAGS * 5 }, (_, i) => {
+  const t = ((i % 5) + 0.5) / 5
+  return { x: round(LEFT + (Math.floor(i / 5) + t) * SPAN), y: round(26 + 128 * t * (1 - t)), color: COLORS[i % 4], delay: `${-(i % 4) * 0.6}s` }
+})
+const needles = Array.from({ length: 150 }, (_, i) => {
+  const t = i / 149
+  const x = LEFT + t * SPAN * SWAGS
+  const u = (t * SWAGS) % 1
+  const y = 26 + 128 * u * (1 - u)
+  return `M${round(x)} ${round(y)}l${round(rand(i) * 14 - 7)} ${i % 2 ? 13 : -11}`
+}).join('')
+const holly = [[74, 52, -20], [1206, 52, 20], [76, 648, 200], [1204, 648, 160]]
+---
+
+<div class="kami-table" aria-hidden="true"></div>
+<div class="kami-board" aria-hidden="true"></div>
+<div class="kami-cards"><slot /></div>
+
+<div class="kami-front" aria-hidden="true">
+  <div class="kami-door is-left"><span class="kami-wreath"></span></div>
+  <div class="kami-door is-right"><span class="kami-wreath"></span></div>
+  <div class="kami-plate"><small>かみしばい</small><b class="is-start">{title}</b><b class="is-end">おしまい</b></div>
+  <div class="kami-frame"></div>
+  <svg class="kami-trim" viewBox="0 0 1280 720">
+    <path class="kami-snowcap" d="M50 40Q50 22 76 24Q200 8 330 22T640 18T960 22T1204 24Q1230 22 1230 40Q1214 58 1196 44Q1170 36 1150 46Q1124 58 1100 42Q900 34 760 42Q736 60 712 42Q560 34 420 42Q396 56 374 42Q250 36 180 44Q160 60 138 44Q104 36 84 48Q58 60 50 40Z" />
+    <path d={needles} stroke="#2f7d5b" stroke-width="7" stroke-linecap="round" fill="none" />
+    <path d={cord} stroke="#1e5a43" stroke-width="7" fill="none" />
+    {bulbs.map(b => (
+      <g transform={`translate(${b.x} ${b.y})`}>
+        <rect x="-4" y="0" width="8" height="8" rx="2" fill="#23423a" />
+        <circle class="kami-glow" cx="0" cy="17" r="19" fill={b.color} style={`animation-delay:${b.delay}`} />
+        <path class="kami-bulb" d="M-8 14Q-8 7 0 7Q8 7 8 14Q7 24 0 29Q-7 24-8 14Z" fill={b.color} style={`animation-delay:${b.delay}`} />
+      </g>
+    ))}
+    {holly.map(([x, y, r]) => (
+      <g transform={`translate(${x} ${y}) rotate(${r})`}>
+        <path d="M0 0Q-12-20-32-14Q-30-24-48-24Q-46-6-30 2Q-16 8 0 0Z" fill="#2f7d5b" /><path d="M0 0Q12-20 32-14Q30-24 48-24Q46-6 30 2Q16 8 0 0Z" fill="#3d9670" />
+        <circle cx="-6" cy="4" r="8" fill="#d5383a" /><circle cx="8" cy="4" r="8" fill="#e8524d" /><circle cx="1" cy="-7" r="8" fill="#c42f33" />
+      </g>
+    ))}
+    <g class="kami-gift" transform="translate(230 706)"><path d="M-34-44H34V0H-34Z" fill="#d5383a" /><path d="M-7-44H7V0H-7Z" fill="#ffe9b8" /><path d="M0-44Q-26-70-28-52Q-26-42 0-44Q26-42 28-52Q26-70 0-44Z" fill="#f4bd3e" /></g>
+    <g class="kami-gift" transform="translate(294 706)"><path d="M-24-32H24V0H-24Z" fill="#3d9670" /><path d="M-24-20H24V-11H-24Z" fill="#fff3d6" /></g>
+    <g class="kami-gift" transform="translate(930 706)"><path d="M-30-50H30V0H-30Z" fill="#f4bd3e" /><path d="M-6-50H6V0H-6ZM-30-31H30V-20H-30Z" fill="#d5383a" /></g>
+    {[866, 350].map(x => (
+      <g transform={`translate(${x} 706)`}><path d="M-9-34H9V0H-9Z" fill="#fff8ec" /><circle class="kami-glow" cx="0" cy="-46" r="24" fill="#ffd45e" /><path class="kami-flame" d="M0-62Q10-48 0-37Q-10-48 0-62Z" fill="#ff9d3c" /></g>
+    ))}
+  </svg>
+</div>
+
+<script>
+  // the doors open once the first card is ready to be seen
+  const body = document.body
+  requestAnimationFrame(() => setTimeout(() => body.classList.add('is-doors-open'), 700))
+</script>

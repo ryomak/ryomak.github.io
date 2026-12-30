@@ -49,6 +49,15 @@ export default function Demo() {
 - 触って操作する部品には `data-interactive` を付けます。その中のクリックやスワイプではスライドが進みません。
 - 入力欄やスライダーを操作したあとは `Esc` で矢印キーがスライド送りに戻ります。
 
+## 紙芝居テーマ
+
+`theme: kamishibai` にすると、雪の夜に置いた木の舞台の中で、紙を横に引き抜いてめくります。例は `src/content/slides/emv-agentic-commerce.mdx` です。
+
+- 1 枚を `<Full class="kami-cream">` で囲みます。背景は `kami-cream` / `kami-snow` / `kami-green` / `kami-red` / `kami-night`。絵を置けるのは 1100x562 です。
+- `<p class="kami-say">` は下の語りの帯、`<Chara who="santa" />` は登場人物（santa, reindeer, owl, bear, snowman, sleigh）です。
+- 出てくる動きは `pop` / `rise` / `drop` / `slide-in` / `walk`、ゆれは `bob` / `swing` のクラスで付けます。
+- 最後の紙に `<span data-step="1" data-finale></span>` を置くと、もう 1 クリックで扉が閉じて「おしまい」になります。
+
 ## 操作と URL
 
 `#3` は 3 枚目、`#3.2` は 3 枚目を 2 クリック進めた状態です。一覧（O）と印刷（P）では、どのスライドも最後まで進めた状態になります。
