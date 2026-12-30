@@ -1,45 +1,80 @@
 ---
 import MainGridLayout from '../layouts/MainGridLayout.astro'
+import EntryRow from '@components/EntryRow.astro'
+import { DEFAULT_SLIDE_EMOJI } from '@constants/constants'
+import { getCollection } from 'astro:content'
 import { i18n } from '../i18n/translation'
 import I18nKey from '../i18n/i18nKey'
 import { profileConfig } from '../config'
-import { SECTIONS } from '@components/home/city/config'
-import CityStage from '@components/home/CityStage.astro'
-import CityHero from '@components/home/sections/CityHero.astro'
-import Writing from '@components/home/sections/Writing.astro'
-import ArtLink from '@components/home/sections/ArtLink.astro'
-import '../styles/home-city.css'
+import { writings } from '@components/home/data'
+import { menuItems } from '@components/home/menu/items'
+import '../styles/home-menu.css'
+
+const decks = (await getCollection('slides', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.published.valueOf() - a.data.published.valueOf())
+  .slice(0, 3)
 ---
 <MainGridLayout title={i18n(I18nKey.home)} description={profileConfig.bio}>
-  <div class="city" data-city>
-    <CityStage />
-    <section class="city-sec city-hero" id="sec-0" data-city-sec="0" data-side="left">
-      <div class="city-copy"><CityHero /></div>
-      <a class="city-scroll-invitation" href="#city-memory">SCROLL <span>↓</span></a>
-    </section>
-    <div class="city-vista" id="city-memory" aria-hidden="true"></div>
-    <div class="city-vista city-vista-build" aria-hidden="true"></div>
-    <section class="city-sec" id="sec-1" data-city-sec="1" data-side="right">
-      <div class="city-copy">
-        <div class="city-chap"><span class="city-chap-num">01</span><span class="city-chap-line"></span><h2>Selected Writing</h2></div>
-        <Writing />
+  <div class="home">
+    <section class="menu" data-menu data-state="static">
+      <header class="menu-head">
+        <h1>{profileConfig.name}</h1>
+        <p>{profileConfig.bio}</p>
+      </header>
+      <div class="menu-stage">
+        <canvas data-menu-canvas aria-hidden="true"></canvas>
+        <nav class="menu-nav" aria-label="トップメニュー">
+          {menuItems.map(item => (
+            <a
+              href={item.href}
+              data-menu-item={item.id}
+              target={item.external ? '_blank' : undefined}
+              rel={item.external ? 'me noopener' : undefined}
+            >
+              <strong>{item.label}</strong>
+              <span>{item.note}</span>
+            </a>
+          ))}
+        </nav>
       </div>
+      <button class="menu-toggle" type="button" data-menu-toggle>動きを止める</button>
     </section>
-    <section class="city-sec" id="sec-2" data-city-sec="2" data-side="right">
-      <div class="city-copy">
-        <div class="city-chap"><span class="city-chap-num">02</span><span class="city-chap-line"></span><h2>Generative</h2></div>
-        <ArtLink />
+
+    <section class="home-sec" aria-labelledby="home-decks">
+      <div class="home-sec-head">
+        <h2 id="home-decks">スライド</h2>
+        <a href="/slides/">すべて見る</a>
       </div>
+      {decks.map(({ slug, data }) => (
+        <EntryRow
+          href={`/slides/${slug}/`}
+          emoji={data.emoji ?? DEFAULT_SLIDE_EMOJI}
+          title={data.title}
+          published={data.published}
+          description={data.description}
+          noSwup
+        />
+      ))}
     </section>
-    <div class="city-status" data-city-status aria-hidden="true">
-      <span data-city-phase>01 / AFTERGLOW</span>
-      <span class="city-progress-track"><i data-city-progress></i></span>
-    </div>
-    <nav class="city-index" aria-label="ページ内ナビゲーション">
-      {SECTIONS.map(section => <a href={`#${section.id}`} data-city-jump><span>{section.num}</span><span>{section.label}</span></a>)}
-    </nav>
+
+    <section class="home-sec" aria-labelledby="home-writings">
+      <div class="home-sec-head">
+        <h2 id="home-writings">社外に書いた記事と登壇</h2>
+      </div>
+      <ul class="home-writings">
+        {writings.map(w => (
+          <li>
+            <a href={w.url} target="_blank" rel="noopener">
+              <time>{w.date}</time>
+              <span class="home-kind">{w.kind}</span>
+              <span class="home-title">{w.title}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
   </div>
 </MainGridLayout>
 <script>
-  import '../scripts/home-city'
+  import '../scripts/home-menu'
 </script>
