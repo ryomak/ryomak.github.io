@@ -1,5 +1,5 @@
 ---
-import { SEO } from 'astro-seo'
+import OgMeta from '@components/OgMeta.astro'
 import { Portfolio3DContentMonolith } from '@components/three/Portfolio3DContentMonolith'
 import { profileConfig, siteConfig } from '@/config'
 import { Favicon } from '../../types/config'
@@ -43,22 +43,7 @@ const works = allPosts
 
     <link rel="alternate" type="application/rss+xml" title={profileConfig.name} href={`${Astro.site}rss.xml`} />
 
-    <SEO
-      openGraph={{
-        basic: {
-          title: pageTitle,
-          type: 'website',
-          image: `https://www.ryomak.jp/og/portfolio-3d.png`,
-        }
-      }}
-      extend={{
-        meta: [
-          { name: "twitter:image", content: `https://www.ryomak.jp/og/portfolio-3d.png` },
-          { name: "twitter:title", content: pageTitle },
-          { name: "twitter:description", content: description },
-        ],
-      }}
-    />
+    <OgMeta title={pageTitle} description={description} />
 
     <style is:global>
       @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');

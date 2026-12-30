@@ -1,0 +1,63 @@
+import { getCollection } from 'astro:content'
+import { profileConfig, siteConfig } from '@/config'
+import { type OgCard, getOgImage } from '@components/OgImage'
+import { OG_DEFAULT_KEY, ogKey, ogSections } from '@utils/og-utils'
+import type { APIContext } from 'astro'
+import { arts, getArtWasmName } from '../../../art/data/data'
+
+const isVisible = ({ data }: { data: { draft?: boolean } }) =>
+  import.meta.env.DEV || !data.draft
+
+const formatDate = (date: Date) => date.toISOString().slice(0, 10)
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts', isVisible)
+  const slides = await getCollection('slides', isVisible)
+
+  const cards: [key: string, card: OgCard][] = [
+    [
+      OG_DEFAULT_KEY,
+      { title: siteConfig.title, description: profileConfig.bio },
+    ],
+    ...Object.entries(ogSections).map(([name, card]): [string, OgCard] => [
+      ogKey.section(name),
+      card,
+    ]),
+    ...posts.map(({ slug, data }): [string, OgCard] => [
+      ogKey.post(slug),
+      {
+        title: data.title,
+        description: data.description,
+        label: data.category ?? 'Blog',
+        meta: formatDate(data.published),
+      },
+    ]),
+    ...slides.map(({ slug, data }): [string, OgCard] => [
+      ogKey.slide(slug),
+      {
+        title: data.title,
+        description: data.description,
+        label: 'Slides',
+        meta: formatDate(data.published),
+        theme: data.theme,
+      },
+    ]),
+    ...arts.map((art): [string, OgCard] => [
+      ogKey.art(getArtWasmName(art)),
+      {
+        title: art.name,
+        label: 'Art',
+        meta: art.at,
+        artwork: `art/${art.language}/${art.name}/art.gif`,
+      },
+    ]),
+  ]
+
+  return cards.map(([slug, card]) => ({ params: { slug }, props: { card } }))
+}
+
+export async function GET({ props }: APIContext<{ card: OgCard }>) {
+  return new Response(await getOgImage(props.card), {
+    headers: { 'content-type': 'image/png' },
+  })
+}

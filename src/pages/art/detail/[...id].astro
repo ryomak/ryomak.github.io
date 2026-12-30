@@ -15,7 +15,7 @@ export async function getStaticPaths() {
 const { art } = Astro.props
 ---
 
-<MainGridLayout title={i18n(I18nKey.art)} description={i18n(I18nKey.art)} slug="none">
+<MainGridLayout title={`${art.name} | ${i18n(I18nKey.art)}`} description={i18n(I18nKey.art)}>
     <main>
         <ArtworkDetail art={art} />
     </main>
