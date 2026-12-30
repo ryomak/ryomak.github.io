@@ -149,15 +149,19 @@ function start(): () => void {
   import('@components/home/menu/scene')
     .then(({ createMenuScene }) => {
       if (signal.aborted) return
-      scene = createMenuScene(canvas, labels => {
-        for (const { id, x, y } of labels) {
-          const a = links.get(id)
-          if (a)
-            a.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(
-              1,
-            )}px) translate(-50%, 0)`
-        }
-      })
+      scene = createMenuScene(
+        canvas,
+        labels => {
+          for (const { id, x, y } of labels) {
+            const a = links.get(id)
+            if (a)
+              a.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(
+                1,
+              )}px) translate(-50%, 0)`
+          }
+        },
+        draw,
+      )
       listen()
       showToggle()
       resize()

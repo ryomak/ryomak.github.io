@@ -53,8 +53,17 @@ export function createKit() {
     m.receiveShadow = true
     return m
   }
+  const sculpted = new THREE.MeshLambertMaterial({ vertexColors: true })
   return {
     mesh,
+    /** 頂点ごとに色を持つ形 */
+    sculpt(geometry: THREE.BufferGeometry) {
+      geometries.push(geometry)
+      const m = new THREE.Mesh(geometry, sculpted)
+      m.castShadow = true
+      m.receiveShadow = true
+      return m
+    },
     /** 角の丸い箱。x, y, z は中心 */
     box(
       w: number,
@@ -92,6 +101,7 @@ export function createKit() {
     dispose() {
       for (const g of geometries) g.dispose()
       for (const m of materials.values()) m.dispose()
+      sculpted.dispose()
     },
   }
 }
@@ -382,99 +392,100 @@ export function createCloud({ ball }: Kit) {
   return g
 }
 
-/** アバターの犬。+x を向いて歩く */
-export function createDog({ box, ball, rod, mesh }: Kit) {
-  const root = new THREE.Group()
-  const body = new THREE.Group()
-  root.add(body)
-
-  const jacket = ball(0.62, C.green, 0, 1.12)
-  jacket.scale.set(0.95, 1.02, 0.86)
-  const hips = ball(0.47, C.furDark, -0.02, 0.72)
-  hips.scale.set(1, 0.7, 0.88)
-  const shirt = ball(0.3, C.white, 0.35, 1.38)
-  shirt.scale.set(0.95, 1.05, 0.8)
-  body.add(jacket, hips, shirt)
-  for (const y of [0.92, 1.1]) body.add(ball(0.05, C.yellow, 0.6, y, 0.08))
-  // 蝶ネクタイ
-  for (const side of [-1, 1]) {
-    const bow = mesh(
-      new THREE.ConeGeometry(0.15, 0.27, 16),
-      C.yellow,
-      0.6,
-      1.52,
-      side * 0.13,
+/** scripts/bake-schnauzer.ts が書き出した形を、部位ごとに読み込む */
+function parseDog(data: ArrayBuffer) {
+  const size = new DataView(data).getUint32(0, true)
+  const parts: { group: string; vertices: number; indices: number }[] =
+    JSON.parse(new TextDecoder().decode(new Uint8Array(data, 4, size)))
+  const vertices = parts.reduce((n, p) => n + p.vertices, 0)
+  const indices = parts.reduce((n, p) => n + p.indices, 0)
+  let position = 4 + size
+  let index = position + vertices * 6
+  let color = index + indices * 2
+  return parts.map(part => {
+    const rgb = new Float32Array(part.vertices * 3)
+    const source = new Uint8Array(data, color, rgb.length)
+    const c = new THREE.Color()
+    for (let i = 0; i < rgb.length; i += 3)
+      c.setRGB(
+        source[i] / 255,
+        source[i + 1] / 255,
+        source[i + 2] / 255,
+        THREE.SRGBColorSpace,
+      ).toArray(rgb, i)
+    const geometry = new THREE.BufferGeometry()
+    geometry.setAttribute(
+      'position',
+      new THREE.BufferAttribute(
+        Float32Array.from(
+          new Int16Array(data, position, rgb.length),
+          v => v / 10000,
+        ),
+        3,
+      ),
     )
-    bow.rotation.x = -side * (Math.PI / 2)
-    body.add(bow)
-  }
+    geometry.setAttribute('color', new THREE.BufferAttribute(rgb, 3))
+    geometry.setIndex(
+      new THREE.BufferAttribute(new Uint16Array(data, index, part.indices), 1),
+    )
+    geometry.computeVertexNormals()
+    position += part.vertices * 6
+    index += part.indices * 2
+    color += part.vertices * 3
+    return { group: part.group, geometry }
+  })
+}
 
-  const head = new THREE.Group()
-  const skull = ball(0.5, C.fur, 0, 0)
-  const muzzle = ball(0.27, C.fur, 0.48, -0.12)
-  muzzle.scale.set(1.35, 0.85, 0.95)
-  head.add(skull, muzzle, ball(0.1, C.ink, 0.84, -0.03))
-  for (const side of [-1, 1]) {
-    const eye = ball(0.065, C.ink, 0.42, 0.13, side * 0.25)
-    const glint = ball(0.022, C.white, 0.475, 0.155, side * 0.26)
-    const ear = ball(0.2, C.furDark, -0.12, 0.22, side * 0.45)
-    ear.scale.set(0.8, 1.35, 0.45)
-    ear.rotation.x = -side * 0.35
-    head.add(eye, glint, ear)
+/** アバターのシュナウザー。+x を向いて歩く */
+export function createDog({ ball, sculpt }: Kit, data: ArrayBuffer) {
+  const root = new THREE.Group()
+  const pivot = (x: number, y: number, z: number, parent = root) => {
+    const g = new THREE.Group()
+    g.position.set(x, y, z)
+    parent.add(g)
+    return g
   }
-  for (const [x, y, z, r] of [
-    [0.22, 0.45, 0.05, 0.16],
-    [0.02, 0.5, -0.12, 0.17],
-    [-0.16, 0.46, 0.1, 0.18],
-  ])
-    head.add(ball(r, C.furDark, x, y, z))
-  head.position.set(0.12, 2, 0)
-  body.add(head)
+  const body = pivot(0, 0, 0)
+  const head = pivot(0.06, 1.68, 0, body)
+  const tail = pivot(-0.44, 0.86, 0, body)
+  const legs = [-1, 1].map(side => pivot(0, 0.66, side * 0.21))
+  const arms = [-1, 1].map(side => pivot(0, 1.42, side * 0.45, body))
+  for (const [i, arm] of arms.entries()) arm.rotation.x = i ? -0.2 : 0.2
 
-  const tail = rod(0.05, 0.13, 0.6, C.furDark, -0.68, 0.95)
-  tail.rotation.z = 0.9
-  body.add(tail)
-
-  const limb = (
-    x: number,
-    y: number,
-    z: number,
-    length: number,
-    color: string,
-    end: THREE.Object3D,
-  ) => {
-    const pivot = new THREE.Group()
-    pivot.position.set(x, y, z)
-    pivot.add(rod(0.15, 0.13, length, color, 0, -length / 2), end)
-    root.add(pivot)
-    return pivot
+  const groups: Record<string, THREE.Group[]> = {
+    body: [body],
+    head: [head],
+    tail: [tail],
+    leg: legs,
+    arm: arms,
   }
-  const legs = [-1, 1].map(side =>
-    limb(
-      0,
-      0.66,
-      side * 0.22,
-      0.5,
-      C.furDark,
-      box(0.42, 0.18, 0.24, C.ink, 0.08, -0.56, 0),
-    ),
-  )
-  const arms = [-1, 1].map(side =>
-    limb(0, 1.4, side * 0.55, 0.5, C.green, ball(0.14, C.fur, 0, -0.55)),
-  )
+  for (const { group, geometry } of parseDog(data))
+    for (const parent of groups[group]) parent.add(sculpt(geometry))
+
+  const nose = ball(0.1, C.ink, 0.82, 0.3, 0)
+  nose.scale.set(0.85, 0.8, 1.1)
+  head.add(nose)
+  for (const side of [-1, 1])
+    head.add(
+      ball(0.085, C.ink, 0.345, 0.42, side * 0.205),
+      ball(0.027, C.white, 0.415, 0.45, side * 0.225),
+    )
+  for (const y of [0.84, 0.98])
+    body.add(ball(0.045, C.yellow, y === 0.84 ? 0.535 : 0.56, y, 0.05))
 
   return {
     root,
-    /** phase は歩数に合わせて進む角度、hop は 0〜1 の跳ねる高さ */
-    pose(phase: number, hop: number) {
-      const swing = Math.sin(phase) * 0.62
+    /** phase は歩数に合わせて進む角度、hop は跳ねる高さ、look は顔を横に向ける角度 */
+    pose(phase: number, hop: number, look = 0) {
+      const swing = Math.sin(phase) * 0.6
       legs[0].rotation.z = swing
       legs[1].rotation.z = -swing
-      arms[0].rotation.z = -swing * 0.8
-      arms[1].rotation.z = swing * 0.8
-      head.rotation.z = Math.sin(phase * 2) * 0.035
+      arms[0].rotation.z = -swing * 0.75
+      arms[1].rotation.z = swing * 0.75
+      body.rotation.x = Math.sin(phase) * 0.03
+      head.rotation.set(0, look, Math.sin(phase * 2) * 0.035)
       tail.rotation.x = Math.sin(phase * 2) * 0.35
-      root.position.y = Math.abs(Math.cos(phase)) * 0.07 + hop
+      root.position.y = Math.abs(Math.cos(phase)) * 0.06 + hop
     },
   }
 }
