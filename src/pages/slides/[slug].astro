@@ -7,12 +7,17 @@
  * src/plugins/remark-slides.mjs, so everything here is presentation: a fixed
  * 1280x720 stage scaled to fit the viewport (which is what keeps type sizes
  * predictable), plus keyboard/touch navigation.
+ *
+ * An .mdx deck can also use the components in src/components/deck without
+ * importing them, and any React/Svelte island. See docs/slides.md.
  */
 import { getCollection } from 'astro:content'
 import '@fontsource/roboto/400.css'
 import '@fontsource/roboto/700.css'
 import '@fontsource-variable/jetbrains-mono'
 import '../../styles/slides.css'
+import '../../styles/deck-interactive.css'
+import { deckComponents } from '@components/deck'
 
 export async function getStaticPaths() {
   const decks = await getCollection('slides', ({ data }) => import.meta.env.DEV || !data.draft)
@@ -56,7 +61,7 @@ const ogImageUrl = new URL(`/og/slides/${deck.slug}.png`, Astro.site ?? Astro.ur
   <body class:list={['deck-body', deckTheme]}>
     <main class="deck" data-deck aria-label={deck.data.title}>
       <div class="deck-stage" data-deck-stage>
-        <Content />
+        <Content components={deckComponents} />
       </div>
     </main>
 
@@ -98,8 +103,8 @@ const ogImageUrl = new URL(`/og/slides/${deck.slug}.png`, Astro.site ?? Astro.ur
     <div class="deck-help" data-deck-help hidden>
       <h2>Shortcuts</h2>
       <dl>
-        <dt>→ / Space / J</dt><dd>next</dd>
-        <dt>← / K</dt><dd>previous</dd>
+        <dt>→ / Space / J</dt><dd>next step / slide</dd>
+        <dt>← / K</dt><dd>previous step / slide</dd>
         <dt>Home / End</dt><dd>first / last</dd>
         <dt>O</dt><dd>overview</dd>
         <dt>T</dt><dd>thumbnails</dd>

@@ -21,6 +21,7 @@ import sitemap from '@astrojs/sitemap';
 import customToc from "astro-custom-toc";
 import remarkLinkCard from 'remark-link-card';
 import react from "@astrojs/react";
+import mdx from "@astrojs/mdx";
 import wasm from 'vite-plugin-wasm';
 import {dataToEsm} from '@rollup/pluginutils'
 import { readFileSync } from 'fs';
@@ -63,8 +64,11 @@ export default defineConfig({
       "fa6-solid": ["*"]
     }
   }), Compress({
-    Image: false
-  }), svelte(), sitemap(), customToc(), react()],
+    Image: false,
+    // Minified whitespace and comments break React hydration, and decks are
+    // where server-rendered islands live.
+    Exclude: [file => /\/slides\/.+\.html$/.test(file)]
+  }), svelte(), sitemap(), customToc(), react(), mdx()],
   markdown: {
     remarkPlugins: [remarkMath, remarkReadingTime, remarkDirective, parseDirectiveNode, remarkLinkCard, remarkSlides],
     rehypePlugins: [rehypeKatex, rehypeSlug, [rehypeComponents, {

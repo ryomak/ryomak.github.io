@@ -1,0 +1,10 @@
+---
+/** A speech bubble pointing at the wrapped content. */
+interface Props {
+  text: string
+  below?: boolean
+}
+const { text, below = false } = Astro.props
+---
+
+<span class="deck-callout"><slot /><span class:list={['deck-callout-text', { 'is-below': below }]}>{text}</span></span>

@@ -1,0 +1,13 @@
+---
+/** Keyed inline element: the same `k` before and after a click morphs. */
+interface Props {
+  k: string
+  /** Key of the element it comes out of when `k` itself wasn't there before. */
+  from?: string
+  class?: string
+  style?: string
+}
+const { k, from, class: className, style } = Astro.props
+---
+
+<span class:list={['deck-k', className]} style={style} data-k={k} data-from={from}><slot /></span>

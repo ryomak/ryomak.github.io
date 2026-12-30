@@ -1,0 +1,105 @@
+.demo-search p {
+  margin-top: 1.6rem;
+}
+.demo-cells {
+  display: flex;
+  margin-top: 1.6rem;
+  gap: 0.6rem;
+}
+.demo-cell {
+  flex: 1;
+  padding: 1.4rem 0;
+  border: 2px solid var(--deck-line);
+  border-radius: 6px;
+  font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
+  font-size: 1.9rem;
+  text-align: center;
+  transition: opacity 0.3s, transform 0.3s, background-color 0.3s, border-color 0.3s, color 0.3s;
+}
+.demo-cell.is-out {
+  opacity: 0.22;
+}
+.demo-cell.is-mid {
+  border-color: var(--deck-accent);
+  transform: translateY(-14px);
+}
+.demo-cell.is-found {
+  background: var(--deck-accent);
+  color: var(--deck-bg);
+}
+
+.demo-bucket {
+  display: grid;
+  grid-template-columns: 22rem 1fr;
+  gap: 3.5rem;
+  margin-top: 1rem;
+  font-size: 1.3rem;
+}
+.demo-controls {
+  display: grid;
+  align-content: start;
+  gap: 1.4rem;
+}
+.demo-controls output {
+  float: right;
+  color: var(--deck-accent);
+  font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
+}
+.demo-controls input {
+  display: block;
+  width: 100%;
+  margin-top: 0.6rem;
+  accent-color: var(--deck-accent);
+}
+.demo-buttons {
+  display: flex;
+  gap: 0.8rem;
+}
+.demo-buttons button {
+  flex: 1;
+  padding: 0.8rem 0;
+  border: 2px solid var(--deck-accent);
+  border-radius: 6px;
+  background: none;
+  color: var(--deck-accent);
+  font: inherit;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+.demo-buttons button:active {
+  background: var(--deck-accent);
+  color: var(--deck-bg);
+}
+.demo-tokens {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  align-content: start;
+  gap: 0.7rem;
+  height: 9.5rem;
+}
+.demo-tokens span {
+  height: 4.2rem;
+  border: 2px solid var(--deck-line);
+  border-radius: 6px;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.demo-tokens .is-full {
+  border-color: var(--deck-accent);
+  background: var(--deck-accent);
+}
+.demo-log {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  align-content: start;
+  gap: 0.5rem;
+  height: 9rem;
+  margin-top: 1.6rem;
+  font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
+  text-align: center;
+}
+.demo-log span {
+  color: var(--deck-warm);
+}
+.demo-log .is-ok {
+  color: var(--deck-muted);
+}
