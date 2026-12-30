@@ -47,8 +47,6 @@ export const skills = [
   'Firebase',
 ]
 
-export const nowLead = 'プリペイドカードのシステム開発・運用。'
-
 export type HomeSection = {
   index: number
   id: string

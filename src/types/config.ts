@@ -22,11 +22,9 @@ export type Favicon = {
 }
 
 export enum LinkPreset {
-  Home = 0,
-  Archive = 1,
-  Blog = 2,
-  Works = 3,
-  Art = 4,
+  Archive = 0,
+  Blog = 1,
+  Art = 2,
 }
 
 export type NavBarLink = {
