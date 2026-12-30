@@ -24,6 +24,12 @@
           "single": true
         },
         {
+          "title": "emoji",
+          "name": "emoji",
+          "type": "string",
+          "single": true
+        },
+        {
           "title": "description",
           "name": "description",
           "type": "string"

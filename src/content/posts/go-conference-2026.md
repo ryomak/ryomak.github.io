@@ -1,5 +1,6 @@
 ---
 title: 'Go Conference 2026 に参加しました'
+emoji: '🎪'
 published: 2026-09-12
 description: '生で聞くトークの熱量に刺激をもらった、はじめてのGo Conference参加ログ。印象に残ったセッションや、業務で試したいこと、ブースでの気づき。'
 tags: ['Go', 'tech', 'diary']

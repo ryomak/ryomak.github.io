@@ -1,77 +1,52 @@
 ---
-import { formatDateToYYYYMMDD } from '../utils/date-utils'
-import { Icon } from 'astro-icon/components'
-import { i18n } from '../i18n/translation'
 import I18nKey from '../i18n/i18nKey'
+import { i18n } from '../i18n/translation'
+import { formatDateToYYYYMMDD } from '../utils/date-utils'
 
 interface Props {
-  class: string
+  class?: string
   published: Date
-  tags: string[]
-  category: string
-  hideTagsForMobile: boolean
+  minutes: number
+  words: number
+  tags?: string[]
+  category?: string
 }
-const { published, tags, category, hideTagsForMobile } = Astro.props
+const { published, minutes, words, tags, category } = Astro.props
 const className = Astro.props.class
 ---
 
-<div class:list={["flex flex-wrap text-neutral-500 dark:text-neutral-400 items-center gap-4 gap-x-4 gap-y-2", className]}>
-    <!-- publish date -->
-    <div class="flex items-center">
-        <div class="meta-icon"
-        >
-            <Icon name="material-symbols:calendar-today-outline-rounded" class="text-xl"></Icon>
-        </div>
-        <span class="text-50 text-sm font-medium">{formatDateToYYYYMMDD(published)}</span>
+<div class:list={['post-meta', className]}>
+    <div class="post-meta-row">
+        <time datetime={formatDateToYYYYMMDD(published)}>{formatDateToYYYYMMDD(published)}</time>
+        <span>{minutes} {i18n(I18nKey.minutesCount)}</span>
+        <span>{words} {i18n(I18nKey.wordsCount)}</span>
     </div>
-
-    <!-- categories -->
-    <div class="flex items-center">
-        <div class="meta-icon"
-        >
-            <Icon name="material-symbols:menu-rounded" class="text-xl"></Icon>
-        </div>
-        <div class="flex flex-row flex-nowrap">
-            <div><a href=`/archive/category/${category || 'uncategorized'}` aria-label=`View all posts in the ${category} category`
-               class="link-lg transition text-50 text-sm font-medium
-                            hover:text-[var(--primary)] dark:hover:text-[var(--primary)] whitespace-nowrap">
-                {category || i18n(I18nKey.uncategorized)}
-            </a></div>
-        </div>
-    </div>
-
-    <!-- tags -->
-    <div class:list={["items-center", {"flex": !hideTagsForMobile, "hidden md:flex": hideTagsForMobile}]}>
-        <div class="meta-icon"
-        >
-            <Icon name="material-symbols:tag-rounded" class="text-xl"></Icon>
-        </div>
-        <div class="flex flex-row flex-nowrap">
-            {(tags && tags.length > 0) && tags.map(tag => <div
-                    class="with-divider"
-            >
-                <a href=`/archive/tag/${tag}/` aria-label=`View all posts with the ${tag} tag`
-                   class="link-lg transition text-50 text-sm font-medium
-                                hover:text-[var(--primary)] dark:hover:text-[var(--primary)] whitespace-nowrap">
-                    {tag}
-                </a>
-            </div>)}
-            {!(tags && tags.length > 0) && <div class="transition text-50 text-sm font-medium">{i18n(I18nKey.noTags)}</div>}
-        </div>
+    <div class="post-meta-row">
+        <a href={`/archive/category/${category || 'uncategorized'}/`} class="post-chip">{category || i18n(I18nKey.uncategorized)}</a>
+        {tags?.map(tag => <a href={`/archive/tag/${tag}/`} class="post-chip">#{tag}</a>)}
     </div>
 </div>
 
-<style>
-@tailwind components;
-
-@layer components {
-    .meta-icon {
-        @apply w-8 h-8 transition rounded-md flex items-center justify-center bg-[var(--btn-regular-bg)]
-        text-[var(--btn-content)] mr-2
-    }
-    .with-divider {
-        @apply before:content-['/'] before:ml-1.5 before:mr-1.5 before:text-[var(--meta-divider)] before:text-sm
-        before:font-medium before:first-of-type:hidden before:transition
-    }
-}
+<style lang="stylus">
+  .post-meta
+    display: grid
+    gap: 0.9rem
+    font-size: 0.85rem
+    color: var(--text-muted)
+  .post-meta-row
+    display: flex
+    flex-wrap: wrap
+    justify-content: center
+    gap: 0.5rem 1rem
+  .post-meta-row:last-child
+    gap: 0.5rem
+  .post-chip
+    padding: 0.25rem 0.75rem
+    border-radius: 999px
+    background: var(--primary-soft)
+    color: var(--primary)
+    font-size: 0.78rem
+  .post-chip:hover
+    background: var(--primary)
+    color: var(--page-bg)
 </style>

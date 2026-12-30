@@ -54,32 +54,23 @@ const shareLabel = () => {
     justify-content: center;
     width: 2.55rem;
     height: 2.55rem;
-    border: 1px solid color-mix(in oklch, var(--primary) 28%, transparent);
     border-radius: 0.75rem;
-    background: color-mix(in oklch, var(--primary) 10%, var(--card-bg));
+    background: var(--btn-regular-bg);
     color: var(--primary);
     transition:
       color 0.2s ease,
-      background-color 0.2s ease,
-      border-color 0.2s ease,
-      transform 0.2s ease;
+      background-color 0.2s ease;
   }
 
   .share-button:hover,
   .share-button:focus-visible {
-    border-color: color-mix(in oklch, var(--primary) 70%, transparent);
-    background: color-mix(in oklch, var(--primary) 18%, var(--card-bg));
+    background: var(--btn-regular-bg-active);
     color: var(--deep-text);
-    transform: translateY(-1px);
   }
 
   :global(.dark) .share-button:hover,
   :global(.dark) .share-button:focus-visible {
     color: white;
-  }
-
-  .share-button:active {
-    transform: translateY(0);
   }
 
   .share-button-icon {

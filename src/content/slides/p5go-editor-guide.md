@@ -1,5 +1,6 @@
 ---
 title: p5go Editorの使い方
+emoji: '🖌️'
 published: 2026-07-27
 description: p5go EditorでGoのクリエイティブコーディングを始めるための具体例
 event: draft

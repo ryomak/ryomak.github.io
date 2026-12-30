@@ -1,5 +1,6 @@
 ---
 title: トップページを WebGL で作り直した話
+emoji: '🌃'
 published: 2026-07-26
 description: Astro のトップページに three.js のシーンを載せ、スクロールをカメラワークに割り当てるまで
 event: draft

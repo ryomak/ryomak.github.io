@@ -1,5 +1,6 @@
 ---
 title: 『システム開発と「具体と抽象」』を読んだ
+emoji: '🪜'
 published: 2026-08-09
 description: 問題解決と問題発見を考える
 event: book notes

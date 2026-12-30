@@ -10,6 +10,7 @@ assignees: ""
 ---
 published: 
 title: 
+emoji: 📝
 showToc: false
 draft: false
 tags: [blog]

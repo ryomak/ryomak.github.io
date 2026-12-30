@@ -1,5 +1,6 @@
 ---
 title: 株の基礎知識から応用編まで
+emoji: '📈'
 published: 2026-07-27
 description: 株式投資を、考え方と調査方法から整理する
 event: draft

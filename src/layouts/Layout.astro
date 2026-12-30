@@ -3,8 +3,10 @@ import GlobalStyles from '@components/GlobalStyles.astro'
 import '@fontsource/roboto/400.css'
 import '@fontsource/roboto/500.css'
 import '@fontsource/roboto/700.css'
+import '@fontsource/m-plus-rounded-1c/700.css'
 import ImageWrapper from '@components/misc/ImageWrapper.astro'
 
+import { TILE_COLORS } from '@utils/emoji-utils'
 import { pathsEqual } from '@utils/url-utils'
 import ConfigCarrier from '@components/ConfigCarrier.astro'
 import { profileConfig, siteConfig } from '@/config'
@@ -72,7 +74,7 @@ const favicons: Favicon[] =
 ---
 
 <!DOCTYPE html>
-<html lang="en" isHome={isHomePage} pathname={testPathName} class="dark bg-[var(--page-bg)] transition text-[14px] md:text-[16px]">
+<html lang="en" isHome={isHomePage} pathname={testPathName} class="bg-[var(--page-bg)] transition text-[14px] md:text-[16px]">
 	<head>
 
 		<title>{pageTitle}</title>
@@ -101,6 +103,7 @@ const favicons: Favicon[] =
 
 		<link rel="alternate" type="application/rss+xml" title={profileConfig.name} href={`${Astro.site}rss.xml`}/>
 
+		<style is:inline set:html={`:root{${TILE_COLORS.map((c, i) => `--tile-${i + 1}:${c}`).join(';')}}`}></style>
 		<style define:vars={{ configHue }}></style>  <!-- defines global css variables. This will be applied to <html> <body> and some other elements idk why -->
 
         <script is:inline src={`/wasm/wasm_exec.js`}></script>
@@ -227,12 +230,6 @@ setClickOutsideToClose("nav-menu-panel", ["nav-menu-panel", "nav-menu-switch"])
 setClickOutsideToClose("search-panel", ["search-panel", "search-bar", "search-switch"])
 
 
-// The site is dark-only: there is no light palette and no theme switch.
-function loadTheme() {
-	document.documentElement.classList.add('dark');
-	localStorage.theme = 'dark';
-}
-
 function loadHue() {
 	setHue(getHue())
 }
@@ -280,7 +277,6 @@ function initCustomScrollbar() {
 function init() {
 	// disableAnimation()()		// TODO
 	setBannerHeight();
-	loadTheme();
 	loadHue();
 	initCustomScrollbar();
 }

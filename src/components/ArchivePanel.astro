@@ -4,7 +4,12 @@ import { getSortedPosts } from '../utils/content-utils'
 import { getPostUrlBySlug } from '../utils/url-utils'
 import { i18n } from '../i18n/translation'
 import I18nKey from '../i18n/i18nKey'
-import { UNCATEGORIZED } from '@constants/constants'
+import {
+  DEFAULT_POST_EMOJI,
+  DEFAULT_SLIDE_EMOJI,
+  UNCATEGORIZED,
+} from '@constants/constants'
+import EmojiTile from './EmojiTile.astro'
 
 interface Props {
   keyword: string
@@ -36,6 +41,7 @@ if (Array.isArray(categories) && categories.length > 0) {
 type Entry = {
   date: Date
   title: string
+  emoji: string
   url: string
   tags: string[]
   /** shown in place of tags for anything that isn't a post */
@@ -45,6 +51,7 @@ type Entry = {
 const entries: Entry[] = posts.map(post => ({
   date: post.data.published,
   title: post.data.title,
+  emoji: post.data.emoji ?? DEFAULT_POST_EMOJI,
   url: post.data.external ? post.data.link : getPostUrlBySlug(post.slug),
   tags: post.data.tags ?? [],
 }))
@@ -64,6 +71,7 @@ if (!isFiltered) {
     ...decks.map(deck => ({
       date: deck.data.published,
       title: deck.data.title,
+      emoji: deck.data.emoji ?? DEFAULT_SLIDE_EMOJI,
       url: `/slides/${deck.slug}/`,
       tags: [],
       kind: 'SLIDES',
@@ -100,20 +108,19 @@ function formatTag(tag: string[]) {
 
 ---
 
-<div class="card-base px-6 md:px-10 py-8">
+<div class="pb-8">
     {
         groups.map(group => (
             <section class="arc-group reveal">
                 <div class="arc-year-row">
                     <span class="arc-year">{group.year}</span>
                     <span class="arc-year-count">{group.entries.length} {i18n(I18nKey.postsCount)}</span>
-                    <span class="arc-year-rule"></span>
                 </div>
                 <div class="arc-list">
                     {group.entries.map(entry => (
                         <a href={entry.url} aria-label={entry.title} data-no-swup={entry.kind ? '' : undefined} class:list={['arc-row group', { 'is-slides': entry.kind === 'SLIDES' }]}>
+                            <EmojiTile emoji={entry.emoji} size="sm" />
                             <time class="arc-date">{formatDate(entry.date)}</time>
-                            <span class="arc-node"><span class="arc-dot"></span></span>
                             <span class="arc-title">{entry.title}</span>
                             {entry.kind
                               ? <span class="arc-kind">{entry.kind}</span>
@@ -138,9 +145,9 @@ function formatTag(tag: string[]) {
     gap: 0.8rem
     margin-bottom: 0.6rem
   .arc-year
-    font-family: 'JetBrains Mono Variable', ui-monospace, monospace
-    font-size: 1.9rem
-    font-weight: 500
+    font-family: var(--font-rounded)
+    font-size: 1.35rem
+    font-weight: 700
     letter-spacing: -0.02em
     color: var(--deep-text, #262626)
   :global(.dark) .arc-year
@@ -149,64 +156,51 @@ function formatTag(tag: string[]) {
     font-family: 'JetBrains Mono Variable', ui-monospace, monospace
     font-size: 0.75rem
     color: var(--primary)
-  .arc-year-rule
-    flex: 1
-    height: 1px
-    background: var(--line-color)
 
   .arc-list
     position: relative
-    padding-left: 0.2rem
 
   .arc-row
     position: relative
     display: grid
-    grid-template-columns: 3.4rem 1fr auto
+    grid-template-columns: 2.1rem 3rem 1fr auto
     align-items: center
-    gap: 0.6rem
-    padding: 0.55rem 0.6rem
-    border-radius: 0
-    border-bottom: 1px solid var(--line-color)
-    transition: color 0.2s ease
-  .arc-row:hover
-    background: transparent
+    gap: 0.8rem
+    padding: 0.4rem 0
 
   .arc-date
     font-family: 'JetBrains Mono Variable', ui-monospace, monospace
     font-size: 0.78rem
-    color: rgba(140, 140, 140, 0.95)
-    text-align: right
+    color: var(--text-muted)
 
-  .arc-node
-    display: none
   .arc-title
     font-weight: 600
     font-size: 0.95rem
-    color: rgba(90, 90, 90, 0.98)
+    color: var(--deep-text)
     white-space: nowrap
     overflow: hidden
     text-overflow: ellipsis
     padding-right: 1rem
     transition: transform 0.25s ease, color 0.2s ease
   :global(.dark) .arc-title
-    color: rgba(210, 210, 210, 0.95)
+    color: var(--deep-text)
   .arc-row:hover .arc-title
     color: var(--primary)
 
-  // decks get a label instead of tags, and a filled dot on the timeline
+  // decks get a label instead of tags
   .arc-kind
     font-family: 'JetBrains Mono Variable', ui-monospace, monospace
     font-size: 0.62rem
     letter-spacing: 0.1em
     color: var(--primary)
-    border: 1px solid unquote('color-mix(in oklch, var(--primary) 35%, transparent)')
+    background: var(--primary-soft)
     border-radius: 999px
     padding: 0.08rem 0.5rem
     white-space: nowrap
   .arc-tags
     font-family: 'JetBrains Mono Variable', ui-monospace, monospace
     font-size: 0.74rem
-    color: rgba(150, 150, 150, 0.7)
+    color: var(--text-muted)
     white-space: nowrap
     overflow: hidden
     text-overflow: ellipsis
@@ -217,5 +211,5 @@ function formatTag(tag: string[]) {
     .arc-kind
       display: none
     .arc-row
-      grid-template-columns: 3rem 1fr
+      grid-template-columns: 2.1rem 3rem 1fr
 </style>

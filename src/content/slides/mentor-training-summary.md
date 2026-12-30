@@ -1,5 +1,6 @@
 ---
 title: 育成研修まとめ：経験学習・認知のクセ・リアリティーショック・ジョブクラフティング
+emoji: '🌱'
 published: 2026-11-24
 description: メンター/マネージャー向け育成研修4回分の要点、Next Action、意識したいこと
 draft: true

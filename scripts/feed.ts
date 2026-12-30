@@ -63,7 +63,10 @@ async function fetchFeedItems(url: string) {
 	items.sort((a, b) => b.dateMiliSeconds - a.dateMiliSeconds);
 	fs.ensureDirSync("src/content/feed");
 	items.forEach((item, index) => {
-		fs.writeJsonSync(`src/content/feed/${item.title.replace(/\s+/g, '')}.json`, item);
+		const file = `src/content/feed/${item.title.replace(/\s+/g, '')}.json`;
+		// RSS has no emoji, so keep the one set by hand in the committed file.
+		const { emoji } = fs.readJsonSync(file, { throws: false }) ?? {};
+		fs.writeJsonSync(file, emoji ? { ...item, emoji } : item);
 	})
 })();
 

@@ -1,5 +1,6 @@
 ---
 title: pstack の機能と設計思想
+emoji: '🧱'
 published: 2026-11-24
 description: AIエージェントに「速さ」より「深さ」を持たせるスキル集 pstack を、機能と設計思想から読み解く
 theme: terminal

@@ -200,8 +200,7 @@ const className = Astro.props.class
       width: 100%
       border-radius: 0.9rem
       overflow: hidden
-      background: var(--card-bg)
-      box-shadow: rgba(0, 0, 0, 0.2) 0px 5px 40px
+      background: var(--btn-regular-bg)
       .slide-embed-frame
         position: relative
         aspect-ratio: 16 / 9
@@ -252,7 +251,7 @@ const className = Astro.props.class
       border-radius: var(--radius-large)
       text-decoration-thickness: 0px
       text-decoration-line: none
-      box-shadow: #00000020 0px 3px 12px
+      background-color: var(--btn-regular-bg)
       transition-property: color, background-color, opacity
       transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1)
       transition-duration: 0.15s
@@ -406,7 +405,7 @@ const className = Astro.props.class
         --padding-x: 1rem;
         --padding-y: 0.7rem;
         --border-radius: calc(0.5rem - 1px);
-        border: 1px solid var(--tw-prose-hr);
+        background: var(--btn-regular-bg);
         border-radius: calc(var(--border-radius) + 1px);
         text-decoration: none;
         margin: 0px 2rem;
@@ -418,12 +417,7 @@ const className = Astro.props.class
         gap: 1rem;
     }
     .rlc-container:hover {
-        background-color: #f5f5f5;
-    }
-    @media (prefers-color-scheme: dark) {
-        .rlc-container:hover {
-            background-color: #262626;
-        }
+        background-color: var(--btn-regular-bg-hover);
     }
     @media (min-width: 60ch) {
         .rlc-container {
@@ -461,11 +455,6 @@ const className = Astro.props.class
         white-space: nowrap;
         -webkit-line-clamp: 1;
     }
-    @media (prefers-color-scheme: dark) {
-        .rlc-container .rlc-info .rlc-description {
-            color: #a3a3a3;
-        }
-    }
     .rlc-container .rlc-info .rlc-url-container {
         display: flex;
         align-items: center;
@@ -482,11 +471,6 @@ const className = Astro.props.class
         text-overflow: ellipsis;
         white-space: nowrap;
         -webkit-line-clamp: 1;
-    }
-    @media (prefers-color-scheme: dark) {
-        .rlc-container .rlc-info .rlc-url-container .rlc-url {
-            color: #d4d4d4;
-        }
     }
     .rlc-container .rlc-image-container {
         grid-column: 2;

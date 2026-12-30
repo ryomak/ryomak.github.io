@@ -1,5 +1,6 @@
 ---
 title: 「20代で得た知見」を読んで感じたこと
+emoji: '📖'
 published: 2024-07-18
 description: '20代で得た知見を読んで感じたことを振り返りのためにまとめる'
 tags: ['diary','book']
