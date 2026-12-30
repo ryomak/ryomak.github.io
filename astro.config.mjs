@@ -48,12 +48,16 @@ export default defineConfig({
     theme: false,
     // A deck is a standalone document (its own <html>, no site shell), so swup
     // must not swap it into the current page — those links get a full load.
-    linkSelector: 'a[href]:not([data-no-swup]):not([href^="/slides/"])',
+    // The list at /slides/ itself is an ordinary page.
+    linkSelector: 'a[href]:not([data-no-swup]):not([href^="/slides/"]), a[href="/slides/"]:not([data-no-swup])',
     animationClass: 'transition-',
     containers: ['main'],
     smoothScrolling: true,
     cache: true,
     preload: true,
+    // Start with the page scripts: links clicked before an idle moment would
+    // otherwise fall back to a full page load.
+    loadOnIdle: false,
     accessibility: true,
     globalInstance: true
   }), icon({
@@ -66,8 +70,10 @@ export default defineConfig({
   }), Compress({
     Image: false,
     // Minified whitespace and comments break React hydration, and decks are
-    // where server-rendered islands live.
-    Exclude: [file => /\/slides\/.+\.html$/.test(file)]
+    // where server-rendered islands live. The list at /slides/ must be minified
+    // like every other page, or swup sees its <head> tags as different and
+    // reloads every stylesheet.
+    Exclude: [file => /\/slides\/[^/]+\/index\.html$/.test(file)]
   }), svelte(), sitemap(), customToc(), react(), mdx()],
   markdown: {
     remarkPlugins: [remarkMath, remarkReadingTime, remarkDirective, parseDirectiveNode, remarkLinkCard, remarkSlides],

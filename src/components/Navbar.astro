@@ -22,6 +22,7 @@ let links: NavBarLink[] = navBarConfig.links.map(
     <div class="hidden md:flex gap-6">
         {links.map((l) => {
             return <a aria-label={l.name} href={l.url} target={l.external ? "_blank" : null}
+                      data-swup-preload={l.external ? undefined : ''}
                       class="nav-link h-11 flex items-center"
             >
                 <div class="flex items-center">
