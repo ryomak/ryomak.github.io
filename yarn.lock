@@ -1476,6 +1476,11 @@
   resolved "https://registry.yarnpkg.com/@fontsource-variable/jetbrains-mono/-/jetbrains-mono-5.1.1.tgz#d45ecec375900a89b64b8c3e260b51ad848ef11c"
   integrity sha512-V+1aRFRvuZ66PpO30s8l/2aADKzpV9VRsO3kSZE+rTMvi4vab3cUcPHMN2z+wAvjkYJO71Yf+g3/Y6pSMmQpVQ==
 
+"@fontsource/kaisei-decol@^6.0.1":
+  version "6.0.1"
+  resolved "https://registry.yarnpkg.com/@fontsource/kaisei-decol/-/kaisei-decol-6.0.1.tgz#265f90fb007b739c599ec44ac8b09bae67d2322e"
+  integrity sha512-Erx/ezyI9wOUmzamQY2hgCBU3XC1IXZrG+4vAuw/Q0q+EuEc6v7AWMVD8V0K8Dy10nJ5FyWj61+1+rK+qU5bOQ==
+
 "@fontsource/m-plus-rounded-1c@^5":
   version "5.3.1"
   resolved "https://registry.yarnpkg.com/@fontsource/m-plus-rounded-1c/-/m-plus-rounded-1c-5.3.1.tgz#46a24f9749dce6104d8d34ae60ab99229e4732b5"
@@ -1485,6 +1490,11 @@
   version "5.1.0"
   resolved "https://registry.yarnpkg.com/@fontsource/roboto/-/roboto-5.1.0.tgz#00230737ec09c60ae877a5e33d067c0607fdd5ba"
   integrity sha512-cFRRC1s6RqPygeZ8Uw/acwVHqih8Czjt6Q0MwoUoDe9U3m4dH1HmNDRBZyqlMSFwgNAUKgFImncKdmDHyKpwdg==
+
+"@fontsource/zen-maru-gothic@^6.0.1":
+  version "6.0.1"
+  resolved "https://registry.yarnpkg.com/@fontsource/zen-maru-gothic/-/zen-maru-gothic-6.0.1.tgz#f693c3351cf07f11145dbc70677b1f1ddb6e1dbe"
+  integrity sha512-h5YJ1K/lJu9gKlVIPFny1IDtjD6h8Tzn5Jb1jylKLNxo0sllZSRdJVz/5r+Y/1KPjYIbwoesVRHWw5G+5Chn9Q==
 
 "@google/generative-ai@^0.24.1":
   version "0.24.1"

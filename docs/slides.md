@@ -49,6 +49,15 @@ export default function Demo() {
 - 触って操作する部品には `data-interactive` を付けます。その中のクリックやスワイプではスライドが進みません。
 - 入力欄やスライダーを操作したあとは `Esc` で矢印キーがスライド送りに戻ります。
 
+## 紙芝居テーマ
+
+`theme: kamishibai` にすると、電飾と常緑の葉で縁取った切り絵の紙面になり、紙を横に引き抜いてめくります。例は `src/content/slides/emv-agentic-commerce.mdx` です。
+
+- 本文は `<Sheet title="題" sec="出典">` で囲みます。中は Markdown の表や箇条書きをそのまま書けます。`tone` は帯の色（green / navy / red / brown）、`dark` は図に向く夜の紙です。使える高さは 460px ほどです。
+- 中で使うクラスは、横並びの `kami-cols`（列数は `--n`）、紙片の `kami-paper`、結論の帯 `key`、注記の `note`、行を詰める `kami-tight` です。
+- `<Lanes lanes={[…]} steps={[{ lane: 0, text: '…', at: 1 }]} />` は処理の流れの図です。`at` は現れるクリック数です。
+- 表紙は `<Full class="kami-cover">` に `<Scene moon={[x, y, 半径]} />` を敷きます。
+
 ## 操作と URL
 
 `#3` は 3 枚目、`#3.2` は 3 枚目を 2 クリック進めた状態です。一覧（O）と印刷（P）では、どのスライドも最後まで進めた状態になります。

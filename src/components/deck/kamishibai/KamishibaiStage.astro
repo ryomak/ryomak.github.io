@@ -1,0 +1,132 @@
+---
+/**
+ * The paper-cut theatre around the cards: two sheets with a hand-cut opening,
+ * evergreen in the corners, and a curtain that opens on the first card.
+ * The slot is the deck itself; the rest is decoration and lets clicks through.
+ */
+import '@fontsource/kaisei-decol/700.css'
+import '@fontsource/zen-maru-gothic/700.css'
+import { mat, rand, sprig, star } from './cut'
+import './kamishibai.css'
+
+interface Props {
+  title: string
+}
+const { title } = Astro.props
+
+const LEAF = [sprig(210, 9, 46, 9), sprig(170, 11, 30, 5), sprig(130, 7, 34, 8)]
+const GREENS = ['#4d7d6a', '#8fae98', '#c3a25e', '#2f5a4c']
+// [corner, sprigs as [shape, colour, angle, scale]]
+const CORNERS: [number, number, [number, number, number, number][]][] = [
+  [
+    30,
+    26,
+    [
+      [1, 1, 62, 1],
+      [0, 3, 78, 1],
+      [0, 0, 6, 1.1],
+      [1, 1, 22, 0.9],
+      [2, 2, 44, 0.9],
+      [2, 0, 96, 0.8],
+    ],
+  ],
+  [
+    1250,
+    26,
+    [
+      [1, 1, 118, 0.9],
+      [0, 3, 100, 0.8],
+      [0, 0, 172, 1],
+      [1, 1, 158, 0.9],
+      [2, 2, 138, 0.8],
+    ],
+  ],
+  [
+    26,
+    700,
+    [
+      [0, 3, -84, 0.8],
+      [1, 1, -60, 0.8],
+      [0, 0, -10, 0.8],
+      [2, 2, -36, 0.8],
+    ],
+  ],
+  [
+    1254,
+    700,
+    [
+      [0, 3, -98, 0.8],
+      [1, 1, -122, 0.8],
+      [0, 0, -168, 0.8],
+      [2, 2, -146, 0.8],
+    ],
+  ],
+]
+const BERRIES = [
+  [44, 44, 11],
+  [66, 34, 9],
+  [54, 64, 9],
+  [1236, 42, 10],
+  [1216, 32, 8],
+  [1228, 62, 8],
+  [42, 684, 9],
+  [60, 694, 7],
+  [1238, 684, 9],
+  [1222, 694, 7],
+]
+
+// a thread of small warm lights along the top
+const thread = (x: number) =>
+  30 + 34 * Math.sin((x / 1280) * Math.PI) ** 0.6 + 7 * Math.sin(x / 62)
+const threadPath = Array.from(
+  { length: 65 },
+  (_, i) => `${i ? 'L' : 'M'}${i * 20} ${thread(i * 20).toFixed(1)}`,
+).join('')
+const lights = Array.from({ length: 21 }, (_, i) => 100 + i * 54)
+const curtainStars = Array.from({ length: 40 }, (_, i) =>
+  star(
+    60 + (i % 5) * 140 + (Math.floor(i / 5) % 2) * 70,
+    60 + Math.floor(i / 5) * 86,
+    i % 3 ? 9 : 15,
+    4,
+    0.3,
+  ),
+).join('')
+const scallop = Array.from({ length: 10 }, () => 'q34 37 0 74').join('')
+---
+
+<div class="kami-cards"><slot /></div>
+
+<div class="kami-front" aria-hidden="true">
+  {['is-left', 'is-right'].map(side => (
+    <svg class:list={['kami-curtain', side]} viewBox="0 0 720 720">
+      <path d={`M0 -10H660${scallop}H0Z`} fill="#8f3024" /><path d={`M0 -10H630${scallop}H0Z`} fill="#a83a2c" />
+      <path d={curtainStars} fill="#c98a55" />
+    </svg>
+  ))}
+  <div class="kami-plate">{title}</div>
+
+  <svg class="kami-sheet" viewBox="0 0 1280 720"><path d={mat(574, 302, 2.6, 1)} fill="#2c5547" fill-rule="evenodd" /></svg>
+  <svg class="kami-sheet" viewBox="0 0 1280 720"><path d={mat(598, 322, 3.4, 4)} fill="#163029" fill-rule="evenodd" /></svg>
+  <svg class="kami-sheet kami-trim" viewBox="0 0 1280 720">
+    <path d={threadPath} fill="none" stroke="#0e211c" stroke-width="2.5" />
+    {lights.map((x, i) => (
+      <g transform={`translate(${x} ${thread(x).toFixed(1)})`}>
+        <circle class="kami-glow" cx="0" cy="9" r="15" fill="#f6cf7a" style={`animation-delay:${(-rand(i) * 4).toFixed(1)}s`} />
+        <ellipse cx="0" cy="8" rx="4.5" ry="6.5" fill="#fbe6b0" />
+      </g>
+    ))}
+    {CORNERS.map(([x, y, sprigs]) => sprigs.map(([shape, color, angle, scale]) => (
+      <path d={LEAF[shape]} fill={GREENS[color]} transform={`translate(${x} ${y}) rotate(${angle}) scale(${scale})`} />
+    )))}
+    {BERRIES.map(([x, y, r]) => <circle cx={x} cy={y} r={r} fill="#b8412f" />)}
+    <path d={star(96, 92, 17)} fill="#e3bd72" /><path d={star(1172, 676, 13)} fill="#e3bd72" />
+  </svg>
+  <div class="kami-grain"></div>
+</div>
+
+<script>
+  // the curtain opens once the first card is ready to be seen
+  const body = document.body
+  requestAnimationFrame(() => setTimeout(() => body.classList.add('is-curtain-open'), 900))
+</script>

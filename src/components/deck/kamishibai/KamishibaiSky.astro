@@ -1,0 +1,20 @@
+---
+/**
+ * What the window shows around the stage. Kept outside of it: the stage is
+ * scaled with a transform, which would shrink a fixed background along with it.
+ */
+import { rand } from './cut'
+
+const flakes = Array.from({ length: 44 }, (_, i) => {
+  const duration = 14 + rand(i + 60) * 16
+  return `left:${Math.round(rand(i) * 1000) / 10}%;--size:${Math.round(
+    3 + rand(i + 30) * 6,
+  )}px;--sway:${Math.round(
+    rand(i + 90) * 80 - 40,
+  )}px;animation-duration:${duration.toFixed(1)}s;animation-delay:${(
+    -rand(i + 120) * duration
+  ).toFixed(1)}s`
+})
+---
+
+<div class="kami-sky" aria-hidden="true">{flakes.map(style => <i class="kami-flake" style={style} />)}</div>
