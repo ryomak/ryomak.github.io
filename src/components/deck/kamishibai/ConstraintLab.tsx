@@ -42,12 +42,12 @@ export default function ConstraintLab() {
 
   const buy = ({ name, shop, price }: (typeof ITEMS)[number]) => {
     let reason = ''
-    if (!ALLOWED.includes(shop)) reason = 'allowed_payees にない'
-    else if (price > PER_PURCHASE) reason = 'amount_range の上限超え'
+    if (!ALLOWED.includes(shop)) reason = '許した相手にない'
+    else if (price > PER_PURCHASE) reason = '1 回の上限超え'
     // the two below need to know what happened elsewhere
     else if (shared && count >= TIMES) reason = `${TIMES} 回を使い切った`
     else if (shared && spent + price > TOTAL)
-      reason = `budget の残り ${yen(TOTAL - spent)}`
+      reason = `累計の残り ${yen(TOTAL - spent)}`
     const ok = reason === ''
     if (ok) {
       setSpent(spent + price)
@@ -72,7 +72,7 @@ export default function ConstraintLab() {
     <div ref={ref} data-interactive className='kami-ledger'>
       <div className='kami-ledger-side'>
         <p className='kami-ledger-rule'>
-          <b>L2 の Payment Mandate に入れた制約</b>
+          <b>本人が承認（L2）に書いた制約</b>
           {`1 回 ${yen(PER_PURCHASE)}、累計 ${yen(
             TOTAL,
           )}、${TIMES} 回、相手は A / B / C`}
