@@ -19,6 +19,8 @@ import '@fontsource-variable/jetbrains-mono'
 import '../../styles/slides.css'
 import '../../styles/deck-interactive.css'
 import { deckComponents } from '@components/deck'
+import KamishibaiSky from '@components/deck/kamishibai/KamishibaiSky.astro'
+import KamishibaiStage from '@components/deck/kamishibai/KamishibaiStage.astro'
 
 export async function getStaticPaths() {
   const decks = await getCollection('slides', ({ data }) => import.meta.env.DEV || !data.draft)
@@ -45,9 +47,14 @@ const canonicalUrl = new URL(`/slides/${deck.slug}/`, Astro.site ?? Astro.url.or
     <link rel="stylesheet" href="https://cdn.staticfile.org/KaTeX/0.16.9/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous" />
   </head>
   <body class:list={['deck-body', deckTheme]}>
+    {deck.data.theme === 'kamishibai' && <KamishibaiSky />}
     <main class="deck" data-deck aria-label={deck.data.title}>
       <div class="deck-stage" data-deck-stage>
-        <Content components={deckComponents} />
+        {deck.data.theme === 'kamishibai' ? (
+          <KamishibaiStage title={deck.data.title}><Content components={deckComponents} /></KamishibaiStage>
+        ) : (
+          <Content components={deckComponents} />
+        )}
       </div>
     </main>
 

@@ -1,0 +1,615 @@
+---
+title: EMV Agentic Payments を読む
+emoji: '💳'
+published: 2026-12-25
+description: カード決済をエージェントに任せるしくみを、EMVCo の発表と、公開仕様の Verifiable Intent v0.1 から読む
+theme: kamishibai
+slides: true
+---
+import Scene from '@components/deck/kamishibai/Scene.astro'
+import Sheet from '@components/deck/kamishibai/Sheet.astro'
+import Lanes from '@components/deck/kamishibai/Lanes.astro'
+import ConstraintLab from '@components/deck/kamishibai/ConstraintLab.tsx'
+
+<Full class="kami-cover">
+  <Scene moon={[640, 318, 252]} />
+  <h1>EMV<br />Agentic<br />Payments</h1>
+  <p class="kami-foot">EMVCo の発表と、公開仕様 Verifiable Intent を読む<small>2026.12.25</small></p>
+</Full>
+
+---
+
+<Sheet title="この資料の読み方">
+
+| | EMVCo の枠組み | Verifiable Intent（VI） |
+| --- | --- | --- |
+| 正式名 | EMV Agentic Payments – Framework for Specifications | Verifiable Intent v0.1-draft |
+| 何か | カード決済向け仕様を検討するための土台 | 委任を証明する資格情報の、公開仕様 |
+| 担うこと | 委任された Intent を参加者で共有し、管理する | 任された内容を、署名で証明する |
+| この資料の出典 | EMVCo の発表、解説記事 | GitHub の公開仕様 |
+| 成熟度 | ドラフト。500 件超の意見を検討中 | ドラフト。2026.2.18 付 |
+
+<p class="key">EMVCo のドラフト本文は引用していません。細かいデータ構造は、すべて VI の公開仕様の話です。</p>
+
+</Sheet>
+
+---
+
+<Sheet title="ここまでの経過" sec="EMVCo / FIDO">
+
+| 日付 | できごと |
+| --- | --- |
+| 2025.11.20 | EMVCo が、3DS、Payment Tokenisation、SRC をエージェント決済向けにどう発展させるか検討中と公表 |
+| 2026.2.18 | Verifiable Intent v0.1-draft の日付 |
+| 2026.5.26 | FIDO Alliance が、AP2 と VI を土台にした取り組みを解説 |
+| 2026.9.1 | EMVCo が枠組みのドラフトを発表し、意見を募集（9.30 まで） |
+| 2026.11.10 | 数百件の意見を受け、専門の Task Force が対応すると報告 |
+| 2026.12.16 | 意見は 500 件を超え、まだ検討中。次は Technical Framework を **2027 年前半**に出す目標 |
+
+<p class="note">意見の主な論点は、エージェントの識別、Intent と支払いの結びつけ、支払い後に要る証拠の 3 つでした。</p>
+
+</Sheet>
+
+---
+
+<Sheet title="エージェントが買うと、何が変わるか" sec="EMVCo 2026.9.1" tone="navy">
+  <div class="kami-cols" style="--n: 3">
+    <div class="kami-paper"><h3>本人がいない</h3><p>支払いの瞬間に、本人が画面の前にいるとは限りません。その場の確認を、承認の証拠にできなくなります。</p></div>
+    <div class="kami-paper" style="--i: 1"><h3>承認が長く続く</h3><p>くり返しの購入や累計の予算では、1 度の委任が、時間をまたいで何度も使われます。</p></div>
+    <div class="kami-paper" style="--i: 2"><h3>方式が分かれる</h3><p>エージェント向けのプロトコルが次々に出ています。読み方がそろわないと、参加者の間で話が通じません。</p></div>
+  </div>
+  <Frame at={1}>
+    <p class="key">だから、取引の情報に加えて「本人が何を任せたか」を、参加者の間で共有できる必要がある。</p>
+  </Frame>
+</Sheet>
+
+---
+
+<Sheet title="枠組みが示すもの、残すもの" sec="EMVCo 2026.9.1 / PYMNTS">
+  <div class="kami-cols">
+    <div class="kami-paper">
+      <h3>示すもの</h3>
+      <ul>
+        <li>エコシステムの参加者と、その役割</li>
+        <li>Intent を登録するためのデータ項目</li>
+        <li>ライフサイクルと状態の情報</li>
+        <li>権限のある参加者による、Intent の取得</li>
+        <li>既存の EMV 仕様を強化するための材料</li>
+      </ul>
+    </div>
+    <div class="kami-paper" style="--i: 1">
+      <h3>残すもの</h3>
+      <ul>
+        <li>取引を承認するかどうかの判断</li>
+        <li>決済網や発行会社ごとの商用ルール</li>
+        <li>最終的な規則。今は仕様の開発に向けた議論の土台</li>
+        <li>新しい仕様が要るか、既存の仕様の改訂で足りるか</li>
+      </ul>
+    </div>
+  </div>
+  <p class="key">EMVCo がそろえるのは共通の理解で、承認と商売の決まりは、これまでどおり各社に残る。</p>
+</Sheet>
+
+---
+
+<Sheet title="Intent Services" sec="EMVCo 2026.9.1" tone="brown">
+  <div class="kami-cols" style="--n: 4; margin-bottom: 16px">
+    <div class="kami-paper"><h3>登録</h3><p>register</p></div>
+    <div class="kami-paper" style="--i: 1"><h3>参照</h3><p>reference</p></div>
+    <div class="kami-paper" style="--i: 2"><h3>取得</h3><p>retrieve</p></div>
+    <div class="kami-paper" style="--i: 3"><h3>管理</h3><p>manage</p></div>
+  </div>
+  <p style="margin-bottom: 16px">本人が承認した Intent を扱う、相互運用できる共通の層として提案されています。取引の前、途中、後のどこからでも使う想定です。</p>
+  <Frame at={1}>
+
+| 場面 | 使いみちの例 |
+| --- | --- |
+| 取引の前 | 支払いの資格情報を選び、承認済みの Intent と結びつけておく |
+| 取引の途中 | 権限のある参加者が、任された範囲と今の状態を確かめる |
+| 取引の後 | 紛争などで、当時の Intent を取り出す |
+
+  </Frame>
+</Sheet>
+
+---
+
+<Sheet title="参加者が答えたい 3 つの問い" sec="Finovate 2026.9.3" tone="brown">
+  <div class="kami-chain">
+    <p>何を<br />任されたか</p><p>まだ<br />有効か</p><p>どれだけ<br />使ったか</p>
+  </div>
+  <Frame at={0}>
+    <h3>範囲は、署名で証明できる</h3>
+    <p>店、品物、金額の上限などを本人の鍵で署名しておけば、後から書き換えられていないことを、だれでも確かめられます。</p>
+  </Frame>
+  <Frame at={1}>
+    <h3>寿命は、期限だけでは足りない</h3>
+    <p>期限は署名の中に書けます。しかし、期限の前に本人が気を変えたかどうかは、署名済みのデータを見ても分かりません。</p>
+  </Frame>
+  <Frame at={2}>
+    <h3>消費は、署名のどこにも書かれていない</h3>
+    <p>累計の予算をどれだけ使ったかは、他の取引を知らないと答えられません。参加者をまたいで残る、共有の「状態」が要ります。</p>
+    <p class="key">EMVCo が Intent を「ライフサイクルとして管理し続ける」ものと見る理由は、ここにある。</p>
+  </Frame>
+</Sheet>
+
+---
+
+<Sheet title="VI と Intent Services の分担" sec="EMVCo / Finovate" tone="brown">
+
+| | Verifiable Intent | Intent Services |
+| --- | --- | --- |
+| 答える問い | 本人が本当に任せたか | 今どう解釈し、どう扱うか |
+| 手段 | 暗号による証明 | 登録、参照、取得、状態の共有 |
+| 形 | 持ち運べる、署名付きの資格情報 | 参加者が集まる、共通の調整点 |
+| 時間 | 署名した時点の事実を固定する | 時間とともに変わる状態を追う |
+| 関係 | 証明を提供する | 証明を置き換えず、補う |
+
+<p class="key">VI が「証拠」、Intent Services が「台帳」。ここからは、証拠の側を VI の公開仕様で見ていく。</p>
+
+</Sheet>
+
+---
+
+<Sheet title="VI は、どこから来たか" sec="FIDO 2026.5.26" tone="red">
+  <div class="kami-cols">
+    <div class="kami-paper">
+      <h3>AP2 <small>Google</small></h3>
+      <ul>
+        <li>エージェント決済のためのプロトコル</li>
+        <li>買い物の Checkout Mandate と、支払いの Payment Mandate に分ける</li>
+        <li>条件だけの open と、確定した closed の段階がある</li>
+        <li>本人が居る場面と、居ない場面の両方を扱う</li>
+      </ul>
+    </div>
+    <div class="kami-paper" style="--i: 1">
+      <h3>Verifiable Intent <small>Mastercard、Google と共同</small></h3>
+      <ul>
+        <li>本人確認、Intent、実行を 1 本の証拠につなぐ形式</li>
+        <li>必要な相手に、必要な部分だけを開示する</li>
+        <li>特定のプロトコルに依存しない</li>
+      </ul>
+    </div>
+  </div>
+  <p class="key">どちらも FIDO Alliance に提供され、標準化の土台になっている。</p>
+</Sheet>
+
+---
+
+<Sheet title="VI の登場人物" sec="VI Overview §2, §5" tone="red">
+
+<div class="kami-tight">
+
+| 役割 | 担うこと | 立場 |
+| --- | --- | --- |
+| Issuer | L1 に署名する。銀行か、その代わりの決済網 | 信頼された第三者 |
+| Credential Provider | L1 を保管し、L2 を作る場になるウォレット | 場の提供者 |
+| User | 制約を決め、L2 に署名する | 権限の起点 |
+| Agent | 制約の範囲で L3 を作る | 制限付きの代理人 |
+| Merchant | チェックアウトを作り、買い物の Mandate を検証する | 検証者 |
+| Payment Network | 鎖と制約を検証し、回数と累計を追う | 検証者と裁定者 |
+
+</div>
+
+<p class="note">Payment Network の検証は、承認の前段です。取引を承認する最終判断は、カードを発行した金融機関に残ります。</p>
+
+</Sheet>
+
+---
+
+<Sheet title="2 つの実行モード" sec="VI Overview §3.3" tone="navy">
+
+| | Immediate | Autonomous |
+| --- | --- | --- |
+| 本人 | 最終値を見て確認する | 制約を決め、あとは任せる |
+| 層の数 | L1 と L2 の 2 層 | L1、L2、L3 の 3 層 |
+| L2 の中身 | 確定したカートと支払い | 制約と、エージェントの公開鍵 |
+| L2 の寿命 | 約 15 分 | 24 時間から 30 日 |
+| エージェントの仕事 | カートを組み、資格情報を運ぶ | 品物を選び、L3 を作って署名する |
+| 制約の検証 | 値が確定しているので不要 | L3 の値を、開示された L2 の制約と比べる |
+
+<p class="note">L2 の Mandate の型（<code>vct</code>）に open が付くかどうかで、検証者はモードを見分けます。</p>
+
+</Sheet>
+
+---
+
+<Sheet title="委任チェーンの 3 層" sec="VI Credential Format §2" tone="red">
+
+<div class="kami-tight">
+
+| | L1 | L2 | L3 |
+| --- | --- | --- | --- |
+| 役割 | 信頼の起点 | 本人の意思 | エージェントの実行 |
+| 署名する鍵 | Issuer の鍵 | 本人の秘密鍵 | エージェントの秘密鍵 |
+| 埋め込む鍵 | 本人の公開鍵 | Autonomous だけ、エージェントの公開鍵 | なし |
+| 中身 | カードの下 4 桁、ブランドなど | 確定値、または制約 | 確定した支払いと買い物 |
+| 寿命 | 約 1 年 | 約 15 分、または 24 時間から 30 日 | 約 5 分、最長 1 時間 |
+| 形式 | `sd+jwt` | `kb-sd-jwt` か `kb-sd-jwt+kb` | `kb-sd-jwt` が 2 通 |
+
+</div>
+
+<p class="note">署名は ES256（P-256 と SHA-256）だけを使います。土台は SD-JWT（RFC 9901）と <code>cnf</code>（RFC 7800）です。</p>
+
+</Sheet>
+
+---
+
+<Sheet title="鍵とハッシュで、層をつなぐ" sec="VI Credential Format §3–6" tone="red" dark>
+  <div class="kami-keys">
+    <svg viewBox="0 0 1024 400" aria-hidden="true">
+      <g data-step="1"><path d="M282 150H376" /><path d="M362 141L378 150L362 159" /><text x="330" y="136">鍵で許可</text></g>
+      <g data-step="1"><path class="is-hash" d="M376 218H282" /><path d="M296 209L280 218L296 227" style="stroke: #e58d74" /><text x="330" y="246">ハッシュ</text></g>
+      <g data-step="2"><path d="M654 150C700 150 694 92 742 92" /><path d="M728 83L744 92L728 101" /><path d="M654 150C700 150 694 300 742 300" /><path d="M728 291L744 300L728 309" /></g>
+      <g data-step="3"><path class="is-hash" d="M742 128C700 128 706 218 656 218M742 336C700 336 706 226 656 226" /><path d="M670 212L654 222L670 232" style="stroke: #e58d74" /></g>
+    </svg>
+    <div class="kami-paper" style="left: 0; top: 74px; width: 282px"><h3>L1</h3><p>署名：Issuer の鍵</p><p><code>cnf.jwk</code>：本人の公開鍵</p><p>検証鍵は、公開された JWKS から <code>kid</code> で引く</p></div>
+    <div class="kami-paper" style="left: 378px; top: 74px; width: 276px" data-step="1"><h3>L2</h3><p>署名：本人の秘密鍵</p><p><code>cnf.jwk</code>：エージェントの公開鍵</p><p><code>sd_hash</code>：L1 のハッシュ</p></div>
+    <div class="kami-paper" style="left: 744px; top: 10px; width: 280px" data-step="2"><h3>L3a 決済網あて</h3><p>署名：エージェントの鍵</p><p><code>sd_hash</code>：L2 の支払い分</p></div>
+    <div class="kami-paper" style="left: 744px; top: 218px; width: 280px" data-step="2"><h3>L3b 店あて</h3><p>署名：エージェントの鍵</p><p><code>sd_hash</code>：L2 の買い物分</p></div>
+  </div>
+  <Frame at={0}><p>L1 が、カードと本人の公開鍵を結びます。ここが鎖の根元なので、<code>sd_hash</code> はありません。</p></Frame>
+  <Frame at={1}><p>L1 にある鍵の持ち主だけが、L2 に署名できます。受け取った L1 が変わると、ハッシュが合わなくなります。</p></Frame>
+  <Frame at={2}><p>L3 は <code>kid</code> だけを書き、公開鍵は L2 から引きます。<code>cnf</code> は禁止なので、さらに別の相手へ委任できません。</p></Frame>
+  <Frame at={3}><p>L3 の 2 通は、L2 の別々の見え方に結ばれます。決済網は、買い物の開示を受け取らずに検証できます。</p></Frame>
+</Sheet>
+
+---
+
+<Sheet title="2 種類の Mandate" sec="VI Credential Format §4–5" tone="red">
+
+| | Checkout Mandate | Payment Mandate |
+| --- | --- | --- |
+| 表すこと | 何を買うか | どう支払うか |
+| 制約の段階（L2） | 使ってよい店、買ってよい品物と数量 | 払ってよい相手、金額の範囲、予算など |
+| 確定の段階 | `checkout_jwt` と、そのハッシュ | カードの参照、金額と通貨、支払い先 |
+| 見せる相手 | 店 | 決済網 |
+| 結び目 | `checkout_hash` | `transaction_id` |
+
+<p class="key">2 つは必ず対になる。片方だけの Mandate や、重複した対があれば、検証者は L2 ごと拒否する。</p>
+
+</Sheet>
+
+---
+
+<Sheet title="L2 の Payment Mandate を見る" sec="VI Credential Format §4.5" tone="red">
+<div class="kami-cols">
+
+```json
+{
+  "vct": "mandate.payment.open.1",
+  "cnf": { "jwk": { "kid": "agent-1" } },
+  "payment_instrument": { "…": "…" },
+  "constraints": [
+    { "type": "mandate.payment.amount_range",
+      "currency": "JPY", "max": 5000 },
+    { "type": "mandate.payment.allowed_payees",
+      "allowed": [{ "...": "<hash>" }] },
+    { "type": "mandate.payment.reference",
+      "conditional_transaction_id": "<hash>" }
+  ]
+}
+```
+
+<div>
+  <h3>読みどころ</h3>
+  <ul>
+    <li><code>open</code> は、値がまだ確定していない印</li>
+    <li><code>cnf</code> に入るのは、任せる相手の鍵。Checkout 側と同じ鍵でなければならない</li>
+    <li>金額は、通貨の最小単位の整数で書く。円なら 5000 が 5,000 円</li>
+    <li>店の候補はハッシュにして、選んだ店だけを後で見せられる</li>
+    <li><code>reference</code> が、対になる Checkout Mandate を指す</li>
+  </ul>
+</div>
+
+</div>
+
+<p class="note">項目名は公開仕様のもので、値は筆者が作った例です。</p>
+</Sheet>
+
+---
+
+<Sheet title="登録された 8 種類の制約" sec="VI Constraints §4" tone="red">
+
+<div class="kami-tight">
+
+| 制約 | 意味 | 判定に要るもの |
+| --- | --- | --- |
+| `checkout.allowed_merchants` | 使ってよい店 | その取引だけ |
+| `checkout.line_items` | 買ってよい品物と数量 | その取引だけ |
+| `payment.allowed_payees` | 払ってよい相手 | その取引だけ |
+| `payment.amount_range` | 1 回の下限、上限、通貨 | その取引だけ |
+| `payment.budget` | 累計の上限 | **過去の累計** |
+| `payment.recurrence` | 店が請求する定期払いの条件 | 店が出す周期の情報 |
+| `payment.agent_recurrence` | エージェントが何度も買う期間と回数 | **過去の回数** |
+| `payment.reference` | 対になる Checkout Mandate | 鎖の検証で確かめる |
+
+</div>
+
+<p class="note">実際の型名は、先頭に <code>mandate.</code> が付きます。</p>
+
+</Sheet>
+
+---
+
+<Sheet title="くり返しには、2 種類ある" sec="VI Constraints §4.6–4.7" tone="red">
+
+| | `recurrence` | `agent_recurrence` |
+| --- | --- | --- |
+| だれが進めるか | 店が、予定どおりに請求する | エージェントが、そのつど買う |
+| 例 | 動画の月額、ジムの会費 | 毎週の食料品、今月の通院の送迎 |
+| L3 | 契約の設定で 1 組だけ | 買うたびに新しい 1 組 |
+| 終了日 | 推奨 | 必須 |
+| 回数の上限 | 推奨 | 推奨 |
+| 一緒に要る制約 | なし | `amount_range` と `budget` の両方 |
+
+<p class="key">定期払いの 2 回目からは、VI の鎖の外で進む。エージェントの購入は、毎回を鎖で検証する。</p>
+
+</Sheet>
+
+---
+
+<Sheet title="試す：累計は、だれが数えるか" sec="VI Constraints §4 / Security §4.2" tone="red">
+  <ConstraintLab client:load />
+  <p class="note">説明用のモデルです。VI では、決済網が Mandate の組ごとに累計と回数を記録し、上限を超える L3 を拒否します。</p>
+</Sheet>
+
+---
+
+<Sheet title="知らない制約に出会ったら" sec="VI Constraints §5" tone="red">
+  <div class="kami-cols">
+    <div class="kami-paper">
+      <h3>PERMISSIVE <small>既定</small></h3>
+      <ul>
+        <li>知らない型は読み飛ばし、記録に残す</li>
+        <li>知っている型がすべて通れば、合格にする</li>
+        <li>新しい制約が増えても、動き続けられる</li>
+      </ul>
+    </div>
+    <div class="kami-paper" style="--i: 1">
+      <h3>STRICT</h3>
+      <ul>
+        <li>知らない型が 1 つでもあれば、違反にする</li>
+        <li>安全を優先する環境に推奨</li>
+        <li>エージェント取引を扱う決済網にも推奨</li>
+      </ul>
+    </div>
+  </div>
+  <Frame at={1}>
+    <p class="key">open の Mandate では、どちらでも必ず拒否する。読めない制約は、歯止めにならない。</p>
+    <ul>
+      <li>空の許可リストは「制限なし」ではなく、「満たせない」と読む</li>
+      <li>違反が 1 つ見つかっても止めず、すべての制約を調べて記録する</li>
+    </ul>
+  </Frame>
+</Sheet>
+
+---
+
+<Sheet title="だれに何が見えるか" sec="VI Overview §4" tone="red">
+  <div class="kami-cols" style="grid-template-columns: 1.15fr 1fr">
+<div>
+
+| 情報 | 店 | 決済網 |
+| --- | --- | --- |
+| 品物と数量 | 見える | 見えない |
+| `checkout_jwt` | 見える | ハッシュだけ |
+| カードの参照 | 見えない | 見える |
+| 支払額と支払い先 | カートの分だけ | 見える |
+| カードの下 4 桁 | 見える | 見える |
+| 選ばなかった店 | 見えない | 見えない |
+
+</div>
+    <div>
+      <h3>しくみ</h3>
+      <ul>
+        <li>本体には、値と salt をまとめたハッシュだけを置く</li>
+        <li>見せる相手には、元の値と salt を添える</li>
+        <li>省いても、本体の署名は検証できる</li>
+        <li>隠した Mandate があることは、ハッシュの数で分かる</li>
+      </ul>
+    </div>
+  </div>
+  <p class="key">ふだんは役割ごとに分けて見せる。すべての層を開示するのは、紛争を調べるときの例外。</p>
+</Sheet>
+
+---
+
+<Sheet title="カートと支払いを結ぶ、2 つのハッシュ" sec="VI Credential Format §4.5, §6.2" tone="red">
+
+| | 委任のとき | 実行のとき |
+| --- | --- | --- |
+| 作る人 | 本人（L2） | エージェント（L3） |
+| 項目 | `conditional_transaction_id` | `checkout_hash` と `transaction_id` |
+| ハッシュの元 | Checkout Mandate の開示文字列 | `checkout_jwt` の文字列 |
+| 結ぶもの | 買い物の制約と、支払いの制約 | 店あての L3b と、決済網あての L3a |
+| 防ぐこと | 支払いの権限を、別の買い物に付け替える | 高い支払いに、別のカートを組み合わせる |
+
+<p class="key">委任の時点では、まだカートがない。だから、結び目は 2 回に分けて作られる。</p>
+
+</Sheet>
+
+---
+
+<Sheet title="処理の流れ：Immediate" sec="VI Overview §7" tone="navy" dark>
+  <Lanes lanes={['User', 'Agent', 'Merchant', 'Payment Network']} steps={[
+    { lane: 1, text: '品物を選び、カートを組む' },
+    { lane: 1, text: 'checkout_jwt を作る' },
+    { lane: 0, text: '中身を確かめ、L2 に署名する', at: 1 },
+    { lane: 1, text: 'L1 と L2 をそのまま渡す', at: 2 },
+    { lane: 2, text: '自社の記録とカートを照合する', at: 3 },
+    { lane: 3, text: '鎖と支払いの値を検証する', at: 3 },
+  ]} />
+</Sheet>
+
+---
+
+<Sheet title="処理の流れ：Autonomous 1. 委任" sec="VI Overview §7" tone="navy" dark>
+  <Lanes lanes={['User', 'Issuer / Wallet', 'Agent', 'Merchant', 'Payment Network']} steps={[
+    { lane: 0, text: '公開鍵を登録する' },
+    { lane: 1, text: '鍵を結んだ L1 を発行する' },
+    { lane: 0, text: '制約を決める', at: 1 },
+    { lane: 0, text: '鍵を入れて署名する', at: 2 },
+    { lane: 2, text: 'L2 を受け取り、待機する', at: 3 },
+  ]} />
+</Sheet>
+
+---
+
+<Sheet title="処理の流れ：Autonomous 2. 実行" sec="VI Overview §7" tone="navy" dark>
+  <Lanes lanes={['User', 'Issuer / Wallet', 'Agent', 'Merchant', 'Payment Network']} steps={[
+    { lane: 2, text: '制約に合う品物を選ぶ' },
+    { lane: 3, text: 'チェックアウトに署名する' },
+    { lane: 2, text: 'L3a と L3b を作る', at: 1 },
+    { lane: 3, text: 'L3b で買い物を確かめる', at: 2 },
+    { lane: 4, text: 'L3a で支払いを確かめる', at: 3 },
+    { lane: 4, text: '累計を調べ、承認へ', at: 3 },
+  ]} />
+</Sheet>
+
+---
+
+<Sheet title="検証すること（Autonomous）" sec="VI Overview §5.3" tone="red">
+  <div class="kami-cols">
+    <div class="kami-paper">
+      <h3>店も決済網も行う</h3>
+      <ul>
+        <li>公開された JWKS の鍵で、L1 の署名を見る</li>
+        <li>L1 の <code>cnf.jwk</code> で、L2 の署名を見る</li>
+        <li>L3 の <code>kid</code> から L2 の中の鍵を引き、L3 の署名を見る</li>
+        <li><code>sd_hash</code> で、層のつながりを見る</li>
+        <li><code>typ</code> と <code>exp</code> を、層ごとに見る</li>
+      </ul>
+    </div>
+    <div class="kami-paper" style="--i: 1">
+      <h3>役割ごとに行う</h3>
+      <ul>
+        <li><b>店</b>：開示された Checkout Mandate と、実際のチェックアウトを比べる</li>
+        <li><b>決済網</b>：L3a の値が、L2 の支払いの制約に収まるかを見る</li>
+        <li><b>決済網</b>：使用済みの組と、累計を調べる</li>
+        <li><b>両方を見られる者</b>：<code>transaction_id</code> と <code>checkout_hash</code> の一致を見る</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note">店が検証を決済代行会社などに任せる場合は、任された側がこの要件を負います。</p>
+</Sheet>
+
+---
+
+<Sheet title="攻撃と、その防ぎ方" sec="VI Security Model §4" tone="red">
+
+<div class="kami-tight">
+
+| 攻撃 | 防ぎ方 |
+| --- | --- |
+| L3 をもう一度使う | `nonce` と `aud` で相手と文脈を固定し、寿命を約 5 分にする |
+| 同じ L2 から L3 を作りすぎる | **署名では防げない**。決済網が、組ごとの使用と累計を記録する |
+| 制約を消す、緩める | L2 の署名が制約まで覆うので、変えると検証に失敗する |
+| 別のカートと組み合わせる | `checkout_hash` と `transaction_id` を計算し直して比べる |
+| 都合の悪い Mandate を隠す | 残ったハッシュから、未開示があると分かる |
+| 2 つの Mandate を別の代理人に持たせる | 両方の `cnf.jwk` が同じでなければ拒否する |
+
+</div>
+
+<p class="key">2 行目を止めるには、取引をまたぐ記録が要る。EMVCo が共有の状態を挙げるのも、ここ。</p>
+
+</Sheet>
+
+---
+
+<Sheet title="VI v0.1 がまだ決めていないこと" sec="VI Security Model §6" tone="red">
+
+| 論点 | 公開仕様の現状 |
+| --- | --- |
+| 失効 | 資格情報を取り消す手順はない。短い寿命と、既存のカード停止で補う |
+| カートの形式 | `checkout_jwt` の中身と署名は実装しだい。店の署名は推奨にとどまる |
+| 名寄せ | L1 の `sub` は常に見えるので、同じ人の取引をつなげられる |
+| エージェントの行動 | 制約を守りつつ情報を漏らす相手は、見つけられない |
+| 紛争の手続き | 証拠は出せるが、責任の分担や進め方は決済網の領分 |
+
+<p class="note">失効の候補には、状態リスト（Token Status List）、短い寿命と更新、CRL や OCSP が挙がっています。</p>
+
+</Sheet>
+
+---
+
+<Sheet title="KYA と、取引インジケーター" sec="EMVCo / PYMNTS 2026.10.2" tone="brown">
+  <div class="kami-cols">
+    <div class="kami-paper">
+      <h3>Know Your Agent（KYA）</h3>
+      <ul>
+        <li>エージェントを、安定した相互運用できるメタデータと結ぶ</li>
+        <li>処理、説明責任、リスク評価、監査に使う</li>
+        <li>仕様、プロファイル、運用の枠組みなど、実現の形はまだ選べる</li>
+      </ul>
+    </div>
+    <div class="kami-paper" style="--i: 1">
+      <h3>Agentic Transaction Indicators</h3>
+      <ul>
+        <li>エージェントが動いた取引だと、参加者に知らせる印</li>
+        <li>エージェントの属性を伝える</li>
+        <li>リスク、不正対策、紛争、報告に使う</li>
+      </ul>
+    </div>
+  </div>
+  <p class="key">Intent は「何を任されたか」、KYA は「だれに任せたか」、インジケーターは「任せた取引だ」という印。</p>
+  <p class="note">2026 年 11 月の会合では、今後の優先課題として KYA が挙がり、インジケーターも議論されました。</p>
+</Sheet>
+
+---
+
+<Sheet title="既存の仕様、団体とのつながり" sec="EMVCo 2026.9.1 / 12.16" tone="brown">
+
+<div class="kami-tight">
+
+| 相手 | 関わりと、今の状況 |
+| --- | --- |
+| EMV 3-D Secure | 強化の候補。v2.4 のドラフトが公開レビュー中 |
+| EMV Tokenisation | 強化の候補。v2.4 は、カードとトークンの取引を結ぶ PAR に対応 |
+| EMV SRC | 強化の候補。v1.6 は、1 取引で複数のペイロードを作れる |
+| EMV DPC（資格情報） | 強化の候補。支払いの開始に使う案を、次の版で扱う予定 |
+| FIDO Alliance | 協力先。AP2 と VI の標準化の場 |
+| 他の標準化団体 | OpenID Foundation、OpenWallet Foundation、W3C と協力 |
+
+</div>
+
+<p class="key">EMVCo の考え方は、カード決済に新しいプロトコルを求めず、今あるプロトコルの中で動かすこと。</p>
+
+</Sheet>
+
+---
+
+<Sheet title="実装の前に、確かめたいところ" tone="brown">
+
+| 論点 | 考えたいこと |
+| --- | --- |
+| 累計をだれが持つか | VI は決済網に任せる。EMVCo は参加者をまたぐ状態を挙げる。二重に数えない設計が要る |
+| 取り消しがいつ届くか | VI には失効の手順がない。Intent Services の状態を、いつ、だれが見に行くか |
+| L2 の寿命 | 長いほど便利で、鍵が漏れたときの被害も長く続く。用途ごとに最短を選ぶ |
+| STRICT にするか | 既定は PERMISSIVE。支払いの検証では、最初から STRICT を選びたい |
+| 仕様の変化 | どちらもドラフト。型名や項目名を、アプリの奥まで広げない |
+
+<p class="note">公開情報を読んだ筆者の考えで、EMVCo や VI の見解ではありません。</p>
+
+</Sheet>
+
+---
+
+<Sheet title="参考資料">
+  <div class="kami-tight">
+  <h3>EMVCo</h3>
+  <ul>
+    <li><a href="https://www.emvco.com/news-publications/emvco-requests-feedback-on-framework-for-secure-interoperable-and-scalable-card-based-agentic-payments/">意見募集の発表（2026.9.1）</a>、<a href="https://www.emvco.com/knowledge-hub/how-emvco-is-working-to-enable-secure-interoperable-and-scalable-card-based-agentic-payments/">Task Force 議長の解説（2026.9.1）</a></li>
+    <li><a href="https://www.emvco.com/news-publications/advancing-secure-agentic-payments-highlights-from-the-emvco-hanoi-board-of-advisors-meeting/">ハノイ会合の報告（2026.11.10）</a>、<a href="https://www.emvco.com/news-publications/from-emv-chip-to-agentic-payments-highlights-from-the-emvco-vancouver-technical-meeting/">バンクーバー会合の報告（2026.12.16）</a>、<a href="https://www.emvco.com/news-publications/emvco-working-on-how-global-specifications-can-support-agentic-payments/">検討中の公表（2025.11.20）</a></li>
+  </ul>
+  <h3 style="margin-top: 12px">Verifiable Intent v0.1-draft</h3>
+  <ul>
+    <li><a href="https://github.com/agent-intent/verifiable-intent">公開仕様</a>（Overview、Credential Format、Constraints、Security Model）</li>
+    <li><a href="https://fidoalliance.org/building-the-trust-layer-for-agentic-payments-with-ap2-and-verifiable-intent/">FIDO Alliance の解説（2026.5.26）</a></li>
+  </ul>
+  <h3 style="margin-top: 12px">解説記事</h3>
+  <ul>
+    <li><a href="https://www.pymnts.com/?p=4269674">PYMNTS（2026.10.2）</a>、<a href="https://finovate.com/emvco-releases-framework-for-card-based-agentic-payments/">Finovate（2026.9.3）</a>、<a href="https://www.digitaltransactions.net/emvcos-effort-to-reinforce-trust-in-card-based-agentic-commerce/">Digital Transactions（2026.9.1）</a></li>
+  </ul>
+  <p class="note">2026 年 12 月 25 日までの公開情報です。和訳、要約、図は筆者によります。EMV は EMVCo, LLC の登録商標または商標です。</p>
+  </div>
+</Sheet>
