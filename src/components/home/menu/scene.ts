@@ -9,8 +9,25 @@ import {
   createTree,
 } from './models'
 
+const DOG_URL = '/models/home/schnauzer.bin'
+
 /** 当たり判定だけに使う箱のレイヤー */
 const HIT_AREA = 1
+
+/** 犬の形。先に島を見せるため後から読み込み、ページを移っても使い回す */
+let dogData: Promise<ArrayBuffer> | undefined
+const loadDog = () => {
+  dogData ??= fetch(DOG_URL)
+    .then(r => {
+      if (!r.ok) throw new Error(`schnauzer.bin: ${r.status}`)
+      return r.arrayBuffer()
+    })
+    .catch(error => {
+      dogData = undefined
+      throw error
+    })
+  return dogData
+}
 
 type Layout = {
   /** 島の半分の幅と奥行き */
@@ -94,6 +111,8 @@ export type LabelPosition = { id: MenuItemId; x: number; y: number }
 export function createMenuScene(
   canvas: HTMLCanvasElement,
   onLabels: (labels: LabelPosition[]) => void,
+  /** 後から読み込んだものが加わり、描き直しが必要になったとき */
+  onChange: () => void,
 ) {
   const renderer = new THREE.WebGLRenderer({
     canvas,
@@ -136,7 +155,9 @@ export function createMenuScene(
   let world = new THREE.Group()
   let entries: Entry[] = []
   let clouds: { group: THREE.Group; x: number }[] = []
-  let dog = createDog(kit)
+  let dog: ReturnType<typeof createDog> | undefined
+  let dogShape: ArrayBuffer | undefined
+  let disposed = false
   let track = new THREE.CatmullRomCurve3()
   let trackLength = 1
   let hovered: MenuItemId | undefined
@@ -151,6 +172,7 @@ export function createMenuScene(
     scene.remove(world)
     kit.dispose()
     kit = createKit()
+    dog = undefined
     world = new THREE.Group()
     layout = next
     const [hw, hd] = next.half
@@ -222,14 +244,27 @@ export function createMenuScene(
       true,
     )
     trackLength = track.getLength()
-    dog = createDog(kit)
-    dog.root.scale.setScalar(next.scale * 0.74)
-    dog.root.userData.dog = true
     // 開いたときに手前の道にいるようにする
     walked = trackLength * 0.08
-    world.add(dog.root)
+    addDog()
     scene.add(world)
   }
+
+  function addDog() {
+    if (!dogShape || !layout) return
+    dog = createDog(kit, dogShape)
+    dog.root.scale.setScalar(layout.scale * 0.92)
+    dog.root.userData.dog = true
+    world.add(dog.root)
+  }
+  loadDog()
+    .then(data => {
+      if (disposed) return
+      dogShape = data
+      addDog()
+      onChange()
+    })
+    .catch(error => console.warn('[menu] 犬を読み込めませんでした:', error))
 
   /** 島全体がちょうど収まる距離にカメラを置き、上下の余りは中央に寄せる */
   function fit() {
@@ -314,12 +349,20 @@ export function createMenuScene(
     for (const [i, c] of clouds.entries())
       c.group.position.x = c.x + Math.sin(time * 0.25 + i * 2) * 0.9
 
-    const at = (walked / trackLength) % 1
-    track.getPointAt(at, dog.root.position)
-    track.getTangentAt(at, v)
-    dog.root.rotation.y =
-      Math.atan2(-v.z, v.x) + (1 - Math.cos(hop * Math.PI * 2)) * Math.PI
-    dog.pose((walked * 4.1) / scale, Math.sin(hop * Math.PI) * 1.1)
+    if (dog) {
+      const at = (walked / trackLength) % 1
+      track.getPointAt(at, dog.root.position)
+      track.getTangentAt(at, v)
+      const heading = Math.atan2(-v.z, v.x)
+      dog.root.rotation.y =
+        heading + (1 - Math.cos(hop * Math.PI * 2)) * Math.PI
+      dog.pose(
+        (walked * 3.5) / scale,
+        Math.sin(hop * Math.PI) * 1.1,
+        // 顔を少し手前に向ける
+        -Math.cos(heading) * 0.5,
+      )
+    }
 
     if (!still) {
       tilt.x += (tilt.targetX - tilt.x) * (1 - Math.exp(-step * 4))
@@ -376,6 +419,7 @@ export function createMenuScene(
       if (hop === 0) hop = 1
     },
     dispose() {
+      disposed = true
       kit.dispose()
       sun.shadow.map?.dispose()
       renderer.dispose()
