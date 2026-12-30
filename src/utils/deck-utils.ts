@@ -1,5 +1,5 @@
-import { DEFAULT_SLIDE_EMOJI } from '@constants/constants'
 import { getCollection } from 'astro:content'
+import { DEFAULT_SLIDE_EMOJI } from '@constants/constants'
 
 /** One row of a slide list: a deck on this site, or a talk hosted elsewhere. */
 export type DeckEntry = {
