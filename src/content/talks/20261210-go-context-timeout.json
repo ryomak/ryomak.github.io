@@ -1,0 +1,8 @@
+{
+  "title": "決済リクエストの事例に見る、タイムアウト時の context の制御とテスト",
+  "emoji": "💳",
+  "published": "2026-12-10",
+  "description": "応答待ちを打ち切ったあとに、取消リクエストを確実に送るための Go の実装",
+  "event": "各社のGo活用と実践知 LT",
+  "link": "https://speakerdeck.com/ryomak/20261210-kakusha-no-go-katsuyou-to-jissen-chi-lt-1"
+}

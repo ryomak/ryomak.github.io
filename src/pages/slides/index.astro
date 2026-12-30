@@ -2,11 +2,9 @@
 import MainGridLayout from '@layouts/MainGridLayout.astro'
 import PageHeader from '@components/PageHeader.astro'
 import EntryRow from '@components/EntryRow.astro'
-import { DEFAULT_SLIDE_EMOJI } from '@constants/constants'
-import { getCollection } from 'astro:content'
+import { getSortedDecks } from '@utils/deck-utils'
 
-const decks = (await getCollection('slides', ({ data }) => import.meta.env.DEV || !data.draft))
-  .sort((a, b) => b.data.published.valueOf() - a.data.published.valueOf())
+const decks = await getSortedDecks({ includeDrafts: import.meta.env.DEV })
 ---
 
 <MainGridLayout title="Slides" description="Talks and slide decks">
@@ -14,19 +12,20 @@ const decks = (await getCollection('slides', ({ data }) => import.meta.env.DEV |
     <PageHeader title="Slides" count={decks.length} countLabel="decks" />
 
     <div class="mb-8">
-      {decks.map(({ slug, data }, i) => (
+      {decks.map((deck, i) => (
         <EntryRow
-          href={`/slides/${slug}/`}
-          emoji={data.emoji ?? DEFAULT_SLIDE_EMOJI}
-          title={data.title}
-          published={data.published}
-          description={data.description}
+          href={deck.href}
+          emoji={deck.emoji}
+          title={deck.title}
+          published={deck.published}
+          description={deck.description}
+          external={deck.external}
           noSwup
           style={`--d: ${i * 60}ms`}
         >
-          {data.draft && <span class="deck-private">draft</span>}
-          {data.event && <span>{data.event}</span>}
-          <span>{data.theme}</span>
+          {deck.draft && <span class="deck-private">draft</span>}
+          {deck.event && <span>{deck.event}</span>}
+          <span>{deck.label}</span>
         </EntryRow>
       ))}
       {decks.length === 0 && <p>No decks yet.</p>}

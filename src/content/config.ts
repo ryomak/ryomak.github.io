@@ -48,8 +48,23 @@ const slidesCollection = defineCollection({
   }),
 })
 
+/** Talks whose slides live on Speaker Deck; listed on /slides/ as links. */
+const talksCollection = defineCollection({
+  type: 'data',
+  schema: z.object({
+    title: z.string(),
+    /** icon shown in lists, like Zenn's `emoji` */
+    emoji: z.string().optional(),
+    published: z.string().transform(str => new Date(str)),
+    description: z.string().optional(),
+    event: z.string().optional(),
+    link: z.string().url(),
+  }),
+})
+
 export const collections = {
   posts: postsCollection,
   feed: feedCollection,
   slides: slidesCollection,
+  talks: talksCollection,
 }
