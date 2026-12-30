@@ -18,7 +18,7 @@ const { page } = Astro.props
 const len = page.data.length
 ---
 
-<MainGridLayout title={i18n(I18nKey.blog)} description={i18n(I18nKey.blog)} slug="none">
+<MainGridLayout title={i18n(I18nKey.blog)} description={i18n(I18nKey.blog)}>
     <PageHeader title="Blog" subtitle="技術記事・日々の記録" count={page.total} countLabel="posts" />
     <PostPage page={page}></PostPage>
     <Pagination class="mx-auto onload-animation" page={page} kind={'blog'} style=`animation-delay: calc(var(--content-delay) + ${(len)*50}ms)`></Pagination>

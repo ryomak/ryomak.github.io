@@ -1,0 +1,33 @@
+---
+/** OGP / X card tags. The image is picked from the page's own URL. */
+import { siteConfig } from '@/config'
+import {
+  OG_IMAGE_HEIGHT,
+  OG_IMAGE_WIDTH,
+  getOgImagePath,
+} from '@utils/og-utils'
+import { SEO } from 'astro-seo'
+
+interface Props {
+  title: string
+  description: string
+  type?: 'website' | 'article'
+}
+
+const { title, description, type = 'website' } = Astro.props
+const image = new URL(getOgImagePath(Astro.url.pathname), Astro.site).href
+---
+
+<SEO
+  openGraph={{
+    basic: { title, type, image },
+    optional: { description, siteName: siteConfig.title, locale: 'ja_JP' },
+    image: {
+      type: 'image/png',
+      width: OG_IMAGE_WIDTH,
+      height: OG_IMAGE_HEIGHT,
+      alt: title,
+    },
+  }}
+  twitter={{ card: 'summary_large_image', title, description, image, imageAlt: title }}
+/>

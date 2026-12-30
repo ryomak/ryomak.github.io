@@ -11,15 +11,16 @@ import { profileConfig, siteConfig } from '@/config'
 import { Favicon } from '../types/config'
 import { defaultFavicons } from '../constants/icon'
 
-import { SEO } from 'astro-seo'
+import OgMeta from '@components/OgMeta.astro'
 
 interface Props {
   title: string
   banner: string
   description?: string
+  ogType?: 'website' | 'article'
 }
 
-let { title, banner, description, slug } = Astro.props
+let { title, banner, description, ogType } = Astro.props
 
 const isHomePage = pathsEqual(Astro.url.pathname, '/')
 
@@ -104,26 +105,7 @@ const favicons: Favicon[] =
 
         <script is:inline src={`/wasm/wasm_exec.js`}></script>
 
-		<SEO
-			openGraph={{
-				basic: {
-					title: pageTitle,
-					type: description || pageTitle,
-					image: `https://www.ryomak.jp/og/${slug}.png`,
-				}
-			}}
-			extend={{
-				// extending the default meta tags
-    			meta: [
-					{
-						name: "twitter:image",
-						content: `https://www.ryomak.jp/og/${slug}.png`,
-					},
-					{ name: "twitter:title", content: pageTitle },
-					{ name: "twitter:description", content: description||pageTitle },
-				],
-			}}
-		/>
+		<OgMeta title={pageTitle} description={description || pageTitle} type={ogType} />
 	</head>
 	<body class=" min-h-screen transition " class:list={[{"is-home": isHomePage, "enable-banner": enableBanner}]}>
     <!-- Google Tag Manager (noscript) -->
