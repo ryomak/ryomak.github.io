@@ -26,6 +26,9 @@ const { entry } = Astro.props
 const { Content, remarkPluginFrontmatter } = await entry.render()
 
 const currentUrl = `${import.meta.env.SITE}/${entry.collection}/${entry.slug}/`
+
+// 日記(diary タグ)の記事にはシェアボタンを出さない
+const showShareButtons = !entry.data.tags?.includes('diary')
 ---
 <MainGridLayout banner={entry.data.image} title={entry.data.title} description={entry.data.description} ogType="article">
 
@@ -65,13 +68,15 @@ const currentUrl = `${import.meta.env.SITE}/${entry.collection}/${entry.slug}/`
         </div>
     </div>
 
-    <div class="w-full flex flex-row justify-center">
-        <div class="flex flex-row justify-between mb-4 gap-4 max-w-48 p-4">
-            <ShareButton platform='x' url={currentUrl} title={entry.data.title}/>
-            <ShareButton platform='bukuma' url={currentUrl} />
-            <ShareButton platform='facebook' url={currentUrl} />
+    {showShareButtons && (
+        <div class="w-full flex flex-row justify-center">
+            <div class="flex flex-row justify-between mb-4 gap-4 max-w-48 p-4">
+                <ShareButton platform='x' url={currentUrl} title={entry.data.title}/>
+                <ShareButton platform='bukuma' url={currentUrl} />
+                <ShareButton platform='facebook' url={currentUrl} />
+            </div>
         </div>
-    </div>
+    )}
 
 
     <div class="flex flex-col md:flex-row justify-between mb-4 gap-4 overflow-hidden w-full">
