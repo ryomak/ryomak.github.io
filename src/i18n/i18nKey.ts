@@ -3,7 +3,6 @@ enum I18nKey {
   me = 'me',
   blog = 'blog',
   archive = 'archive',
-  works = 'works',
   art = 'art',
 
   tags = 'tags',

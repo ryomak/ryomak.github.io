@@ -6,7 +6,6 @@ export const ja: Translation = {
   [Key.me]: 'Me',
   [Key.blog]: 'Blog',
   [Key.archive]: 'Logs',
-  [Key.works]: 'Works',
   [Key.art]: 'Art',
 
   [Key.tags]: 'タグ',
