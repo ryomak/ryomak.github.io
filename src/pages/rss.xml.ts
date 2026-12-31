@@ -6,7 +6,7 @@ import MarkdownIt from 'markdown-it'
 const parser = new MarkdownIt()
 
 export async function GET(context: any) {
-  const blog = await getCollection('posts')
+  const blog = await getCollection('posts', ({ data }) => import.meta.env.DEV || !data.draft)
   return rss({
     title: siteConfig.title,
     description: siteConfig.subtitle || 'No description',
