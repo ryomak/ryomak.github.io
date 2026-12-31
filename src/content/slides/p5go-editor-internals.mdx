@@ -334,7 +334,49 @@ go.run(instance)
 
 ---
 
-<Paper title="そのままの Go 1.27.5 を、動かしてみる" at={[2, 3]}>
+<Paper title="最初の壁は、GOROOT が見つからない" at={2}>
+  <p>WASM にした go コマンドを、ブラウザと同じ条件で動かしてみます。GOROOT は、標準ライブラリや道具が入っている、Go 本体のフォルダです。</p>
+  <div class="shin-terms" style="margin-top: 18px">
+    <div class="shin-term is-ok"><b>go help run</b><span>説明を表示するだけ</span><em>usage: go run [build flags] …</em><i>動いた</i></div>
+    <div class="shin-term" data-step="1"><b>go run ./main.go</b><span>何も設定しない</span><em>go: cannot find GOROOT directory: /usr/local/go1.27.5</em><i>見つからない</i></div>
+    <div class="shin-term" data-step="2"><b>go run ./main.go</b><span>GOROOT=/go を設定した</span><em>go: cannot find GOROOT directory: /go</em><i>場所が変わっただけ</i></div>
+  </div>
+  <p class="key" data-step="3">場所を教えても、見に行く手段がなければ「ない」と言われる。足りないのは、設定ではなくファイル。</p>
+  <p class="note" data-step="3">askua さんが 2023 年に<a href="https://zenn.dev/askua/articles/d954cb770061de">「ブラウザ上で go run ./main.go するために」</a>で報告した壁です。Go 1.27.5 でも同じでした。</p>
+</Paper>
+
+---
+
+<Paper title="何を頼んでいるか、記録してみる" at={2}>
+<div class="shin-cols" style="grid-template-columns: 560px 1fr; gap: 30px">
+<div>
+
+```text
+$ go run ./main.go
+
+open /root/.config/go/env
+open /go/go.env
+open /root/.config/go/telemetry/mode
+stat /root/.config/go/telemetry/local
+stat /go
+
+go: cannot find GOROOT directory: /go
+```
+
+</div>
+<ul class="shin-notes">
+<li><b>調べ方</b>fs の関数を包み、呼ばれるたびに名前とパスを表示させます。先ほどの記事と同じやり方です。</li>
+<li data-step="1"><b>わかったこと</b>設定ファイルは、なくても先へ進みます。最後の stat は「/go はあるか」という確認で、「未対応」と返ってきたので止まりました。</li>
+<li data-step="2"><b>compile が使う関数</b>compile を最後まで動かして数えると、open、fstat、read、close、write の 5 つだけでした。</li>
+</ul>
+</div>
+<p class="key" data-step="3">OS をまるごと作る必要はない。呼ばれる関数だけを、1 つずつ本物に近づければよい。</p>
+<p class="note" data-step="3">go コマンドを使うビルドのために、readdir、mkdir、rename なども用意しています。</p>
+</Paper>
+
+---
+
+<Paper title="ファイルを用意しても、まだ止まる" at={[2, 3]}>
   <div class="shin-terms">
     <div class="shin-term"><b>compile main.go</b><span>何も用意しない</span><em>open main.go: not implemented on js</em><i>ファイルを開けない</i></div>
     <div class="shin-term" data-step="1"><b>go build main.go</b><span>ファイルを用意した</span><em>go: RLock go.mod: unsupported operation</em><i>ロックできない</i></div>
@@ -419,6 +461,21 @@ func Pipe(fd []int) error {
       { to: 'map', packet: 'main.go の中身', title: 'fs の正体は、Go で書いた表', text: 'パスと中身を並べた map を引きます。ディスクは使わないので、再読み込みすると消えます。' },
       { to: 'tool', packet: 'main.go の中身', title: 'compile は、中身を受け取って進む', text: 'ファイルがないときも、本物と同じエラー（ENOENT）を返します。だから、compile はそのままで動きます。' },
     ]} />
+</Paper>
+
+---
+
+<Paper title="ファイルの終わりは、0 バイトで伝える" at={2}>
+  <p>Go は、ファイルを少しずつ何度も読み、io.EOF（もう続きがない、という印）が来たら終わります。では、JavaScript の fs は、終わりをどう伝えればよいでしょうか。</p>
+  <div class="shin-terms" style="margin-top: 18px">
+    <div class="shin-term"><b>callback(EOF エラー)</b><span>「終わり」というエラーを返す</span><em>panic … syscall.mapJSError</em><i>落ちる</i></div>
+    <div class="shin-term is-ok" data-step="1"><b>callback(null, 0)</b><span>「0 バイト読めた」と返す</span><em>n=0 err=EOF</em><i>正しく終わる</i></div>
+  </div>
+  <div class="shin-cols" style="margin-top: 18px">
+    <div class="shin-card"><h3>なぜ落ちるのか</h3><p>Go が知っているエラーの一覧に、EOF がないからです。知らないエラーが来ると、panic します。</p></div>
+    <div class="shin-card is-worker" data-step="1"><h3>なぜ 0 でよいのか</h3><p>0 バイトと聞いた Go の os.File が、自分で io.EOF に変えてくれるからです。</p></div>
+  </div>
+  <p class="note" data-step="2"><a href="https://zenn.dev/askua/articles/d954cb770061de">askua さんの記事</a>は、Go のソースに EOF を足す方法でした。p5go Editor は fs が 0 を返すので、Go はそのままです。</p>
 </Paper>
 
 ---
@@ -509,8 +566,9 @@ err := <-ch
 
 </div>
 <div style="display: grid; gap: 16px; align-content: start">
-<div class="shin-card"><h3>os/exec</h3><p>プログラムの起動。JavaScript に頼む版にします。</p></div>
+<div class="shin-card"><h3>os/exec</h3><p>プログラムの起動。JavaScript に頼みます。</p></div>
 <div class="shin-card" data-step="1"><h3>filelock</h3><p>複数の go がぶつからないようにするロック。ビルドは 1 つずつなので、表に印を付けるだけで足ります。</p></div>
+<p class="note" style="margin-top: 0" data-step="1">元のコード：<a href="https://github.com/hajimehoshi/asobiba">asobiba</a>（Hajime Hoshi さん）</p>
 </div>
 </div>
 <p class="key" data-step="2">compile と link のソースは、そのまま。だから、文法のチェックもエラーの文も手元の Go と同じになる。</p>
@@ -872,6 +930,17 @@ await WebAssembly.compileStreaming(new Response(body,
     <div class="shin-card is-worker"><h3>公開モジュールは遠回り</h3><p>go mod tidy と go build を通るので、そのぶん待ちます。ブラウザに Git がないため、取得先は proxy.golang.org だけです。</p></div>
     <div class="shin-card is-worker"><h3>link は毎回やり直し</h3><p>コードを 1 文字変えただけでも、使った部品をすべてつなぎ直します。</p></div>
     <div class="shin-card is-page"><h3>並列にはならない</h3><p>js / wasm の Go は、使える CPU を 1 つと数えます。goroutine を増やしても、同時には動きません。</p></div>
+  </div>
+</Paper>
+
+---
+
+<Paper title="参考にしたもの" at={6}>
+  <div class="shin-cols">
+    <div class="shin-card is-page"><h3><a href="https://zenn.dev/askua/articles/d954cb770061de">ブラウザ上で go run ./main.go するために（経過報告）</a></h3><p>askua さんの 2023 年の記事。GOROOT、fs、EOF の壁を、順に越えていく記録です。</p></div>
+    <div class="shin-card is-worker"><h3><a href="https://github.com/hajimehoshi/asobiba">asobiba</a></h3><p>Hajime Hoshi さんが、ブラウザの中で Go のコンパイルと実行を先に実現した例です。p5go Editor の os/exec と filelock の差し替えは、このコードを元にしています。</p></div>
+    <div class="shin-card"><h3><a href="https://github.com/golang/go/blob/master/src/cmd/compile/README.md">Go のコンパイラの紹介</a></h3><p>構文木から命令を作るまでの段階を、Go の開発チームが説明しています（英語）。</p></div>
+    <div class="shin-card is-frame"><h3><a href="https://p5go-editor.ryomak.jp/ja/docs/">p5go Editor のしくみ</a></h3><p>この資料の内容を、文章で読めるページです。</p></div>
   </div>
 </Paper>
 
