@@ -43,7 +43,15 @@ const slidesCollection = defineCollection({
     draft: z.boolean().optional(),
     event: z.string().optional(),
     theme: z
-      .enum(['midnight', 'paper', 'studio', 'terminal', 'sunset', 'kamishibai'])
+      .enum([
+        'midnight',
+        'paper',
+        'studio',
+        'terminal',
+        'sunset',
+        'kamishibai',
+        'shinshun',
+      ])
       .default('midnight'),
     /** flips on the slide splitter in src/plugins/remark-slides.mjs */
     slides: z.literal(true).default(true),
