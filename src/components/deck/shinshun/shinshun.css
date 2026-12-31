@@ -372,17 +372,105 @@
 .shin-card.is-frame {
   background: var(--frame);
 }
-.shin-shot {
-  overflow: hidden;
-  border-radius: 14px;
-}
-.deck-theme-shinshun .slide .shin-shot img {
+.deck-theme-shinshun .slide .shin-movie {
   display: block;
+  box-sizing: border-box;
   width: 100%;
   max-height: none;
   border: 2px solid var(--deck-line);
   border-radius: 14px;
-  box-shadow: none;
+}
+.shin-go {
+  display: grid;
+  gap: 10px;
+  margin-top: 22px;
+}
+.shin-go a {
+  padding: 9px 20px;
+  border-radius: 12px;
+  background: var(--navy);
+  color: #fff !important;
+  font-size: 20px;
+  font-weight: 800;
+  text-decoration: none !important;
+}
+.shin-go a:first-child {
+  background: var(--red);
+}
+
+/* what a command printed: command and setup on the left, output on the right */
+.shin-terms {
+  display: grid;
+  gap: 12px;
+}
+.shin-term {
+  display: grid;
+  grid-template-columns: 330px 1fr auto;
+  column-gap: 20px;
+  align-items: center;
+  padding: 10px 20px;
+  border-radius: 14px;
+  background: var(--navy);
+}
+.shin-term :is(b, span, em, i) {
+  font-style: normal;
+}
+.shin-term b {
+  color: #fff !important;
+  font-family: var(--deck-mono, monospace);
+  font-size: 20px;
+}
+.shin-term span {
+  grid-row: 2;
+  color: #c9d3ef;
+  font-size: 17px;
+}
+.shin-term em {
+  grid-row: span 2;
+  color: #ffb3a6;
+  font-family: var(--deck-mono, monospace);
+  font-size: 18px;
+  line-height: 1.45;
+}
+.shin-term i {
+  grid-row: 1 / span 2;
+  grid-column: 3;
+  padding: 5px 16px;
+  border-radius: 99px;
+  background: var(--red);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 800;
+}
+.shin-term.is-ok em {
+  color: #b9efc4;
+}
+.shin-term.is-ok i {
+  background: #2c7a4b;
+}
+
+/* source on the left, what it means on the right */
+.shin-why {
+  display: grid;
+  grid-template-columns: 660px 1fr;
+  gap: 16px 28px;
+  align-items: center;
+}
+.deck-theme-shinshun .slide .shin-why p {
+  font-size: 19px;
+  line-height: 1.55;
+}
+.shin-why p b,
+.shin-notes b {
+  display: block;
+}
+.shin-why pre {
+  padding: 12px 20px !important;
+  font-size: 17px !important;
+}
+.deck-theme-shinshun .slide .shin-notes li {
+  font-size: 20px;
+  line-height: 1.5;
 }
 
 /* tables */

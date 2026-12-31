@@ -1,0 +1,27 @@
+---
+/** A silent recording. It starts over each time its slide comes up. */
+interface Props {
+  src: string
+  poster: string
+  label: string
+}
+const { src, poster, label } = Astro.props
+---
+
+<video class="shin-movie" data-interactive {src} {poster} aria-label={label} muted loop playsinline controls preload="metadata"></video>
+
+<script>
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)')
+  for (const movie of document.querySelectorAll<HTMLVideoElement>('.shin-movie')) {
+    const slide = movie.closest<HTMLElement>('.slide')
+    const sync = () => {
+      const shown = slide?.classList.contains('is-current')
+      if (!shown) return movie.pause()
+      if (still.matches || !movie.paused) return
+      movie.currentTime = 0
+      movie.play().catch(() => {})
+    }
+    slide?.addEventListener('deck:change', sync)
+    sync()
+  }
+</script>

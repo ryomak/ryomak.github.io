@@ -67,6 +67,8 @@ export default function Demo() {
 - 中で使うクラスは、横並びの `shin-cols`（列数は `--n`）、色つきの箱の `shin-card`、結論の帯 `key`、注記の `note` です。
 - `<Flow client:load … />` は、箱の間を荷物が 1 クリックに 1 回ずつ移る図です。`steps` の `to` が行き先、`out` は消す箱、`add` はそこから現れる箱です。箱の位置は幅 1128px の板の上の座標です。
 - `<Time rows={[…]} />` は、待ち時間の前後を比べる帯です。
+- コマンドの結果は `shin-terms` の中に `shin-term` を並べます。成功した行には `is-ok` を付けます。
+- `<Movie src poster label />` は音のない録画です。そのスライドが出るたびに、最初から流れます。
 - 景色を見せるスライドは `<Full class="shin-open">` を使います。日が昇った後半では `is-dark` を足して、文字を濃くします。
 
 ## 操作と URL

@@ -10,6 +10,7 @@ import Flow from '@components/deck/shinshun/Flow.tsx'
 import Kite from '@components/deck/shinshun/Kite.astro'
 import Koma from '@components/deck/shinshun/Koma.tsx'
 import LiveSketch from '@components/deck/shinshun/LiveSketch.tsx'
+import Movie from '@components/deck/shinshun/Movie.astro'
 import Paper from '@components/deck/shinshun/Paper.astro'
 import ThreadLab from '@components/deck/shinshun/ThreadLab.tsx'
 import Time from '@components/deck/shinshun/Time.astro'
@@ -25,14 +26,23 @@ import Time from '@components/deck/shinshun/Time.astro'
 ---
 
 <Paper title="p5go Editor は、Go で絵を描くエディタ" at={0}>
-  <div class="shin-cols" style="grid-template-columns: 690px 1fr; gap: 34px">
-    <div class="shin-shot"><img src="/slides/p5go-editor-internals/editor.webp" alt="p5go Editor の画面。左に Go のコード、右に初日の出の絵が出ている" /></div>
-    <ul style="padding-top: 6px">
-      <li>コードを書いて Run を押すと、右に絵が出ます。このコードを、スケッチと呼びます。</li>
-      <li>**サーバーは、コードをビルドしません。** ファイルを配るだけです。Go のインストールも要りません。</li>
-      <li>動いているのは、手元の Go と同じコンパイラです。エラーの文も同じです。</li>
-      <li>p5go は、描画ライブラリの p5.js を Go から使うための部品です。</li>
-    </ul>
+  <div class="shin-cols" style="grid-template-columns: 700px 1fr; gap: 32px">
+    <div>
+      <Movie src="/slides/p5go-editor-internals/run.mp4" poster="/slides/p5go-editor-internals/run.webp" label="p5go Editor で Run を押すと、Go のコードがビルドされ、初日の出の絵が動き出す録画" />
+      <p class="note" style="margin-top: 10px">実際の画面の録画です（2 回目の Run、早送りなし）。</p>
+    </div>
+    <div>
+      <ul>
+        <li>Go のコードを書いて Run を押すと、右に絵が出ます。このコードを、スケッチと呼びます。</li>
+        <li>**サーバーは、コードをビルドしません。** ファイルを配るだけです。</li>
+        <li>p5go は、描画ライブラリの p5.js を Go から使うための部品です。</li>
+      </ul>
+      <div class="shin-go">
+        <a href="https://p5go-editor.ryomak.jp/">エディタを開く</a>
+        <a href="https://p5go-editor.ryomak.jp/ja/examples/">作例を見る</a>
+        <a href="https://github.com/ryomak/p5go">p5go のソース</a>
+      </div>
+    </div>
   </div>
 </Paper>
 
@@ -93,6 +103,113 @@ import Time from '@components/deck/shinshun/Time.astro'
       { to: 'spawn', packet: 'compile を動かして', title: '頼みごと 1：プロセスの起動', text: '別のプログラムを動かすには、Windows や macOS のような OS に起動してもらいます。' },
       { to: 'disk', packet: 'main.a', title: '頼みごと 2：ファイルの読み書き', text: '道具どうしは、ファイルを置いたり読んだりして、仕事を受け渡します。' },
       { to: 'cpu', packet: '実行ファイル', title: '頼みごと 3：機械語の実行', text: 'できたファイルは、CPU がじかに読む命令（機械語）です。OS が読み込んで動かします。' },
+    ]} />
+</Paper>
+
+---
+
+<Paper title="go build の中身は、コマンドの列" at={[3, 4]} sec="go build -x の出力を短くしたもの">
+<div class="shin-cols" style="grid-template-columns: 650px 1fr; gap: 30px">
+<div>
+
+```bash
+mkdir -p $WORK/b001/
+
+cat > $WORK/b001/importcfg      # 部品の一覧
+compile -o $WORK/b001/_pkg_.a -p main \
+  -importcfg $WORK/b001/importcfg ./main.go
+
+cat > $WORK/b001/importcfg.link # つなぐ部品の一覧
+link -o $WORK/b001/exe/a.out \
+  -importcfg $WORK/b001/importcfg.link \
+  $WORK/b001/_pkg_.a
+
+mv $WORK/b001/exe/a.out main.wasm
+```
+
+</div>
+<ul class="shin-notes">
+<li><b>準備</b>import をたどって要る部品を調べ、作業用のフォルダと、部品の置き場所の一覧（importcfg）を作ります。</li>
+<li data-step="1"><b>compile</b>コードを、部品（.a ファイル）に変えます。</li>
+<li data-step="2"><b>link</b>部品をつないで、1 つのプログラムにします。</li>
+<li data-step="3"><b>片付け</b>できたものを手元に移し、作業用のフォルダを消します。</li>
+</ul>
+</div>
+<p class="key" data-step="4">go build は段取り係。コードを変換しているのは、compile と link という別のプログラム。</p>
+</Paper>
+
+---
+
+<Paper title="なぜ、compile と link に分かれているのか" at={[3, 4]}>
+  <Flow client:load height={322}
+    zones={[
+      { x: 0, w: 740, name: 'compile：パッケージごとに 1 回', tone: 'worker' },
+      { x: 770, w: 358, name: 'link：最後に 1 回', tone: 'dev' },
+    ]}
+    nodes={[
+      { id: 'main', x: 30, y: 42, w: 200, h: 80, title: 'main', text: 'あなたのコード', mono: true },
+      { id: 'fmt', x: 30, y: 136, w: 200, h: 80, title: 'fmt', text: '標準ライブラリ', mono: true },
+      { id: 'rest', x: 30, y: 230, w: 200, h: 80, title: 'ほか 56 個', text: 'runtime、os、sync…' },
+      { id: 'maina', x: 480, y: 42, w: 220, h: 80, title: 'main.a', text: '毎回作り直す', mono: true },
+      { id: 'fmta', x: 480, y: 136, w: 220, h: 80, title: 'fmt.a', text: '前のものを使い回す', mono: true },
+      { id: 'resta', x: 480, y: 230, w: 220, h: 80, title: 'ほか 56 個の .a', text: '前のものを使い回す' },
+      { id: 'out', x: 840, y: 136, w: 220, h: 80, title: 'main.wasm', text: '全部入り', mono: true },
+    ]}
+    links={[['main', 'maina'], ['fmt', 'fmta'], ['rest', 'resta'], ['maina', 'out'], ['fmta', 'out'], ['resta', 'out']]}
+    steps={[
+      { to: 'main', packet: 'fmt.Println', title: '1 行表示するだけでも、58 個のパッケージが要る', text: 'fmt が使う部品、その部品が使う部品…とたどった数です（js / wasm 向け）。' },
+      { to: 'rest', packet: 'compile × 58', title: '初めてのビルドは、compile が 58 回、link が 1 回', text: 'パッケージごとに分けてあるので、別々に変換して、別々にしまっておけます。' },
+      { to: 'maina', packet: 'compile × 1', title: '2 回目からは、変えたところだけ', text: 'main.go だけを直したなら、compile は 1 回で済みます。残りの 57 個は、前の .a が使えます。' },
+      { to: 'out', packet: 'link × 1', title: '最後に、link が全部をつなぐ', text: '1 つのプログラムにするには全員が要るので、link は毎回動きます。' },
+      { to: 'fmta', packet: '先に作れる', title: '分かれているから、先回りできる', text: 'p5go Editor は、変わらない部品の .a を公開前に作って配っています。ブラウザで変換するのは main だけです。' },
+    ]} />
+</Paper>
+
+---
+
+<Paper title="compile の中で起きること" at={3}>
+  <Flow client:load height={250}
+    zones={[
+      { x: 0, w: 552, name: '前半：コードを理解する', tone: 'page' },
+      { x: 576, w: 552, name: '後半：命令を作る', tone: 'worker' },
+    ]}
+    nodes={[
+      { id: 'parse', x: 24, y: 80, w: 240, title: '構文木', text: '文の形を読み取る' },
+      { id: 'type', x: 288, y: 80, w: 240, title: '型を調べる', text: '間違いを見つける' },
+      { id: 'ssa', x: 600, y: 80, w: 240, title: '最適化', text: '無駄を省く' },
+      { id: 'gen', x: 864, y: 80, w: 240, title: 'main.a', text: 'WASM の命令', mono: true },
+    ]}
+    links={[['parse', 'type'], ['type', 'ssa'], ['ssa', 'gen']]}
+    steps={[
+      { to: 'parse', packet: 'c.Circle(240, sunY, 118)', title: '文字の並びを、木の形に組み立てる', text: '「c の Circle を、3 つの値で呼ぶ」という構造になります。かっこの閉じ忘れは、ここで見つかります。' },
+      { to: 'type', packet: 'sunY は float64', title: '名前と型が、合っているか調べる', text: 'fmt や p5go の型は、相手のソースではなく .a から読みます。だから、部品を先に作っておく必要があります。' },
+      { to: 'ssa', packet: 'v3 = v1 + v2', title: '同じ結果のまま、無駄を省く', text: '小さな関数は、呼び出し元に埋め込みます。さらに、変数に 1 度しか代入しない形（SSA）に直し、使わない計算を消します。' },
+      { to: 'gen', packet: 'f64.add', title: 'WASM の命令にして、書き出す', text: 'CPU ごとに違うのは、おもにこの後半です。GOARCH=wasm なので、機械語の代わりに WASM の命令になります。' },
+    ]} />
+</Paper>
+
+---
+
+<Paper title="link の中で起きること" at={4}>
+  <Flow client:load height={290}
+    zones={[
+      { x: 0, w: 370, name: '部品', tone: 'os' },
+      { x: 400, w: 400, name: 'link の仕事', tone: 'worker' },
+      { x: 830, w: 298, name: 'できあがり', tone: 'dev' },
+    ]}
+    nodes={[
+      { id: 'main', x: 40, y: 56, w: 290, title: 'main.a（17 KB）', text: 'fmt.Fprintln の場所は「未定」' },
+      { id: 'lib', x: 40, y: 178, w: 290, title: 'fmt.a、runtime.a …', text: '本体はこちらにある' },
+      { id: 'walk', x: 440, y: 56, w: 320, title: '要る関数をたどる', text: '呼ばれないものは捨てる' },
+      { id: 'fix', x: 440, y: 178, w: 320, title: '「未定」を埋める', text: '関数の置き場所を決める' },
+      { id: 'out', x: 860, y: 116, w: 240, title: 'main.wasm', text: '2.5 MB', mono: true },
+    ]}
+    links={[['main', 'walk'], ['lib', 'walk'], ['walk', 'fix'], ['fix', 'out']]}
+    steps={[
+      { to: 'main', packet: 'fmt.Fprintln = ?', title: 'main.a だけでは、まだ動かない', text: '呼びたい関数の名前は書いてありますが、その本体が入っていません。' },
+      { to: 'walk', packet: 'main から順に', title: 'プログラムの入口から、使う関数だけを集める', text: '58 個のパッケージをまるごと入れるのではなく、たどり着けるものだけを残します。' },
+      { to: 'fix', packet: 'fmt.Fprintln = ここ', title: '全部の置き場所を決めて、空欄を埋める', text: 'ここで初めて、どの関数がどこにあるかが決まります。' },
+      { to: 'out', packet: 'main.wasm', title: '1 つのファイルに書き出す', text: '1 行表示するだけで 2.5 MB あるのは、メモリの掃除や goroutine を受け持つ Go のランタイムも入るからです。' },
     ]} />
 </Paper>
 
@@ -217,6 +334,72 @@ go.run(instance)
 
 ---
 
+<Paper title="そのままの Go 1.27.5 を、動かしてみる" at={[2, 3]}>
+  <div class="shin-terms">
+    <div class="shin-term"><b>compile main.go</b><span>何も用意しない</span><em>open main.go: not implemented on js</em><i>ファイルを開けない</i></div>
+    <div class="shin-term" data-step="1"><b>go build main.go</b><span>ファイルを用意した</span><em>go: RLock go.mod: unsupported operation</em><i>ロックできない</i></div>
+    <div class="shin-term" data-step="2"><b>go build main.go</b><span>ロックも直した</span><em>go: error obtaining buildID for go tool compile: pipe: not implemented on js</em><i>別の道具を動かせない</i></div>
+    <div class="shin-term is-ok" data-step="3"><b>compile → link</b><span>ファイルを用意し、手で順に動かした</span><em>hello</em><i>動いた</i></div>
+  </div>
+  <p class="key" data-step="4">コンパイラそのものは動く。止まるのは、OS に頼むところだけ。</p>
+  <p class="note">Node.js で確認。1 つ目は、ブラウザと同じくファイル機能を渡していません。パスは短くしています。</p>
+</Paper>
+
+---
+
+<Paper title="故障ではなく、そう書いてある" at={[2, 3]} sec="Go 1.27.5 のソースから抜粋">
+<div class="shin-why">
+<div>
+
+```js
+open(path, flags, mode, callback) { callback(enosys()); }
+```
+
+</div>
+<p><b>ファイル</b>付属の wasm_exec.js は、fs がなければ「どの操作も未対応」と答える代役を置きます。ブラウザには fs がないので、いつも代役です。</p>
+<div data-step="1">
+
+```go
+//go:build !unix && !windows
+func lock(f File, lt lockType) error {
+	return &fs.PathError{ /* … */ Err: errors.ErrUnsupported }
+}
+```
+
+</div>
+<p data-step="1"><b>ロック</b>go は、go.mod をほかの go と同時に触らないよう、OS のロックを使います。js / wasm 向けは、必ず失敗する版です。</p>
+<div data-step="2">
+
+```go
+func Pipe(fd []int) error {
+	return ENOSYS
+}
+```
+
+</div>
+<p data-step="2"><b>プロセス</b>道具の出力を受け取る管（パイプ）も、道具の起動も、OS の機能です。js / wasm 向けには中身がありません。</p>
+</div>
+<p class="key" data-step="3">Go は WASM を作れるが、OS の役まではしてくれない。その役を、p5go Editor が用意した。</p>
+</Paper>
+
+---
+
+<Paper title="どこを、どう直したか" at={[2, 3, 4]}>
+  <table>
+    <thead><tr><th>止まったところ</th><th>直し方</th><th>Go のソース</th></tr></thead>
+    <tbody>
+      <tr><td>ファイルを開けない</td><td>代役の fs の代わりに、<strong>メモリの中の表</strong>につながる fs を置く</td><td>変えない</td></tr>
+      <tr data-step="1"><td>ロックできない</td><td>filelock を、<strong>表に印を付けるだけ</strong>の版にする</td><td>差し替える</td></tr>
+      <tr data-step="2"><td>別の道具を動かせない</td><td>os/exec を、<strong>JavaScript に起動を頼む</strong>版にする</td><td>差し替える</td></tr>
+      <tr data-step="3"><td>go がなくても動く場面</td><td>go を通さず、<strong>compile と link をじかに</strong>動かす</td><td>変えない</td></tr>
+    </tbody>
+  </table>
+  <p class="key" data-step="4">Go の外側で直せるものは外側で直し、中を差し替えるのは 2 つの部品だけにした。</p>
+  <p class="note" data-step="4">次から、1 つずつ見ていきます。</p>
+</Paper>
+
+---
+
 <Paper title="ファイルは、メモリの中の表" at={2}>
   <Flow client:load height={300}
     zones={[
@@ -261,6 +444,48 @@ go.run(instance)
       { to: 'tool', packet: 'main.a を書いた', title: 'compile が、ひと仕事して終わる', text: 'メモリは別々です。やりとりはファイルと標準出力だけなので、本物のプロセスとよく似ています。' },
       { to: 'go', packet: '終了コード 0', title: 'go は、終わりを待って次へ進む', text: '本物のプロセスと同じに見えるので、go build の手順は書き換えていません。' },
     ]} />
+</Paper>
+
+---
+
+<Paper title="os/exec の中身は、こう変わった" at={[3, 4]} sec="どちらも抜粋">
+<div class="shin-cols" style="--n: 2; gap: 28px">
+<div>
+
+<h3>本物：OS に頼む</h3>
+
+```go
+c.Process, err = os.StartProcess(
+	lp, c.argv(), &os.ProcAttr{
+		Dir:   c.Dir,
+		Files: childFiles,
+		Env:   env,
+		Sys:   c.SysProcAttr,
+	})
+```
+
+<p style="margin-top: 14px">js / wasm には、StartProcess の中身がありません。</p>
+
+</div>
+<div data-step="1">
+
+<h3>差し替え：JavaScript に頼む</h3>
+
+```go
+js.Global().Get("goInternal_").
+	Call("execCommand", c.Path, args,
+		env, c.Dir, nil,
+		stdin, stdout, stderr).
+	Call("then", then).
+	Call("catch", catch)
+err := <-ch
+```
+
+<p style="margin-top: 14px">最後の行で、道具が終わるまで待ちます。待っている間も、Worker はほかの処理を進められます。</p>
+
+</div>
+</div>
+<p class="key" data-step="2">go コマンドは、cmd.Run() と書いたまま。相手が OS から JavaScript に変わったことを知らない。</p>
 </Paper>
 
 ---
@@ -319,6 +544,108 @@ go.run(instance)
       { to: 'stop', packet: '止める', title: 'Stop は、枠ごと取り除く', text: 'Go のランタイムも goroutine もまとめて消えます。スケッチの協力は要りません。', out: ['old'] },
       { to: 'next', packet: '次の main.wasm', title: 'Run のたびに、新しい枠で始める', text: '空の枠を先に 1 つ用意しておくので、コンパイルが終わればすぐ動かせます。', add: ['next'] },
     ]} />
+</Paper>
+
+---
+
+<Paper tag="Run 1/4" title="ページから、Worker へ" at={[0, 1, 2]}>
+  <Flow client:load height={310}
+    zones={[
+      { x: 0, w: 500, name: 'ページ', tone: 'page' },
+      { x: 530, w: 598, name: 'Web Worker', tone: 'worker' },
+    ]}
+    nodes={[
+      { id: 'run', x: 24, y: 62, w: 210, title: 'Run ボタン', text: 'コードを取り出す' },
+      { id: 'frame', x: 24, y: 196, w: 210, title: '前の枠', text: '前のスケッチ' },
+      { id: 'send', x: 264, y: 62, w: 210, title: 'postMessage', text: 'Worker へ送る', mono: true },
+      { id: 'deps', x: 560, y: 62, w: 250, title: 'import を読む', text: '足りない部品を取る' },
+      { id: 'choose', x: 850, y: 62, w: 250, title: '道を選ぶ', text: 'じかに、または go build' },
+      { id: 'fs', x: 850, y: 196, w: 250, title: '/root/main.go', text: 'メモリの表に書く', mono: true },
+    ]}
+    links={[['run', 'frame'], ['run', 'send'], ['send', 'deps'], ['deps', 'choose'], ['choose', 'fs']]}
+    steps={[
+      { to: 'run', square: 0, packet: 'main.go', title: 'エディタから、コードを取り出す', text: 'ボタンを Building に変え、二重に押せないようにします。' },
+      { to: 'frame', square: 0, packet: '止める', title: '動いているスケッチを、枠ごと捨てる', text: 'ビルドの前に止めます。代わりの空の枠は、裏で用意します。', out: ['frame'] },
+      { to: 'send', square: 1, packet: '3 番：main.go', title: '番号を付けて、Worker へ送る', text: '道具をまだ読み込み中なら、終わるのを待ってから送ります。番号は、返事と結び付けるためのものです。' },
+      { to: 'deps', square: 1, packet: 'import "math"', title: 'Worker が、import の行を読む', text: '手元にない標準ライブラリがあれば、ここで取ります。' },
+      { to: 'choose', square: 1, packet: 'じかに', title: 'コンパイル済みの部品だけなら、近道', text: 'compile と link をじかに動かします。公開モジュールや embed があれば、go build に回します。' },
+      { to: 'fs', square: 2, packet: 'main.go', title: 'コードを、ファイルとして置く', text: 'これで、compile が開けるようになりました。' },
+    ]} />
+</Paper>
+
+---
+
+<Paper tag="Run 2/4" title="compile を、1 回動かす" at={3} sec="JavaScript で書くと">
+<div class="shin-cols" style="grid-template-columns: 620px 1fr; gap: 30px">
+<div>
+
+```js
+const go = new Go()
+go.argv = ['compile', '-o', 'main.a',
+  '-p', 'main', '-lang=go1.27',
+  '-importcfg', '/var/cache/importcfg',
+  '-pack', './main.go' /* ほか */]
+go.env = { GOROOT: '/go', GOOS: 'js',
+  GOARCH: 'wasm' /* ほか */ }
+go.exit = (code) => done(code)
+
+const instance = await WebAssembly
+  .instantiate(compile, go.importObject)
+go.run(instance)
+```
+
+</div>
+<ul class="shin-notes">
+<li><b>argv</b>コマンドの引数です。go build が compile に渡すものと同じです。</li>
+<li data-step="1"><b>env</b>環境変数です。本物のプロセスと同じように渡します。</li>
+<li data-step="2"><b>instantiate</b>変換済みの compile から、新しい実体を作ります。メモリは毎回まっさらです。</li>
+<li data-step="3"><b>exit</b>compile が os.Exit を呼ぶと、ここに終了コードが届きます。プロセスの終わりの代わりです。</li>
+</ul>
+</div>
+<p class="key" data-step="4">0 が返れば、main.a ができている。同じやり方で link を動かすと、main.wasm になる。</p>
+</Paper>
+
+---
+
+<Paper tag="Run 3/4" title="できた WASM を、枠で起動する" at={[4, 5, 6]}>
+  <Flow client:load height={300}
+    zones={[
+      { x: 0, w: 250, name: 'Web Worker', tone: 'worker' },
+      { x: 275, w: 250, name: 'ページ', tone: 'page' },
+      { x: 550, w: 578, name: '枠', tone: 'frame' },
+    ]}
+    nodes={[
+      { id: 'out', x: 20, y: 96, w: 210, title: 'main.wasm', text: 'メモリの表から読む', mono: true },
+      { id: 'page', x: 295, y: 96, w: 210, title: '返事を待つ係', text: '番号を確かめる' },
+      { id: 'inst', x: 568, y: 96, w: 190, title: 'instantiate', text: '実体を作る', mono: true },
+      { id: 'main', x: 776, y: 96, w: 150, title: 'main()', text: 'p5go.Run', mono: true },
+      { id: 'canvas', x: 944, y: 78, w: 166, h: 120, title: '絵', canvas: true },
+    ]}
+    links={[['out', 'page'], ['page', 'inst'], ['inst', 'main'], ['main', 'canvas']]}
+    steps={[
+      { to: 'out', square: 4, packet: 'main.wasm', title: 'link が書いたファイルを、読み出す', text: 'Go のメモリから、JavaScript が扱えるバイト列（ArrayBuffer）に移します。' },
+      { to: 'page', square: 4, packet: '3 番の返事', title: '番号の合う返事として、ページに届く', text: 'ページは中身に触れず、用意しておいた空の枠へ渡します。' },
+      { to: 'inst', square: 5, packet: 'main.wasm', title: '枠の中で、もう一度 instantiate', text: 'compile を動かしたときと同じ形です。ただし、今度の相手はあなたのプログラムです。' },
+      { to: 'main', square: 5, packet: 'go.run', title: 'Go のランタイムが始まり、main() を呼ぶ', text: 'p5go.Run が、Setup と Draw を p5.js に登録します。' },
+      { to: 'canvas', square: 6, packet: 'Draw', title: '最初の Draw が呼ばれて、上がり', text: 'Run ボタンが元に戻り、Stop が押せるようになります。', draw: true },
+    ]} />
+</Paper>
+
+---
+
+<Paper tag="Run 4/4" title="途中で失敗したら" at={[3, 5]}>
+  <div class="shin-terms">
+    <div class="shin-term"><b>compile</b><span>名前の書き間違い</span><em>./main.go:4:10: undefined: sunny</em><i>終了コード 2</i></div>
+  </div>
+  <p style="margin-top: 14px">0 でない終了コードなら、link へは進みません。compile が書いた文を、そのままコンソールに出します。</p>
+  <table style="margin-top: 18px">
+    <thead><tr><th>失敗する場所</th><th>起きること</th></tr></thead>
+    <tbody>
+      <tr data-step="1"><td>あなたのプログラム（panic など）</td><td>枠の中の Go だけが終わる。panic の文はコンソールに出て、エディタは動き続ける</td></tr>
+      <tr data-step="2"><td>Worker そのもの</td><td>ページが気づき、次の Run で新しい Worker を作り直す</td></tr>
+    </tbody>
+  </table>
+  <p class="key" data-step="3">ページ、Worker、枠を分けたので、1 か所が壊れても、書いたコードは残る。</p>
 </Paper>
 
 ---
