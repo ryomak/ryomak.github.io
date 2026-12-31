@@ -983,6 +983,10 @@
   .deck-body.deck-theme-shinshun {
     background: var(--sky);
   }
+  .deck-theme-shinshun .deck-ui {
+    gap: 0.3rem;
+    padding-inline: 0.5rem;
+  }
   .deck-theme-shinshun .deck-nav {
     flex: 0 0 2.15rem;
   }
