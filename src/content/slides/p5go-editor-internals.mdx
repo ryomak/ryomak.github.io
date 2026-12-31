@@ -342,7 +342,7 @@ go.run(instance)
     <div class="shin-term" data-step="2"><b>go run ./main.go</b><span>GOROOT=/go を設定した</span><em>go: cannot find GOROOT directory: /go</em><i>場所が変わっただけ</i></div>
   </div>
   <p class="key" data-step="3">場所を教えても、見に行く手段がなければ「ない」と言われる。足りないのは、設定ではなくファイル。</p>
-  <p class="note" data-step="3">askua さんが 2023 年に<a href="https://zenn.dev/askua/articles/d954cb770061de">「ブラウザ上で go run ./main.go するために」</a>で報告した壁です。Go 1.27.5 でも同じでした。</p>
+  <p class="note" data-step="3">Go 1.27.5 の go を js / wasm 向けにビルドし、付属の wasm_exec.js だけで動かした結果です。</p>
 </Paper>
 
 ---
@@ -365,7 +365,7 @@ go: cannot find GOROOT directory: /go
 
 </div>
 <ul class="shin-notes">
-<li><b>調べ方</b>fs の関数を包み、呼ばれるたびに名前とパスを表示させます。先ほどの記事と同じやり方です。</li>
+<li><b>調べ方</b>fs の関数を包み、呼ばれるたびに名前とパスを表示させます。</li>
 <li data-step="1"><b>わかったこと</b>設定ファイルは、なくても先へ進みます。最後の stat は「/go はあるか」という確認で、「未対応」と返ってきたので止まりました。</li>
 <li data-step="2"><b>compile が使う関数</b>compile を最後まで動かして数えると、open、fstat、read、close、write の 5 つだけでした。</li>
 </ul>
@@ -475,7 +475,7 @@ func Pipe(fd []int) error {
     <div class="shin-card"><h3>なぜ落ちるのか</h3><p>Go が知っているエラーの一覧に、EOF がないからです。知らないエラーが来ると、panic します。</p></div>
     <div class="shin-card is-worker" data-step="1"><h3>なぜ 0 でよいのか</h3><p>0 バイトと聞いた Go の os.File が、自分で io.EOF に変えてくれるからです。</p></div>
   </div>
-  <p class="note" data-step="2"><a href="https://zenn.dev/askua/articles/d954cb770061de">askua さんの記事</a>は、Go のソースに EOF を足す方法でした。p5go Editor は fs が 0 を返すので、Go はそのままです。</p>
+  <p class="note" data-step="2">p5go Editor の fs は 0 を返すので、Go のソースはそのままです。</p>
 </Paper>
 
 ---
@@ -490,7 +490,7 @@ func Pipe(fd []int) error {
     nodes={[
       { id: 'go', x: 30, y: 96, w: 220, title: 'go build', text: '仕事を割り振る', mono: true },
       { id: 'exec', x: 290, y: 96, w: 220, title: 'os/exec', text: '起動の部品（差し替え）', mono: true },
-      { id: 'js', x: 591, y: 96, w: 220, title: 'execCommand', text: '起動の受付', mono: true },
+      { id: 'js', x: 591, y: 96, w: 220, title: '起動の受付', text: 'JavaScript の関数' },
       { id: 'tool', x: 885, y: 96, w: 220, title: 'compile', text: '新しいインスタンス', mono: true },
     ]}
     links={[['go', 'exec'], ['exec', 'js'], ['js', 'tool']]}
@@ -505,7 +505,7 @@ func Pipe(fd []int) error {
 
 ---
 
-<Paper title="os/exec の中身は、こう変わった" at={[3, 4]} sec="どちらも抜粋">
+<Paper title="os/exec の中身は、こう変わった" at={[3, 4]} sec="左は Go 1.27.5 のソースから抜粋">
 <div class="shin-cols" style="--n: 2; gap: 28px">
 <div>
 
@@ -528,17 +528,11 @@ c.Process, err = os.StartProcess(
 
 <h3>差し替え：JavaScript に頼む</h3>
 
-```go
-js.Global().Get("goInternal_").
-	Call("execCommand", c.Path, args,
-		env, c.Dir, nil,
-		stdin, stdout, stderr).
-	Call("then", then).
-	Call("catch", catch)
-err := <-ch
-```
-
-<p style="margin-top: 14px">最後の行で、道具が終わるまで待ちます。待っている間も、Worker はほかの処理を進められます。</p>
+<ul class="shin-notes">
+<li><b>1　渡す</b>道具の場所、引数、環境変数、作業フォルダを、JavaScript の関数に渡します。</li>
+<li><b>2　待つ</b>道具が終わるまで待ちます。その間も、Worker はほかの処理を進められます。</li>
+<li><b>3　受け取る</b>道具が出した文字と、成功か失敗かを、呼び出し元に返します。</li>
+</ul>
 
 </div>
 </div>
@@ -568,10 +562,75 @@ err := <-ch
 <div style="display: grid; gap: 16px; align-content: start">
 <div class="shin-card"><h3>os/exec</h3><p>プログラムの起動。JavaScript に頼みます。</p></div>
 <div class="shin-card" data-step="1"><h3>filelock</h3><p>複数の go がぶつからないようにするロック。ビルドは 1 つずつなので、表に印を付けるだけで足ります。</p></div>
-<p class="note" style="margin-top: 0" data-step="1">元のコード：<a href="https://github.com/hajimehoshi/asobiba">asobiba</a>（Hajime Hoshi さん）</p>
 </div>
 </div>
 <p class="key" data-step="2">compile と link のソースは、そのまま。だから、文法のチェックもエラーの文も手元の Go と同じになる。</p>
+</Paper>
+
+---
+
+<Paper title="差し替えずに、済ませられなかったのか" at={[2, 3]} sec="Go 1.27.5 のソースから抜粋">
+<div class="shin-cols" style="--n: 2; gap: 28px">
+<div>
+
+<h3>ファイル：JavaScript に聞いてくる</h3>
+
+```go
+// syscall/fs_js.go
+jsFD, err := fsCall("open", path,
+	flags, perm)
+```
+
+<p style="margin-top: 14px">Go は、JavaScript の fs.open を呼びます。だから、fs を用意すれば、Go の外から助けられます。</p>
+
+</div>
+<div data-step="1">
+
+<h3>プロセス：聞かずに断る</h3>
+
+```go
+// syscall/syscall_js.go
+func StartProcess( /* … */ ) ( /* … */ ) {
+	return 0, 0, ENOSYS
+}
+```
+
+<p style="margin-top: 14px">JavaScript を一度も呼ばず、Go の中で「未対応」を返します。ロックも同じです。</p>
+
+</div>
+</div>
+<p class="key" data-step="2">頼まれないので、外からは助けられない。go build を動かすなら、Go の中のどこかは変えるしかない。</p>
+</Paper>
+
+---
+
+<Paper title="抜け道も、試してみた" at={[3, 4]}>
+  <div class="shin-terms">
+    <div class="shin-term"><b>go build -n</b><span>手順を表示させるだけ</span><em>go: RLock go.mod: unsupported operation</em><i>ロックで止まる</i></div>
+    <div class="shin-term" data-step="1"><b>go build -n</b><span>モジュール機能を切った</span><em>go: error obtaining buildID for go tool compile: pipe: not implemented on js</em><i>起動で止まる</i></div>
+    <div class="shin-term is-ok" data-step="2"><b>go list -deps</b><span>モジュール機能を切り、部品を調べるだけ</span><em>internal/goarch、unsafe、internal/abi …</em><i>動いた</i></div>
+  </div>
+  <p style="margin-top: 18px" data-step="3">-n は手順を表示するだけの指定ですが、go は版を確かめるために、先に compile を起動しようとします。</p>
+  <p class="key" data-step="3">手順だけ教わることもできない。調べものだけなら、go はそのままで動く。</p>
+  <p class="note" data-step="3">ファイルは用意し、差し替えなしの go コマンドを Node.js で動かした結果です。</p>
+</Paper>
+
+---
+
+<Paper title="ほかのやり方と、比べると" at={[3, 4]}>
+  <table class="shin-tight">
+    <thead><tr><th>やり方</th><th>Go の差し替え</th><th>引き換えになるもの</th></tr></thead>
+    <tbody>
+      <tr><td>compile と link をじかに動かす</td><td>なし</td><td>公開モジュールや embed の段取りは、自分で作ることになる</td></tr>
+      <tr data-step="1"><td>もっと深い syscall を差し替える</td><td>あり</td><td>パイプやプロセス番号まで、本物らしく作ることになる</td></tr>
+      <tr data-step="1"><td>PC ごとエミュレーターで動かす</td><td>なし</td><td>仮想の PC と OS の分だけ、重くなる</td></tr>
+      <tr data-step="1"><td>コンパイルせず、解釈して実行する</td><td>なし</td><td>本物のコンパイラとは、対応範囲やエラーの文が変わる</td></tr>
+      <tr data-step="1"><td>サーバーでビルドする</td><td>なし</td><td>サーバーの費用と、他人のコードを動かす守りが要る</td></tr>
+      <tr data-step="2"><td>今のやり方</td><td>2 つの部品</td><td>Go の版を上げるたびに、差し替えが合うか確かめる</td></tr>
+    </tbody>
+  </table>
+  <p class="key" data-step="3">普段の Run は 1 行目。モジュールなどが要るときだけ、差し替えた go build に任せる。</p>
+  <p class="note" data-step="3">2〜5 行目は試していません。しくみから考えた比較です。</p>
 </Paper>
 
 ---
@@ -936,9 +995,8 @@ await WebAssembly.compileStreaming(new Response(body,
 ---
 
 <Paper title="参考にしたもの" at={6}>
-  <div class="shin-cols">
-    <div class="shin-card is-page"><h3><a href="https://zenn.dev/askua/articles/d954cb770061de">ブラウザ上で go run ./main.go するために（経過報告）</a></h3><p>askua さんの 2023 年の記事。GOROOT、fs、EOF の壁を、順に越えていく記録です。</p></div>
-    <div class="shin-card is-worker"><h3><a href="https://github.com/hajimehoshi/asobiba">asobiba</a></h3><p>Hajime Hoshi さんが、ブラウザの中で Go のコンパイルと実行を先に実現した例です。p5go Editor の os/exec と filelock の差し替えは、このコードを元にしています。</p></div>
+  <div class="shin-cols" style="--n: 3">
+    <div class="shin-card is-worker"><h3><a href="https://github.com/hajimehoshi/asobiba">asobiba</a></h3><p>ブラウザの中で動く、実験的な Go の遊び場です。p5go Editor は、asobiba を参考にしました。</p></div>
     <div class="shin-card"><h3><a href="https://github.com/golang/go/blob/master/src/cmd/compile/README.md">Go のコンパイラの紹介</a></h3><p>構文木から命令を作るまでの段階を、Go の開発チームが説明しています（英語）。</p></div>
     <div class="shin-card is-frame"><h3><a href="https://p5go-editor.ryomak.jp/ja/docs/">p5go Editor のしくみ</a></h3><p>この資料の内容を、文章で読めるページです。</p></div>
   </div>

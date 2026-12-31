@@ -398,6 +398,11 @@
   background: var(--red);
 }
 
+.deck-theme-shinshun .slide .shin-tight :is(th, td) {
+  padding-block: 5px;
+  font-size: 19px;
+}
+
 /* what a command printed: command and setup on the left, output on the right */
 .shin-terms {
   display: grid;
