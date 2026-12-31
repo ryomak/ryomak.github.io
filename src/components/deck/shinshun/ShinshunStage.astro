@@ -1,0 +1,123 @@
+---
+/**
+ * New Year's sugoroku. One landscape stays behind the whole deck, and its sun
+ * rises as the deck goes on. The squares along the top are the way from Run to
+ * the picture; a spinning top stands on the one that the slide is about.
+ */
+import '@fontsource/dela-gothic-one/400.css'
+import '@fontsource/m-plus-rounded-1c/500.css'
+import '@fontsource/m-plus-rounded-1c/800.css'
+import Koma from './Koma.tsx'
+import './shinshun.css'
+
+const SQUARES = [
+  ['Run', 'page'],
+  ['渡す', 'page'],
+  ['置く', 'worker'],
+  ['compile', 'worker'],
+  ['link', 'worker'],
+  ['起動', 'frame'],
+  ['描く', 'frame'],
+]
+const rays = Array.from({ length: 18 }, (_, i) => {
+  const at = (a: number) =>
+    `${Math.round(Math.cos(a) * 1900)} ${Math.round(Math.sin(a) * 1900)}`
+  const a = (i * Math.PI) / 9
+  return `M0 0L${at(a)}L${at(a + Math.PI / 18)}Z`
+}).join('')
+const stars = Array.from({ length: 46 }, (_, i) => {
+  const rand = (n: number) => {
+    const x = Math.sin(n * 91.7 + 4.1) * 9781.31
+    return x - Math.floor(x)
+  }
+  return [
+    rand(i) * 2300 - 500,
+    rand(i + 70) * 640 - 260,
+    1.4 + rand(i + 140) * 2.2,
+  ]
+})
+// a bank of mist with rounded ends, as in picture scrolls
+const mist = (x: number, y: number, w: number, h = 34) =>
+  `M${x} ${y}h${w}a${h / 2} ${h / 2} 0 0 1 0 ${h}h${-w}a${h / 2} ${
+    h / 2
+  } 0 0 1 0 ${-h}Z`
+---
+
+<svg class="shin-land" viewBox="0 0 1280 720" aria-hidden="true">
+  <defs>
+    <pattern id="shin-waves" width="64" height="32" patternUnits="userSpaceOnUse">
+      <rect width="64" height="32" fill="#1e2c5c" />
+      {[[0, 32], [64, 32], [32, 48], [0, 64], [64, 64]].map(([x, y]) => [30, 22, 14, 6].map((r, i) => (
+        <circle cx={x} cy={y} r={r} fill={i % 2 ? '#1e2c5c' : '#8cc3d6'} />
+      )))}
+    </pattern>
+  </defs>
+  <g class="shin-stars">{stars.map(([x, y, r]) => <circle cx={x} cy={y} r={r} fill="#fff3cf" />)}</g>
+  <g class="shin-sun">
+    <g class="shin-rays"><path d={rays} fill="#ffe29a" /></g>
+    <circle class="shin-halo" r="196" fill="#ffc977" /><circle r="128" fill="#d93a2b" />
+  </g>
+  <path class="shin-hill" d="M-1400 760V560Q-700 430 -260 590T300 610T900 596T1500 560T2700 520V760Z" />
+  <g transform="translate(120 0)">
+    <path class="shin-fuji" d="M556 292Q600 262 640 264Q680 262 724 292Q850 500 1180 660H100Q430 500 556 292Z" />
+    <path d="M556 292Q600 262 640 264Q680 262 724 292Q748 334 780 378L742 362L716 404L676 366L642 416L606 366L566 404L540 362L500 378Q532 334 556 292Z" fill="#fffdf7" />
+  </g>
+  <g class="shin-mist">
+    <path d={mist(-1200, 430, 1330) + mist(-1200, 464, 1500) + mist(-1200, 498, 1250)} />
+    <path d={mist(1120, 330, 1400) + mist(1010, 364, 1500) + mist(1170, 398, 1400)} />
+  </g>
+  <rect x="-1400" y="628" width="4096" height="1400" fill="url(#shin-waves)" />
+</svg>
+
+<div class="shin-track" aria-hidden="true">
+  {SQUARES.map(([name, tone]) => <span class={`is-${tone}`}>{name}</span>)}
+  <div class="shin-piece"><Koma /></div>
+</div>
+
+<div class="shin-cards"><slot /></div>
+
+<script>
+  const stage = document.querySelector<HTMLElement>('[data-deck-stage]')
+  const track = stage?.querySelector<HTMLElement>('.shin-track')
+  const piece = stage?.querySelector<HTMLElement>('.shin-piece')
+  if (stage && track && piece) {
+    const slides = Array.from(stage.querySelectorAll<HTMLElement>('.slide'))
+    const squares = Array.from(track.querySelectorAll<HTMLElement>('span'))
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)')
+    slides.forEach((s, i) =>
+      s.style.setProperty('--dawn', String(i / (slides.length - 1))),
+    )
+    let x = 0
+    const update = () => {
+      const index = Math.max(slides.findIndex(s => s.classList.contains('is-current')), 0)
+      document.body.style.setProperty('--dawn', String(index / (slides.length - 1)))
+      const at = slides[index].querySelector<HTMLElement>('[data-at]')?.dataset.at ?? ''
+      const lit = at === '' ? [] : at.split(',').map(Number)
+      track.classList.toggle('is-away', lit.length === 0)
+      if (lit.length === 0) return
+      squares.forEach((s, i) => {
+        s.classList.toggle('is-lit', lit.includes(i))
+        s.classList.toggle('is-past', i < lit[0])
+      })
+      const square = slides[index].querySelector<HTMLElement>('[data-square]')?.dataset.square
+      const { offsetLeft, offsetWidth } = squares[Number(square ?? lit[0])]
+      const next = offsetLeft + offsetWidth / 2
+      if (next !== x && !calm.matches)
+        piece.animate(
+          [
+            { translate: `${x}px 0`, easing: 'ease-out' },
+            { translate: `${(x + next) / 2}px -30px`, easing: 'ease-in' },
+            { translate: `${next}px 0` },
+          ],
+          { duration: 620 },
+        )
+      x = next
+      piece.style.translate = `${x}px 0`
+    }
+    // deck.ts tells the slide itself, and the event doesn't bubble. React
+    // components on the slide have to hear it before the squares are read.
+    stage.addEventListener('deck:change', () => requestAnimationFrame(update), true)
+    document.fonts.ready.then(update)
+    requestAnimationFrame(update)
+  }
+</script>

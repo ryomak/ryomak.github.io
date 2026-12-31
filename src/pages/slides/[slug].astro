@@ -21,6 +21,7 @@ import '../../styles/deck-interactive.css'
 import { deckComponents } from '@components/deck'
 import KamishibaiSky from '@components/deck/kamishibai/KamishibaiSky.astro'
 import KamishibaiStage from '@components/deck/kamishibai/KamishibaiStage.astro'
+import ShinshunStage from '@components/deck/shinshun/ShinshunStage.astro'
 
 export async function getStaticPaths() {
   const decks = await getCollection('slides', ({ data }) => import.meta.env.DEV || !data.draft)
@@ -52,6 +53,8 @@ const canonicalUrl = new URL(`/slides/${deck.slug}/`, Astro.site ?? Astro.url.or
       <div class="deck-stage" data-deck-stage>
         {deck.data.theme === 'kamishibai' ? (
           <KamishibaiStage title={deck.data.title}><Content components={deckComponents} /></KamishibaiStage>
+        ) : deck.data.theme === 'shinshun' ? (
+          <ShinshunStage><Content components={deckComponents} /></ShinshunStage>
         ) : (
           <Content components={deckComponents} />
         )}

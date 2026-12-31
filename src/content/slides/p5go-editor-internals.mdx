@@ -1,0 +1,589 @@
+---
+title: Go を、ブラウザの中でビルドする
+emoji: '🌅'
+published: 2027-01-01
+description: p5go Editor が、サーバーを使わずに Go をビルドして動かすしくみと、最初の絵が出るまでを短くした 6 つの工夫
+theme: shinshun
+slides: true
+---
+import Flow from '@components/deck/shinshun/Flow.tsx'
+import Kite from '@components/deck/shinshun/Kite.astro'
+import Koma from '@components/deck/shinshun/Koma.tsx'
+import LiveSketch from '@components/deck/shinshun/LiveSketch.tsx'
+import Paper from '@components/deck/shinshun/Paper.astro'
+import ThreadLab from '@components/deck/shinshun/ThreadLab.tsx'
+import Time from '@components/deck/shinshun/Time.astro'
+
+<Full class="shin-open">
+  <p class="shin-date">2027 年 元日　あけましておめでとうございます</p>
+  <h1 style="--i: 1">Go を、<br />ブラウザの中で<br />ビルドする</h1>
+  <p style="--i: 2; top: 392px">p5go Editor のしくみと、速くした工夫</p>
+  <Koma />
+  <Kite text="Go" />
+</Full>
+
+---
+
+<Paper title="p5go Editor は、Go で絵を描くエディタ" at={0}>
+  <div class="shin-cols" style="grid-template-columns: 690px 1fr; gap: 34px">
+    <div class="shin-shot"><img src="/slides/p5go-editor-internals/editor.webp" alt="p5go Editor の画面。左に Go のコード、右に初日の出の絵が出ている" /></div>
+    <ul style="padding-top: 6px">
+      <li>コードを書いて Run を押すと、右に絵が出ます。このコードを、スケッチと呼びます。</li>
+      <li>**サーバーは、コードをビルドしません。** ファイルを配るだけです。Go のインストールも要りません。</li>
+      <li>動いているのは、手元の Go と同じコンパイラです。エラーの文も同じです。</li>
+      <li>p5go は、描画ライブラリの p5.js を Go から使うための部品です。</li>
+    </ul>
+  </div>
+</Paper>
+
+---
+
+<Paper title="ふりだしから上がりまで" at={[0, 1, 2, 3, 4, 5, 6]}>
+  <Flow client:load height={310}
+    zones={[
+      { x: 0, w: 250, name: 'ページ', tone: 'page' },
+      { x: 270, w: 580, name: 'Web Worker（裏側で働く担当）', tone: 'worker' },
+      { x: 870, w: 258, name: 'スケッチ用の枠', tone: 'frame' },
+    ]}
+    nodes={[
+      { id: 'run', x: 25, y: 120, w: 200, title: 'エディタ', text: 'コードを書く場所' },
+      { id: 'file', x: 290, y: 62, w: 170, title: 'ファイル', text: 'メモリの中' },
+      { id: 'compile', x: 475, y: 170, w: 170, title: 'compile', text: '命令に変える', mono: true },
+      { id: 'link', x: 660, y: 62, w: 170, title: 'link', text: '1 つにつなぐ', mono: true },
+      { id: 'canvas', x: 900, y: 96, w: 198, h: 130, title: 'キャンバス', canvas: true },
+    ]}
+    links={[['run', 'file'], ['file', 'compile'], ['compile', 'link'], ['link', 'canvas']]}
+    steps={[
+      { to: 'run', square: 0, packet: 'main.go', title: 'Run を押す', text: 'エディタが、書いてあるコードを取り出します。' },
+      { to: 'file', square: 2, packet: 'main.go', title: 'Worker に渡し、ファイルとして置く', text: '本物のディスクではなく、メモリの中に用意したファイルの表に置きます。' },
+      { to: 'compile', square: 3, packet: 'main.a', title: 'compile が、コードを WebAssembly の命令に変える', text: 'できるのは main.a という部品です。まだ単体では動きません。' },
+      { to: 'link', square: 4, packet: 'main.wasm', title: 'link が、部品を 1 つにつなぐ', text: '標準ライブラリや p5go とつなぎ、動かせる main.wasm にします。' },
+      { to: 'canvas', square: 6, packet: 'main.wasm', title: '枠の中で起動し、描く', text: 'ここが上がりです。上のすごろくは、今どのマスの話かを示します。', draw: true },
+    ]} />
+</Paper>
+
+---
+
+<Full class="shin-open">
+  <h2>しくみ</h2>
+  <p style="--i: 1; top: 208px">ブラウザで Go が動かないのは、なぜか。<br />足りないものを、何で置き換えたか。</p>
+  <Koma />
+</Full>
+
+---
+
+<Paper title="ふつうの go build は、OS に頼りきっている" at={[3, 4]}>
+  <Flow client:load height={310}
+    zones={[
+      { x: 0, w: 1128, h: 170, name: 'Go の道具', tone: 'dev' },
+      { x: 0, y: 186, w: 1128, h: 124, name: 'OS', tone: 'os' },
+    ]}
+    nodes={[
+      { id: 'go', x: 60, y: 50, w: 210, title: 'go build', text: '仕事を割り振る', mono: true },
+      { id: 'compile', x: 330, y: 50, w: 210, title: 'compile', text: '命令に変える', mono: true },
+      { id: 'link', x: 600, y: 50, w: 210, title: 'link', text: '1 つにつなぐ', mono: true },
+      { id: 'exe', x: 870, y: 50, w: 210, title: '実行ファイル', text: 'できたプログラム' },
+      { id: 'spawn', x: 195, y: 222, w: 220, h: 68, title: 'プロセスの起動' },
+      { id: 'disk', x: 450, y: 222, w: 250, h: 68, title: 'ファイルの読み書き' },
+      { id: 'cpu', x: 865, y: 222, w: 220, h: 68, title: '機械語の実行' },
+    ]}
+    links={[['go', 'spawn'], ['spawn', 'compile'], ['compile', 'disk'], ['disk', 'link'], ['link', 'exe'], ['exe', 'cpu']]}
+    steps={[
+      { to: 'go', packet: 'main.go', title: 'go build は、自分ではコンパイルしない', text: '中で compile と link という別のプログラムを、順番に動かします。' },
+      { to: 'spawn', packet: 'compile を動かして', title: '頼みごと 1：プロセスの起動', text: '別のプログラムを動かすには、Windows や macOS のような OS に起動してもらいます。' },
+      { to: 'disk', packet: 'main.a', title: '頼みごと 2：ファイルの読み書き', text: '道具どうしは、ファイルを置いたり読んだりして、仕事を受け渡します。' },
+      { to: 'cpu', packet: '実行ファイル', title: '頼みごと 3：機械語の実行', text: 'できたファイルは、CPU がじかに読む命令（機械語）です。OS が読み込んで動かします。' },
+    ]} />
+</Paper>
+
+---
+
+<Paper title="ブラウザには、その 3 つがない" at={[2, 3, 4, 5]}>
+  <table>
+    <thead><tr><th>要るもの</th><th>ふつうの Go</th><th>ブラウザの中</th><th>p5go Editor の置き換え</th></tr></thead>
+    <tbody>
+      <tr><td>実行できる命令</td><td>CPU の機械語</td><td>動かせない</td><td><strong>WebAssembly</strong> にする</td></tr>
+      <tr data-step="1"><td>コンパイラ</td><td>機械語のプログラム</td><td>動かせない</td><td>コンパイラも <strong>WebAssembly</strong> にして配る</td></tr>
+      <tr data-step="2"><td>ファイル</td><td>ディスク</td><td>自由に触れない</td><td>メモリの中の <strong>ファイルの表</strong></td></tr>
+      <tr data-step="3"><td>プロセスの起動</td><td>OS に頼む</td><td>頼めない</td><td><strong>JavaScript に頼み</strong>、別の WebAssembly を動かす</td></tr>
+      <tr data-step="4"><td>絵を出す場所</td><td>ウィンドウ</td><td>ページの中だけ</td><td>枠の中の <strong>キャンバス</strong></td></tr>
+    </tbody>
+  </table>
+  <p class="key" data-step="5">ブラウザは安全のため、開いたページに OS を触らせない。足りないものは、ページの中で用意する。</p>
+</Paper>
+
+---
+
+<Paper title="WebAssembly は、計算だけができる" at={5}>
+  <Flow client:load height={300}
+    zones={[
+      { x: 0, w: 530, name: 'WebAssembly（略して WASM）', tone: 'worker' },
+      { x: 560, w: 568, name: 'JavaScript', tone: 'page' },
+    ]}
+    nodes={[
+      { id: 'calc', x: 40, y: 92, w: 210, title: '計算する', text: '太陽の高さを決める' },
+      { id: 'ask', x: 285, y: 92, w: 210, title: '頼む', text: '渡された関数を呼ぶ' },
+      { id: 'imports', x: 595, y: 92, w: 230, title: 'imports', text: '頼んでよいことの一覧', mono: true },
+      { id: 'canvas', x: 890, y: 78, w: 200, h: 130, title: '画面', canvas: true },
+    ]}
+    links={[['calc', 'ask'], ['ask', 'imports'], ['imports', 'canvas']]}
+    steps={[
+      { to: 'calc', packet: 'y = 112', title: 'WASM は、ブラウザが動かせる命令の形式', text: 'できるのは、計算と、自分のメモリの読み書きだけです。画面にもファイルにも触れません。' },
+      { to: 'ask', packet: '円を描いて', title: '外のことは、関数を呼んで頼む', text: '頼める関数は、起動するときに JavaScript が渡したものだけです。' },
+      { to: 'imports', packet: '円を描いて', title: 'その一覧が imports', text: 'ページが一覧を決めるので、勝手なことはできません。逆に、好きな機能を用意してあげることもできます。' },
+      { to: 'canvas', packet: '円', title: 'JavaScript が、代わりに実行する', text: 'この「頼まれたら代わりにやる」が、ここから先のすべての土台です。', draw: true },
+    ]} />
+</Paper>
+
+---
+
+<Paper title="Go は、はじめから WASM を作れる" at={[3, 4, 5]}>
+<div class="shin-cols" style="--n: 2">
+<div>
+
+<h3>作る：設定を 2 つ付けるだけ</h3>
+
+```bash
+GOOS=js GOARCH=wasm \
+  go build -o main.wasm main.go
+```
+
+<p style="margin-top: 16px">GOOS は動かす OS、GOARCH は CPU の種類です。「OS は JavaScript、CPU は WASM」と指定します。</p>
+
+</div>
+<div data-step="1">
+
+<h3>動かす：付属の wasm_exec.js を使う</h3>
+
+```js
+const go = new Go()
+const { instance } =
+  await WebAssembly.instantiate(
+    bytes, go.importObject)
+go.run(instance)
+```
+
+<p style="margin-top: 16px"><code>go.importObject</code> が、さきほどの imports です。Go が外に頼みたいことが、ひととおり入っています。</p>
+
+</div>
+</div>
+<p class="key" data-step="2">では、この go build を、だれがどこで動かすのか。</p>
+</Paper>
+
+---
+
+<Paper title="コンパイラも、WASM に変えてしまう" at={3}>
+  <Flow client:load height={330}
+    zones={[
+      { x: 0, w: 480, name: '公開する前（開発者の PC）', tone: 'dev' },
+      { x: 510, w: 618, name: 'あなたのブラウザ', tone: 'worker' },
+    ]}
+    nodes={[
+      { id: 'src', x: 30, y: 54, w: 200, title: 'compile の中身', text: 'これも Go のコード' },
+      { id: 'build', x: 250, y: 54, w: 200, title: 'go build', text: 'js / wasm 向け', mono: true },
+      { id: 'dist', x: 140, y: 216, w: 200, title: 'compile.wasm', text: 'サイトで配る', mono: true },
+      { id: 'tool', x: 560, y: 216, w: 220, title: 'compile.wasm', text: 'ブラウザで動かす', mono: true },
+      { id: 'mine', x: 560, y: 54, w: 220, title: 'main.go', text: 'あなたのコード', mono: true },
+      { id: 'out', x: 860, y: 216, w: 220, title: 'main.wasm', text: 'あなたのプログラム', mono: true },
+      { id: 'canvas', x: 870, y: 26, w: 200, h: 130, title: '絵', canvas: true },
+    ]}
+    links={[['src', 'build'], ['build', 'dist'], ['dist', 'tool'], ['mine', 'tool'], ['tool', 'out'], ['out', 'canvas']]}
+    steps={[
+      { to: 'src', packet: 'Go のコード', title: 'Go のコンパイラは、Go で書かれている', text: 'ふつうの Go プログラムなので、ほかのプログラムと同じようにビルドできます。' },
+      { to: 'build', packet: 'compile.wasm', title: '1 回目のビルドは、公開する前に', text: 'コンパイラそのものを、js / wasm 向けにビルドします。' },
+      { to: 'dist', packet: 'compile.wasm', title: 'できたファイルを、サイトに置く', text: 'link と go と asm も、同じように作って置いてあります。' },
+      { to: 'tool', packet: 'compile.wasm', title: 'ブラウザが、コンパイラを受け取る', text: 'WASM なので、ブラウザの中で動かせます。' },
+      { to: 'mine', packet: 'main.go', title: '2 回目のビルドは、ブラウザの中で', text: 'こんどは、あなたのコードが材料です。' },
+      { to: 'out', packet: 'main.wasm', title: 'WASM が、WASM を作る', text: '動いているのは WASM になったコンパイラ、できるのも WASM です（link は省いています）。' },
+      { to: 'canvas', packet: '描画の命令', title: 'できた WASM も、同じブラウザで動く', text: 'コードをプログラムに変えるのに、サーバーは一度も関わりません。', draw: true },
+    ]} />
+</Paper>
+
+---
+
+<Paper title="配っている道具は 4 つ" at={[3, 4]} sec="Go 1.27.5">
+  <div class="shin-bars is-single" style="gap: 16px 24px">
+    <b>compile</b><div class="shin-size" style="--v: 84"><i style="--v: 84"></i><i style="--v: 16.6"></i><span>10.4 → 52.5 MB</span></div>
+    <b>link</b><div class="shin-size" style="--v: 19.2"><i style="--v: 19.2"></i><i style="--v: 5.1"></i><span>3.2 → 12.0 MB</span></div>
+    <b>go</b><div class="shin-size" style="--v: 50"><i style="--v: 50"></i><i style="--v: 11.9"></i><span>7.4 → 31.2 MB</span></div>
+    <b>asm</b><div class="shin-size" style="--v: 14.3"><i style="--v: 14.3"></i><i style="--v: 3.6"></i><span>2.3 → 8.9 MB</span></div>
+  </div>
+  <p class="note">濃い色はダウンロードの大きさ（gzip で圧縮）、薄い色は展開した大きさです。</p>
+  <div class="shin-cols" style="margin-top: 20px">
+    <div class="shin-card is-worker" data-step="1"><h3>いつも使う：compile と link</h3><p>p5go と標準ライブラリだけのコードなら、この 2 つで足ります。</p></div>
+    <div class="shin-card" data-step="1"><h3>ときどき使う：go と asm</h3><p>公開モジュール（ほかの人が公開した部品）を使うときなどに要ります。</p></div>
+  </div>
+</Paper>
+
+---
+
+<Paper title="ファイルは、メモリの中の表" at={2}>
+  <Flow client:load height={300}
+    zones={[
+      { x: 0, w: 340, name: 'compile.wasm', tone: 'worker' },
+      { x: 370, w: 300, name: 'JavaScript', tone: 'page' },
+      { x: 700, w: 428, name: 'worker.wasm（これも Go）', tone: 'worker' },
+    ]}
+    nodes={[
+      { id: 'tool', x: 40, y: 96, w: 260, title: 'os.ReadFile', text: 'いつもどおり開く', mono: true },
+      { id: 'fs', x: 400, y: 96, w: 240, title: 'fs', text: '読み書きの受付', mono: true },
+      { id: 'map', x: 740, y: 50, w: 348, h: 190, title: 'パス → 中身', text: '/root/main.go　あなたのコード /var/cache/…　標準ライブラリの部品 /tmp/…　作業中のファイル' },
+    ]}
+    links={[['tool', 'fs'], ['fs', 'map']]}
+    steps={[
+      { to: 'tool', packet: 'main.go を読みたい', title: 'compile は、ふつうにファイルを開く', text: 'ブラウザで動いていることを、compile は知りません。' },
+      { to: 'fs', packet: 'main.go を読みたい', title: '頼みごとは、JavaScript の fs に届く', text: 'js / wasm 向けの Go は、ファイルの操作を fs というオブジェクトに頼む決まりです。' },
+      { to: 'map', packet: 'main.go の中身', title: 'fs の正体は、Go で書いた表', text: 'パスと中身を並べた map を引きます。ディスクは使わないので、再読み込みすると消えます。' },
+      { to: 'tool', packet: 'main.go の中身', title: 'compile は、中身を受け取って進む', text: 'ファイルがないときも、本物と同じエラー（ENOENT）を返します。だから、compile はそのままで動きます。' },
+    ]} />
+</Paper>
+
+---
+
+<Paper title="プロセスの代わりに、もう 1 つ動かす" at={[3, 4]} sec="go コマンドを使うビルドのとき">
+  <Flow client:load height={300}
+    zones={[
+      { x: 0, w: 540, name: 'go.wasm', tone: 'worker' },
+      { x: 570, w: 262, name: 'JavaScript', tone: 'page' },
+      { x: 862, w: 266, name: 'compile.wasm', tone: 'worker' },
+    ]}
+    nodes={[
+      { id: 'go', x: 30, y: 96, w: 220, title: 'go build', text: '仕事を割り振る', mono: true },
+      { id: 'exec', x: 290, y: 96, w: 220, title: 'os/exec', text: '起動の部品（差し替え）', mono: true },
+      { id: 'js', x: 591, y: 96, w: 220, title: 'execCommand', text: '起動の受付', mono: true },
+      { id: 'tool', x: 885, y: 96, w: 220, title: 'compile', text: '新しいインスタンス', mono: true },
+    ]}
+    links={[['go', 'exec'], ['exec', 'js'], ['js', 'tool']]}
+    steps={[
+      { to: 'go', packet: 'compile を動かして', title: 'go は、プロセスを起動するつもりで頼む', text: 'Go の標準パッケージ os/exec を呼びます。ここは手元の Go と同じです。' },
+      { to: 'exec', packet: 'compile を動かして', title: 'os/exec だけ、中身を入れ替えてある', text: '本物は OS に頼みます。入れ替えた版は、JavaScript の関数に頼みます。' },
+      { to: 'js', packet: '引数と環境変数', title: 'JavaScript が、WASM を起動する', text: '読み込み済みの compile.wasm から、動かせる実体（インスタンス）を 1 つ作ります。' },
+      { to: 'tool', packet: 'main.a を書いた', title: 'compile が、ひと仕事して終わる', text: 'メモリは別々です。やりとりはファイルと標準出力だけなので、本物のプロセスとよく似ています。' },
+      { to: 'go', packet: '終了コード 0', title: 'go は、終わりを待って次へ進む', text: '本物のプロセスと同じに見えるので、go build の手順は書き換えていません。' },
+    ]} />
+</Paper>
+
+---
+
+<Paper title="差し替えた部品は、2 つだけ" at={[3, 4]}>
+<div class="shin-cols" style="--n: 2; gap: 32px">
+<div>
+
+```json
+{
+  "Replace": {
+    "$GOROOT/src/os/exec/exec.go":
+      "go/os/exec/exec.go",
+    "$GOROOT/src/os/exec/exec_unix.go":
+      ""
+  }
+}
+```
+
+<p style="margin-top: 14px"><code>go build -overlay</code> は、元のファイルに触らず、ビルドの間だけ別のファイルに見せる機能です。空文字にすると、ないものとして扱います。</p>
+
+</div>
+<div style="display: grid; gap: 16px; align-content: start">
+<div class="shin-card"><h3>os/exec</h3><p>プログラムの起動。JavaScript に頼む版にします。</p></div>
+<div class="shin-card" data-step="1"><h3>filelock</h3><p>複数の go がぶつからないようにするロック。ビルドは 1 つずつなので、表に印を付けるだけで足ります。</p></div>
+</div>
+</div>
+<p class="key" data-step="2">compile と link のソースは、そのまま。だから、文法のチェックもエラーの文も手元の Go と同じになる。</p>
+</Paper>
+
+---
+
+<Paper title="重い仕事は、Web Worker に任せる" at={[1, 2, 3, 4]}>
+  <p>ブラウザのページは、クリックへの反応も描き直しも、1 人で順番にこなします。Web Worker は、裏側で働くもう 1 人の担当です。</p>
+  <ThreadLab client:load />
+</Paper>
+
+---
+
+<Paper title="スケッチは、いつでも捨てられる枠で動かす" at={5}>
+  <Flow client:load height={300}
+    zones={[
+      { x: 0, w: 480, name: 'ページ', tone: 'page' },
+      { x: 520, w: 608, name: 'iframe（ページの中の、別のページ）', tone: 'frame' },
+    ]}
+    nodes={[
+      { id: 'editor', x: 30, y: 96, w: 200, title: 'エディタ', text: 'ずっと操作できる' },
+      { id: 'stop', x: 250, y: 96, w: 200, title: 'Stop', text: '枠ごと取り除く' },
+      { id: 'old', x: 560, y: 96, w: 240, title: 'for { }', text: '終わらないループ', mono: true },
+      { id: 'next', x: 850, y: 96, w: 240, title: '新しい枠', text: '前の影響が残らない' },
+    ]}
+    links={[['editor', 'old'], ['stop', 'old'], ['stop', 'next']]}
+    steps={[
+      { to: 'editor', packet: 'main.wasm', title: 'できたプログラムを、枠に渡す', text: '枠には sandbox を付け、権限を絞っています。スケッチから、エディタや保存したコードには触れません。' },
+      { to: 'old', packet: 'ずっと実行中', title: '終わらないループを書いてしまった', text: 'PC 版の Chrome は、この枠を別のプロセスで動かします。だから、エディタは固まりません。' },
+      { to: 'stop', packet: '止める', title: 'Stop は、枠ごと取り除く', text: 'Go のランタイムも goroutine もまとめて消えます。スケッチの協力は要りません。', out: ['old'] },
+      { to: 'next', packet: '次の main.wasm', title: 'Run のたびに、新しい枠で始める', text: '空の枠を先に 1 つ用意しておくので、コンパイルが終わればすぐ動かせます。', add: ['next'] },
+    ]} />
+</Paper>
+
+---
+
+<Paper title="Go が、円を 1 つ描くまで" at={6}>
+  <Flow client:load height={300}
+    zones={[
+      { x: 0, w: 548, name: 'JavaScript', tone: 'page' },
+      { x: 580, w: 548, name: 'Go', tone: 'frame' },
+    ]}
+    nodes={[
+      { id: 'canvas', x: 30, y: 78, w: 200, h: 130, title: 'キャンバス', canvas: true },
+      { id: 'p5', x: 290, y: 96, w: 220, title: 'p5.js', text: '描く時間を知らせる' },
+      { id: 'draw', x: 860, y: 96, w: 230, title: 'あなたの Draw', text: '次の絵を決める' },
+      { id: 'p5go', x: 612, y: 96, w: 210, title: 'p5go', text: '頼みごとを伝える' },
+    ]}
+    links={[['canvas', 'p5'], ['p5', 'p5go'], ['p5go', 'draw']]}
+    steps={[
+      { to: 'p5', packet: '描く時間', title: 'ブラウザが、描き直す時間を知らせる', text: '1 秒間に約 60 回が目標です。' },
+      { to: 'draw', packet: 'Draw を呼ぶ', title: 'JavaScript が、Go の Draw を呼ぶ', text: '太陽の高さを少し変えて、c.Circle(240, sunY, 118) と書いた行に来ます。' },
+      { to: 'p5go', packet: '番号札 7 に、円', title: 'Go は、番号札で頼む', text: 'JavaScript の物は、Go のメモリには置けません。本物は JavaScript が預かり、Go には番号だけを渡しています。' },
+      { to: 'canvas', packet: '新しい円', title: 'JavaScript が 7 番を探し、円を描く', text: 'これを続けると、パラパラ漫画のように動いて見えます。', draw: true },
+    ]} />
+</Paper>
+
+---
+
+<Full class="shin-open is-dark">
+  <h2>速くした工夫</h2>
+  <p style="--i: 1; top: 208px">マスをとばす。先に済ませる。二度と戻らない。</p>
+  <Koma />
+</Full>
+
+---
+
+<Paper title="最初の絵まで、37.7 秒から 11.5 秒へ" at={[0, 6]}>
+  <div class="shin-bars">
+    <b>最初の Run から絵まで</b>
+    <div class="shin-bar"><i style="--v: 1"></i>37.7 秒</div><div class="shin-bar is-new"><i style="--v: 0.305"></i>11.5 秒</div>
+    <b>次に来たときの Run から絵まで</b>
+    <div class="shin-bar"><i style="--v: 0.302"></i>11.4 秒</div><div class="shin-bar is-new"><i style="--v: 0.088"></i>3.3 秒</div>
+    <b>続けて Run したとき</b>
+    <div class="shin-bar"><i style="--v: 0.061"></i>2.3 秒</div><div class="shin-bar is-new"><i style="--v: 0.022"></i>0.84 秒</div>
+    <b>最初のダウンロード</b>
+    <div class="shin-bar"><i style="--v: 0.92"></i>67.8 MB</div><div class="shin-bar is-new"><i style="--v: 0.353"></i>26.0 MB</div>
+  </div>
+  <p class="note" style="margin-top: 4px">灰色が前、赤が後。2026 年 12 月、工夫 1、3、5 を入れ、6 を作り直した変更の前後です。PC の Chromium で Pixel 7 を模し、回線は 20 Mbps、遅延 50 ms。Hello の例で計測。スマホの実機では測っていません。</p>
+</Paper>
+
+---
+
+<Paper tag="工夫 1" title="要らないマスを、とばす" at={[3, 4]}>
+  <Flow client:load height={270}
+    zones={[{ x: 0, w: 1128, name: 'Run で動く道具', tone: 'worker' }]}
+    nodes={[
+      { id: 'src', x: 24, y: 88, w: 150, title: 'main.go', mono: true },
+      { id: 'tidy', x: 204, y: 88, w: 190, title: 'go mod tidy', text: '使う部品を調べる', mono: true },
+      { id: 'build', x: 424, y: 88, w: 190, title: 'go build', text: '手順を組み立てる', mono: true },
+      { id: 'compile', x: 644, y: 88, w: 150, title: 'compile', mono: true },
+      { id: 'link', x: 814, y: 88, w: 130, title: 'link', mono: true },
+      { id: 'out', x: 964, y: 88, w: 146, title: 'main.wasm', mono: true },
+    ]}
+    links={[['src', 'tidy'], ['tidy', 'build'], ['build', 'compile'], ['compile', 'link'], ['link', 'out']]}
+    steps={[
+      { to: 'src', packet: 'main.go', title: '前は、4 つの道具が順に動いていた', text: '7.4 MB の go.wasm を取り、部品と手順を調べる時間がかかっていました。' },
+      { to: 'tidy', packet: '答えは毎回同じ', title: 'でも、調べた答えはいつも同じ', text: 'p5go と標準ライブラリしか使わないなら、部品も手順も、公開する前に決まっています。' },
+      { to: 'compile', packet: 'main.go', title: 'だから、compile へ直行する', text: 'go build が compile に渡すのと同じ引数を、Worker がじかに渡します。', out: ['tidy', 'build'] },
+      { to: 'out', packet: 'main.wasm', title: 'link もじかに呼んで、上がり', text: '公開モジュールや embed を使うコードは、これまでどおり go build に回します。迷う書き方も、同じく go build です。' },
+    ]} />
+</Paper>
+
+---
+
+<Paper tag="工夫 2" title="できる仕事は、先に済ませておく" at={3}>
+<div class="shin-cols" style="grid-template-columns: 1fr 480px; gap: 36px">
+<div>
+<div class="shin-packs">
+<i class="is-mine">main.go</i>
+{Array.from({ length: 66 }, (_, i) => <i style={`--i: ${i}`} />)}
+</div>
+<p class="note" data-step="1">緑の 66 個が、p5go と、組み込みの例が使う標準ライブラリです。</p>
+</div>
+<div>
+<Frame at={0}>
+<p>スケッチを 1 つ動かすには、fmt のような標準ライブラリと p5go も要ります。毎回ぜんぶコンパイルすると、待ち時間のほとんどが他人のコードになります。</p>
+</Frame>
+<Frame at="1-2">
+<p>公開する前に、開発者の PC で 1 回だけコンパイルしておきます。Run のときに compile が変換するのは、**あなたの main.go だけ**です。</p>
+
+```text
+packagefile fmt=/var/cache/c7/c7dc…-d
+packagefile math=/var/cache/…
+```
+
+<p>この importcfg は、部品の置き場所の一覧です。compile と link は、これを見て済んだ部品を拾います。</p>
+</Frame>
+</div>
+</div>
+<p class="key" data-step="2">コンパイル結果は、同じ版の Go で js / wasm 向けに作れば、どのコンピュータで作っても使い回せる。</p>
+</Paper>
+
+---
+
+<Paper tag="工夫 3" title="使うものだけ、取りに行く" at={2}>
+  <table>
+    <thead><tr><th>もの</th><th>圧縮後</th><th>前</th><th>今</th></tr></thead>
+    <tbody>
+      <tr><td>compile と link</td><td>13.6 MB</td><td>最初に取る</td><td>最初に取る</td></tr>
+      <tr><td>p5go と、よく使う部品 66 個</td><td>7.3 MB</td><td rowspan="2">まとめて 36.3 MB</td><td>最初に取る</td></tr>
+      <tr data-step="1"><td>残りの標準ライブラリ 308 個</td><td>約 33 MB</td><td><strong>import したもの</strong>だけ取る</td></tr>
+      <tr data-step="2"><td>go と asm</td><td>9.7 MB</td><td>最初に取る</td><td><strong>必要になったとき</strong>だけ取る</td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top: 18px" data-step="3">import の先で使う部品は、公開前に作った依存関係の表でたどり、4 つずつ並べて取ります。</p>
+  <p class="key" data-step="3">最初のダウンロードは、エディタ本体も含めて 67.8 MB から 26.0 MB になった。</p>
+</Paper>
+
+---
+
+<Paper tag="工夫 4" title="Run を待たずに、取り始める" at={[0, 1]}>
+  <Time rows={[
+    { name: '前：Run を押してから取る', end: 96, note: '絵', bars: [
+      { name: '画面', from: 0, to: 9 }, { name: 'コードを読む、書く', from: 9, to: 40, tone: 'user' }, { name: '道具を取る', from: 40, to: 74, tone: 'net' }, { name: 'ビルド', from: 74, to: 96 }] },
+    { name: '今：画面が使えるようになったら、裏で取る', end: 62, note: '絵', at: 1, bars: [
+      { name: '画面', from: 0, to: 9 }, { name: 'コードを読む、書く', from: 9, to: 40, tone: 'user' }, { name: '道具を取る', from: 9, to: 43, tone: 'net', row: 1 }, { name: 'ビルド', from: 40, to: 62 }] },
+  ]} />
+  <div class="shin-cols" style="margin-top: 34px" data-step="2">
+    <div class="shin-card is-page"><h3>画面の邪魔をしない</h3><p>先読みは、エディタが使えるようになってから始めます。</p></div>
+    <div class="shin-card is-worker"><h3>早く Run されても平気</h3><p>同じ読み込みが終わるのを待ちます。二重には取りません。</p></div>
+  </div>
+  <p class="note">長さは説明用で、計測した値ではありません。</p>
+</Paper>
+
+---
+
+<Paper tag="工夫 5" title="届いた端から、変換する" at={[2, 3]}>
+  <Time rows={[
+    { name: '前：届き終わってから、次へ', end: 92, note: '使える', bars: [
+      { name: 'ダウンロード', from: 0, to: 40, tone: 'net' }, { name: '展開', from: 40, to: 56 }, { name: '機械語に変換', from: 56, to: 92 }] },
+    { name: '今：届いた分から、展開と変換', end: 48, note: '使える', at: 1, bars: [
+      { name: 'ダウンロード', from: 0, to: 40, tone: 'net' }, { name: '展開', from: 3, to: 43, row: 1 }, { name: '機械語に変換', from: 6, to: 48, row: 2 }] },
+  ]} />
+<div class="shin-cols" style="margin-top: 26px; grid-template-columns: 620px 1fr" data-step="2">
+
+```js
+const body = response.body
+  .pipeThrough(new DecompressionStream('gzip'))
+await WebAssembly.compileStreaming(new Response(body,
+  { headers: { 'Content-Type': 'application/wasm' } }))
+```
+
+<p>52.5 MB の compile を、Go のメモリに一度も載せません。変換は 1 回だけで、次の Run からは起動だけです。<br /><span style="font-size: 17px; color: #5b6187">長さは説明用で、計測した値ではありません。</span></p>
+</div>
+</Paper>
+
+---
+
+<Paper tag="工夫 6" title="同じものは、二度と取りに行かない" at={2}>
+  <Flow client:load height={300}
+    zones={[
+      { x: 0, w: 760, name: 'あなたのブラウザ', tone: 'worker' },
+      { x: 790, w: 338, name: 'サイト', tone: 'os' },
+    ]}
+    nodes={[
+      { id: 'worker', x: 40, y: 96, w: 260, title: 'Worker', text: 'compile を使いたい' },
+      { id: 'cache', x: 400, y: 96, w: 320, title: 'Cache Storage', text: 'ブラウザが持つ、応答の置き場' },
+      { id: 'list', x: 820, y: 48, w: 278, title: 'assets.json', text: '中身のハッシュの一覧', mono: true },
+      { id: 'site', x: 820, y: 180, w: 278, title: 'compile.wasm.gz', text: '10.4 MB', mono: true },
+    ]}
+    links={[['worker', 'cache'], ['cache', 'site'], ['cache', 'list']]}
+    steps={[
+      { to: 'list', packet: 'compile = fb02…', title: '毎回確かめるのは、小さな一覧だけ', text: 'ハッシュは、中身から計算する短い値です。中身が 1 文字でも変われば、値も変わります。' },
+      { to: 'cache', packet: 'compile?v=fb02…', title: 'ハッシュ付きの名前で、手元を探す', text: '初めて来たときは、まだありません。' },
+      { to: 'site', packet: 'compile?v=fb02…', title: 'なければ、サイトから取って残す', text: '圧縮されたまま残します。' },
+      { to: 'worker', packet: '手元の compile', title: '次に来たときは、手元のものを使う', text: '10.4 MB のダウンロードが消えます。期限は付けていません。' },
+      { to: 'list', packet: 'compile = 9a4c…', title: 'サイトが更新されたら、名前が変わる', text: '古いものを使い続けることがないので、期限が要りません。合わなくなったものは消します。' },
+    ]} />
+</Paper>
+
+---
+
+<Paper tag="おまけ" title="大きなものは、写さずに渡す" at={[1, 5]}>
+  <Flow client:load height={280}
+    zones={[
+      { x: 0, w: 350, name: 'Worker', tone: 'worker' },
+      { x: 389, w: 350, name: 'ページ', tone: 'page' },
+      { x: 778, w: 350, name: '枠', tone: 'frame' },
+    ]}
+    nodes={[
+      { id: 'a', x: 45, y: 88, w: 260, title: 'Worker のメモリ', text: 'link が書いた場所' },
+      { id: 'b', x: 434, y: 88, w: 260, title: 'ページのメモリ', text: '受け取って、渡すだけ' },
+      { id: 'c', x: 823, y: 88, w: 260, title: '枠のメモリ', text: 'ここで起動する' },
+    ]}
+    links={[['a', 'b'], ['b', 'c']]}
+    steps={[
+      { to: 'a', packet: 'main.wasm', title: 'できた main.wasm を、枠まで運びたい', text: 'ふつうにメッセージで送ると、相手のメモリに写しを作ります。' },
+      { to: 'b', packet: 'main.wasm', title: '写さず、持ち主だけを移す', text: 'transferable という渡し方です。渡したあと、Worker の側からは読めなくなります。', out: ['a'] },
+      { to: 'c', packet: 'main.wasm', title: '枠へも、同じやり方で', text: 'お年玉袋を手渡すのと同じで、中身は最後まで 1 つです。大きなファイルでも、写す時間とメモリがかかりません。', out: ['b'] },
+    ]} />
+</Paper>
+
+---
+
+<Paper title="どの待ち時間に効くか" at={[0, 6]}>
+
+| 工夫 | 最初の Run | 次に来たとき | 続けて Run |
+| --- | --- | --- | --- |
+| 1　go コマンドをとばす | ● | ● | ● |
+| 2　標準ライブラリを先にコンパイル | ● | ● | ● |
+| 3　使うものだけ取る | ● |  |  |
+| 4　Run の前から取り始める | ● | ● |  |
+| 5　届いた端から変換する | ● | ● |  |
+| 6　手元に残して使い回す |  | ● |  |
+
+<p class="key" style="margin-top: 14px">速い道具に替えたのではなく、「今やらなくてよい仕事」を、公開する前か、Run の前へ動かした。</p>
+
+</Paper>
+
+---
+
+<Paper title="残っていること" at={6}>
+  <div class="shin-cols">
+    <div class="shin-card is-frame"><h3>終わらないループ</h3><p>枠を別のプロセスに置かないブラウザでは、今も固まります。Safari、Firefox、Android の Chrome では確かめていません。</p></div>
+    <div class="shin-card is-worker"><h3>公開モジュールは遠回り</h3><p>go mod tidy と go build を通るので、そのぶん待ちます。ブラウザに Git がないため、取得先は proxy.golang.org だけです。</p></div>
+    <div class="shin-card is-worker"><h3>link は毎回やり直し</h3><p>コードを 1 文字変えただけでも、使った部品をすべてつなぎ直します。</p></div>
+    <div class="shin-card is-page"><h3>並列にはならない</h3><p>js / wasm の Go は、使える CPU を 1 つと数えます。goroutine を増やしても、同時には動きません。</p></div>
+  </div>
+</Paper>
+
+---
+
+<Paper title="上がり：この資料の中でビルドする" at={6}>
+<div class="shin-cols" style="grid-template-columns: 1fr 560px; gap: 28px">
+<div>
+
+```go
+func draw(c *p5go.Canvas) {
+	sunY = c.Lerp(sunY, 112, 0.012)
+	dawn := c.Map(sunY, 330, 112, 0, 1)
+	// …空と、回る光
+	c.Fill(217, 58, 43)
+	c.Circle(240, sunY, 118)
+	// …富士山と波
+}
+```
+
+<ul style="margin-top: 18px">
+<li>右の枠は、本物の p5go Editor です。Run を押すと、あなたのブラウザが Go をビルドします。</li>
+<li>日が昇ったら、絵を押してみてください。</li>
+</ul>
+
+</div>
+<LiveSketch client:load hash="#code=eNptVUFv40QUPnt-xVOQkB1P3Zmxnbq7zWVL97SFqkWIVRShwZnGVhPbssdNoigS3YoDggNXtBIHOADLYbWCC_ydKKz4F2hm7KYpzen5e9-8ee97b14KHl_xsYApTzOE0mmRlxJsZHWmXCYdhKzOOJVJ_aUX59P9cpFP-dV-EY7zDnIQivOskjBLRzLBkIh0nEjoQxARDD4hCMlFIaDghSihkmUdyyXMMSwwyLrMMCS1gMtJzmUvgBVC17xUN1d19hLUrw--TzyCrDjPLoWUKQyGOpi6-rLOYp207cASWSol77zO7M4HMc-uedXByDLohZB1YSu-HUNXQ8eaog9aVuwdl4JLYUB7pxrHED7OL2SZXwlbfa-cu9CneV2Js1JUlRg9dgMGAVviybXIZHPpZV5CCk_6QJ5CCkfAgqeQuq5xbgvuAy8KkY3sFsFGzmVsQn5uO-BC7J3zbJRP7b0ewdAjDobG__KBPyQYmPE3kDrw4Nt3Vrru1W6xH5V8Zo9KPlOQg6xKTEQsYblCq6YdyvmYxlIV2jTajr3nJZ-K47zOpO04Tb_7EHsvRFnY6gsDpQwD8QhlDrJGfJapCLF3yluC75OWhYE6CFn7-_D-t7_XN7-uv7rZvP5x_erbzdffICv2nvH4alzmtVLR3OEzDExJoSLr4jUcMAz0sPcQPowwUNayHRXyeTqZ2CwMMTDWw0BVLOqTrmage831mvbS3ra9XHnSrnpf3lm6H4ELsks8QhhSs_ZpmfJsPBE2CwgGUy0LiNsjxJw5ziubO8a1RS_STKP_p7rEo9HjfONykGp1WxU9wBBGGAJfl3qclvFuMpRGjd6bt99tfv598-7d3Wk_MocpI_r0bjGURmr89HLAEPSM9VDR0FdVHGj4mRin2UXCC_30lK5fYCiUgCXPxgIGwwEbNpO1XLaXrDAs2aGye0TbPZVSGGg7VF0-MLh_D2f3cLLFaRtnpZsXe5-JUoq5XQzIEEMxoMNWvpNsZDI14__ik4uTRqd__vjJJF_ms7uxUPYR-NpoJkNR5oqwxzRlDkcQMm24fQiI2Q6zOYbZQtHmrm7laT6yy3yGgTldRtxw22A9V75b5jM1GQdMWV0atguoTLMxhirhI3Ff0lZP3Q5VfmOs2u1kuqXPdYkXNiG6xDtgWztwKSVOc6CZIpM6hiDYa9eBysHpUrrdOEpOLdv61dv17Zv17a0ybn55_-cPm-__-vf1m3sPzKR8ty5Vfno6PmyhQTpUmLdQClKP6g_176O-iUci3dOzukr0blcTy7NqwqWwC2_uRlstzTEHQ-EtDPU8l4anHciyqlkq4wTSTNqFl9TC7PqYVwLIE7RVbveNGQLdITx4CNZIXPJ6Inc4el1FDEOoZV6ZnEQs7b0Qw16AgRIMkcn1LC9sPagr9B_IRjKR" />
+</div>
+</Paper>
+
+---
+
+<Full class="shin-open is-dark">
+  <h2>今年も、<br />よく動く一年に</h2>
+  <p style="--i: 1; top: 300px">しくみは、サイトでも文章で読めます。</p>
+  <div class="shin-links">
+    <a href="https://p5go-editor.ryomak.jp/">p5go Editor で描いてみる</a>
+    <a href="https://p5go-editor.ryomak.jp/ja/docs/">しくみのページを読む</a>
+    <a href="https://github.com/ryomak/p5go">p5go のソースを見る</a>
+  </div>
+  <Kite text="上がり" />
+</Full>

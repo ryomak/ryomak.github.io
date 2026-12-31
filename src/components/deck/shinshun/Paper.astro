@@ -1,0 +1,21 @@
+---
+/** One tech slide: the title, and white paper to write on. */
+interface Props {
+  title: string
+  /** squares of the sugoroku that the slide is about, from 0 (Run) to 6 (draw) */
+  at?: number | number[]
+  /** where the facts come from */
+  sec?: string
+  /** a number such as 工夫 1 */
+  tag?: string
+}
+const { title, at = 0, sec, tag } = Astro.props
+---
+
+<div class="deck-full" data-at={String(at)}>
+  <div class="shin-paper">
+    <h2>{tag && <span class="shin-tag">{tag}</span>}{title}</h2>
+    {sec && <span class="shin-sec">{sec}</span>}
+    <div class="shin-body"><slot /></div>
+  </div>
+</div>

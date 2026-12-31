@@ -6,7 +6,7 @@
 - `.mdx` … Markdown に加えて、クリックでの段階表示、要素のモーフ、React / Svelte 部品が使えます
 
 どちらもフロントマターに `slides: true` を入れ、`---` で 1 枚ずつ区切ります。
-動く例は `src/content/slides/interactive-slides.mdx` です。
+動く例は `src/content/slides/p5go-editor-internals.mdx` です。
 
 ## 組み込み部品（.mdx、import 不要）
 
@@ -28,9 +28,9 @@
 ## React 部品を置く
 
 ```mdx
-import BinarySearch from '@components/deck/demo/BinarySearch.tsx'
+import ThreadLab from '@components/deck/shinshun/ThreadLab.tsx'
 
-<BinarySearch client:load target={23} />
+<ThreadLab client:load />
 ```
 
 クリックに合わせて動かすときは `useDeckStep` を使います。
@@ -58,6 +58,16 @@ export default function Demo() {
 - `<Lanes lanes={[…]} steps={[{ lane: 0, text: '…', at: 1 }]} />` は処理の流れの図です。`at` は現れるクリック数です。
 - `<Phone screens={[…]} />` は、スマホの画面と、その説明を並べた図です。1 クリックで 1 画面進みます。書ける項目は `Phone.astro` の `Screen` にあります。
 - 表紙は `<Full class="kami-cover">` に `<Scene moon={[x, y, 半径]} />` を敷きます。
+
+## 正月テーマ
+
+`theme: shinshun` にすると、富士山と海の上にすごろくのマスが並び、スライドが進むほど日が昇ります。例は `src/content/slides/p5go-editor-internals.mdx` です。
+
+- 本文は `<Paper title="題" at={3} tag="工夫 1" sec="補足">` で囲みます。`at` は光らせるマスの番号で、0 が Run、6 が描くです。`at={[3, 4]}` のように複数も書けます。マスの名前は `ShinshunStage.astro` にあります。
+- 中で使うクラスは、横並びの `shin-cols`（列数は `--n`）、色つきの箱の `shin-card`、結論の帯 `key`、注記の `note` です。
+- `<Flow client:load … />` は、箱の間を荷物が 1 クリックに 1 回ずつ移る図です。`steps` の `to` が行き先、`out` は消す箱、`add` はそこから現れる箱です。箱の位置は幅 1128px の板の上の座標です。
+- `<Time rows={[…]} />` は、待ち時間の前後を比べる帯です。
+- 景色を見せるスライドは `<Full class="shin-open">` を使います。日が昇った後半では `is-dark` を足して、文字を濃くします。
 
 ## 操作と URL
 

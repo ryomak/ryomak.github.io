@@ -1,0 +1,31 @@
+---
+/** Where the waiting goes: bars on a time axis, before and after. Lengths are for explanation. */
+interface Bar {
+  name: string
+  from: number
+  to: number
+  tone?: 'net' | 'work' | 'user' | 'done'
+  row?: number
+}
+interface Props {
+  rows: { name: string; bars: Bar[]; end: number; note: string; at?: number }[]
+}
+const { rows } = Astro.props
+---
+
+<div class="shin-time">
+  {rows.map(({ name, bars, end, note, at }) => {
+    const lines = Math.max(...bars.map(b => b.row ?? 0)) + 1
+    return (
+      <div class="shin-time-row" data-step={at}>
+        <b>{name}</b>
+        <div class="shin-time-plot" style={`height:${lines * 46}px`}>
+          {bars.map(b => (
+            <span class={`is-${b.tone ?? 'work'}`} style={`left:${b.from}%;width:${b.to - b.from}%;top:${(b.row ?? 0) * 46}px;--from:${b.from / 100}`}>{b.name}</span>
+          ))}
+          <i style={`left:${end}%`}><em>{note}</em></i>
+        </div>
+      </div>
+    )
+  })}
+</div>
