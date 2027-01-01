@@ -71,6 +71,16 @@ export default function Demo() {
 - `<Movie src poster label />` は音のない録画です。そのスライドが出るたびに、最初から流れます。
 - 景色を見せるスライドは `<Full class="shin-open">` を使います。日が昇った後半では `is-dark` を足して、文字を濃くします。
 
+## 厨房テーマ
+
+`theme: kitchen` にすると、タイル張りの厨房に、注文票がつるされた見た目になります。例は `src/content/slides/pstack-design-philosophy.mdx` です。
+
+- 本文は `<Slip title="題" at={3} sec="出典">` で囲みます。`at` は下ろす札の番号で、0 が注文、5 が配膳です。`at={[3, 4]}` のように複数も書けます。`night` を付けると、壁が夜の色になります。
+- 中で使うクラスは、横並びの `kit-cols`（列数は `--n`）、色つきの箱の `kit-card`（`is-potato` / `is-leaf` / `is-tomato`）、箇条書きの `kit-list`、結論の帯 `key`、注記の `note`、行を詰める `kit-tight` です。
+- `<Pass client:load … />` は、人や物の間を皿が 1 クリックに 1 回ずつ渡っていく図です。位置は幅 1128px の板の上の座標です。`icon` の名前は `Icon.tsx` にあります。
+- `<Recipe client:load … />` は、左の TODO に印が付き、右にその手順の中身が出る図です。
+- 章の扉は `<Full class="kit-open-slide">` に `<Chef hold="pan" />` を置きます。`hold` は `pan` / `recipe` / `spoon` / `lamp` です。
+
 ## 操作と URL
 
 `#3` は 3 枚目、`#3.2` は 3 枚目を 2 クリック進めた状態です。一覧（O）と印刷（P）では、どのスライドも最後まで進めた状態になります。

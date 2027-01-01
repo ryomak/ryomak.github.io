@@ -1,0 +1,20 @@
+---
+/** One slide: an order slip that hangs from the rail. */
+interface Props {
+  title: string
+  /** stations that the slide is about, from 0 (注文) to 5 (配膳) */
+  at?: number | number[]
+  /** where the facts come from */
+  sec?: string
+  night?: boolean
+}
+const { title, at = 0, sec, night } = Astro.props
+---
+
+<div class="deck-full" data-at={String(at)} data-night={night}>
+  <div class="kit-slip">
+    <h2>{title}</h2>
+    {sec && <span class="kit-sec">{sec}</span>}
+    <div class="kit-body"><slot /></div>
+  </div>
+</div>
