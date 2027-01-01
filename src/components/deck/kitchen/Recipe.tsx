@@ -1,11 +1,13 @@
 import { useDeckStep } from '../useDeckStep'
-import Icon, { type IconName } from './Icon'
+import Icon from './Icon'
+
+const NAMES = { main: 'メイン', sub: 'サブ' }
 
 interface Step {
   /** the line of the to-do list; the first step may have none */
   todo?: string
   station: number
-  who: { icon: IconName; name: string }[]
+  who: 'main' | 'sub'
   title: string
   text: string
   /** what this step leaves behind */
@@ -28,6 +30,7 @@ export default function Recipe({
       className='kit-recipe'
       data-steps={steps.length - 1}
       data-station={now.station}
+      data-who={steps.map(s => s.who).join('|')}
     >
       <div className='kit-todo'>
         <b>{name}</b>
@@ -50,19 +53,18 @@ export default function Recipe({
                     <path d='M7 14L12 20L21 8' />
                   </svg>
                   {s.todo}
+                  <i className={`kit-actor is-${s.who}`}>{NAMES[s.who]}</i>
                 </li>
               ),
           )}
         </ol>
       </div>
-      <div className='kit-work' key={index} aria-live='polite'>
+      <div className={`kit-work is-${now.who}`} key={index} aria-live='polite'>
         <div className='kit-who'>
-          {now.who.map(w => (
-            <span key={w.name}>
-              <Icon name={w.icon} />
-              {w.name}
-            </span>
-          ))}
+          <Icon name={now.who === 'main' ? 'parent' : 'agent'} />
+          {now.who === 'main'
+            ? 'メインエージェントがやる'
+            : 'サブエージェントがやる'}
         </div>
         <h3>{now.title}</h3>
         <p>{now.text}</p>
