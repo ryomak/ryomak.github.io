@@ -75,11 +75,13 @@ export default function Demo() {
 
 `theme: ramen` にすると、タイルの壁と赤いカウンターの店になり、スライドが進むほど右上のどんぶりに具が増えます。例は `src/content/slides/noodle-internals.mdx` です。
 
-- 本文は `<Board title="題" at={3} src="loop/loop.go#L363">` で囲みます。`at` は赤くする品書きの番号（0 が仕込む、5 が合わせる）、`src` は poteto/noodle のファイルで、右上のリンクになります。
-- `<Strand client:load … />` は、箱の間の麺を伝票が 1 クリックに 1 本ずつ滑る図です。`steps` の `to` が行き先、`strip` は赤くする品書き、`jump` は麺をたどらずに移る段です。箱の位置は、幅 1128px の板の上の座標です。
+店の見た目は飾りだけに使い、文字には料理や店のたとえを入れません。
+
+- 本文は `<Board title="題" at={3} src="loop/loop.go#L363">` で囲みます。`at` は赤くする上の札の番号（0 が状況収集、5 がマージ）、`src` は poteto/noodle のファイルで、右上のリンクになります。
+- `<Strand client:load … />` は、箱の間の麺を伝票が 1 クリックに 1 本ずつ滑る図です。`steps` の `to` が行き先、`strip` は赤くする札、`jump` は麺をたどらずに移る段です。箱の位置は、幅 1128px の板の上の座標です。
 - 色は担当を表します。`is-go`（緑、Go）、`is-llm`（黄、LLM）、`is-human`（赤、人）、`is-git`（灰、ファイルと Git）です。
 - 中で使うクラスは、横並びの `ramen-cols`（列数は `--n`、幅を変えるなら `--cols`）、箱の `ramen-card`、コードの横の説明の `ramen-notes`、結論の帯 `key`、注記の `note`、行を詰める `ramen-tight` です。
-- `<LoopLab client:load />` は、Noodle のループの模型です。決まりは `shop.ts` にあります。
+- `<LoopLab client:load />` は、Noodle のループのシミュレーターです。決まりは `shop.ts` にあります。
 - 表紙と章の扉は、`<Full class="ramen-open">` に `<Bowl full />` を置きます。
 
 ## 操作と URL

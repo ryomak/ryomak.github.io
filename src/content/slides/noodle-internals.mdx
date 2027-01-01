@@ -12,7 +12,7 @@ import LoopLab from '@components/deck/ramen/LoopLab.tsx'
 import Strand from '@components/deck/ramen/Strand.tsx'
 
 <Full class="ramen-open">
-  <div class="ramen-noren"><b>ぬ</b><b>う</b><b>ど</b><b>る</b></div>
+  <div class="ramen-noren"><b>N</b><b>O</b><b>O</b><b>D</b><b>L</b><b>E</b></div>
   <h1>スキルが、<br />ひとりでに回る</h1>
   <p style="--i: 2">poteto/noodle のしくみを、コードから読む</p>
   <Bowl full />
@@ -58,7 +58,7 @@ import Strand from '@components/deck/ramen/Strand.tsx'
 
 ---
 
-<Board title="エージェントは働く。でも、段取りは人のまま" src="docs/reference/faq.md">
+<Board title="エージェントは働く。でも、進行は人のまま" src="docs/reference/faq.md">
   <Strand client:load height={270}
     nodes={[
       { id: 'pick', x: 20, y: 90, w: 190, title: '仕事を選ぶ', text: '一覧を見る', tone: 'human' },
@@ -82,10 +82,10 @@ import Strand from '@components/deck/ramen/Strand.tsx'
 <Board title="足りないものを、順に足していく" src="docs/introduction.md">
   <div class="ramen-cols" style="--n: 3">
     <div class="ramen-card"><h3>1. いつ動かすかを書く</h3><p>スキルに <code>schedule:</code> を足します。</p><p>でも、それを読む相手がいません。</p></div>
-    <div class="ramen-card is-llm" data-step="1"><h3>2. 読む係も、スキルにする</h3><p>全部の <code>schedule:</code> を読み、次に何を動かすか決めるスキルを作ります。</p><p>でも、その係を動かすのは、やはり人です。</p></div>
-    <div class="ramen-card is-go" data-step="2"><h3>3. 回し続けるものを置く</h3><p>係を呼び、作業させ、取り込み、また係を呼ぶループです。</p><p>これが Noodle です。</p></div>
+    <div class="ramen-card is-llm" data-step="1"><h3>2. 読む役も、スキルにする</h3><p>全部の <code>schedule:</code> を読み、次に何を動かすか決めるスキルを作ります。</p><p>でも、そのスキルを動かすのは、やはり人です。</p></div>
+    <div class="ramen-card is-go" data-step="2"><h3>3. 回し続けるものを置く</h3><p>次を決めさせ、作業させ、マージし、また最初に戻るループです。</p><p>これが Noodle です。</p></div>
   </div>
-  <p class="key" data-step="3">予定を立てる係も、ただのスキル。だから、予定の立て方も Markdown で書き換えられる。</p>
+  <p class="key" data-step="3">次を決める役が、スケジューラー。これもスキルなので、決め方も Markdown で書き換えられる。</p>
 </Board>
 
 ---
@@ -137,14 +137,14 @@ schedule: 込み入った作業が終わったあと
       <tr data-step="3"><td>引き換え</td><td>毎回同じ。融通はきかない</td><td>融通がきく。同じ状況でも、判断が変わることがある</td></tr>
     </tbody>
   </table>
-  <p class="key" data-step="4">コードの中に、この文章を解釈する処理はない。文字のまま、予定係の指示に入るだけ。</p>
+  <p class="key" data-step="4">コードの中に、この文章を解釈する処理はない。文字のまま、スケジューラーへの指示に入るだけ。</p>
 </Board>
 
 ---
 
 <Full class="ramen-open">
   <h2>全体像</h2>
-  <p style="--i: 1; top: 280px">ループの一周は、6 つの工程。<br />壁の品書きが、今どこの話かを示します。</p>
+  <p style="--i: 1; top: 280px">ループの一周は、6 つの段階。<br />上の札が、今どの段階の話かを示します。</p>
   <Bowl full />
 </Full>
 
@@ -154,48 +154,48 @@ schedule: 込み入った作業が終わったあと
   <Strand client:load height={306}
     nodes={[
       { id: 'todo', x: 0, y: 112, w: 170, title: 'やること', text: 'todos.md', tone: 'git' },
-      { id: 'mise', x: 220, y: 20, w: 200, title: '仕込む', text: '状況を 1 枚に', tone: 'go' },
-      { id: 'sched', x: 490, y: 20, w: 200, title: '決める', text: '注文を書く', tone: 'llm' },
-      { id: 'valid', x: 760, y: 20, w: 200, title: '検める', text: '形式を確かめる', tone: 'go' },
-      { id: 'disp', x: 760, y: 204, w: 200, title: '配る', text: '作業場を用意する', tone: 'go' },
-      { id: 'cook', x: 490, y: 204, w: 200, title: '作る', text: '別々の作業場で', tone: 'llm' },
-      { id: 'merge', x: 220, y: 204, w: 200, title: '合わせる', text: 'main に取り込む', tone: 'go' },
+      { id: 'mise', x: 220, y: 20, w: 200, title: '状況収集', text: 'mise.json を作る', tone: 'go' },
+      { id: 'sched', x: 490, y: 20, w: 200, title: '計画', text: '次の仕事を選ぶ', tone: 'llm' },
+      { id: 'valid', x: 760, y: 20, w: 200, title: '検証', text: '形式を確かめる', tone: 'go' },
+      { id: 'disp', x: 760, y: 204, w: 200, title: '割り当て', text: 'worktree を作る', tone: 'go' },
+      { id: 'cook', x: 490, y: 204, w: 200, title: '実行', text: 'エージェントが作業', tone: 'llm' },
+      { id: 'merge', x: 220, y: 204, w: 200, title: 'マージ', text: 'main に取り込む', tone: 'go' },
     ]}
     links={[['todo', 'mise'], ['mise', 'sched'], ['sched', 'valid'], ['valid', 'disp'], ['disp', 'cook'], ['cook', 'merge'], ['merge', 'mise']]}
     steps={[
       { to: 'todo', ticket: 'ログイン切れを直す', title: '一覧に、仕事が 1 つある', text: 'ここから一周を追います。' },
-      { to: 'mise', strip: 0, ticket: 'mise.json', title: '仕込む：今の状況を、1 つのファイルにまとめる', text: 'やること、動いている人数、最近の結果、使えるスキル。判断の材料を全部そろえます。' },
-      { to: 'sched', strip: 1, ticket: '注文', title: '決める：予定係のエージェントが、次の仕事を選ぶ', text: '何を、どのスキルで、どのモデルにやらせるか。決めて、注文としてファイルに書きます。' },
-      { to: 'valid', strip: 2, ticket: '注文', title: '検める：Go のコードが、注文を確かめる', text: '形式が正しいか。頼まれたスキルは本当にあるか。' },
-      { to: 'disp', strip: 3, ticket: '#1 execute', title: '配る：作業場を作り、エージェントを起動する', text: '注文ごとに worktree を 1 つ用意します。' },
-      { to: 'cook', strip: 4, ticket: 'コミット', title: '作る：エージェントが、スキルの通りに作業する', text: 'ほかのエージェントとフォルダが別なので、互いの変更を踏みません。' },
-      { to: 'merge', strip: 5, ticket: 'main', title: '合わせる：できた変更を、1 つずつ取り込む', text: '同時には取り込みません。順番に並べます。' },
-      { to: 'mise', strip: 0, ticket: '新しい mise.json', title: '状況が変わったので、また仕込む', text: '済んだ仕事が一覧から消え、次の判断の材料になります。' },
+      { to: 'mise', strip: 0, ticket: 'mise.json', title: '状況収集：今の状況を、1 つのファイルにまとめる', text: 'やること、動いている人数、最近の結果、使えるスキル。次を決めるための情報を、全部そろえます。' },
+      { to: 'sched', strip: 1, ticket: 'order', title: '計画：スケジューラーのエージェントが、次の仕事を選ぶ', text: '何を、どのスキルで、どのモデルにやらせるか。仕事 1 件分の指示を order と呼び、ファイルに書きます。' },
+      { to: 'valid', strip: 2, ticket: 'order', title: '検証：Go のコードが、order を確かめる', text: '形式が正しいか。指定されたスキルは本当にあるか。' },
+      { to: 'disp', strip: 3, ticket: '#1 execute', title: '割り当て：worktree を作り、エージェントを起動する', text: '作業 1 つごとに、別の worktree を用意します。' },
+      { to: 'cook', strip: 4, ticket: 'コミット', title: '実行：エージェントが、スキルの通りに作業する', text: 'ほかのエージェントとフォルダが別なので、互いの変更を踏みません。' },
+      { to: 'merge', strip: 5, ticket: 'main', title: 'マージ：できた変更を、1 つずつ取り込む', text: '同時にはマージしません。順番に並べます。' },
+      { to: 'mise', strip: 0, ticket: '新しい mise.json', title: '状況が変わったので、また集める', text: '済んだ仕事が一覧から消え、次の計画に反映されます。' },
     ]} />
 </Board>
 
 ---
 
-<Board title="厨房のことばは、作者がコードで使っている" src="internal/stringx/stringx.go">
+<Board title="コードに出てくる用語" src="docs/reference/glossary.md">
   <table class="ramen-tight">
-    <thead><tr><th>Noodle のことば</th><th>厨房での意味</th><th>Noodle での意味</th></tr></thead>
+    <thead><tr><th>用語</th><th>意味</th></tr></thead>
     <tbody>
-      <tr><td>mise</td><td>mise en place。調理の前の下ごしらえ</td><td>判断の材料をまとめた <code>mise.json</code></td></tr>
-      <tr data-step="1"><td>order / stage</td><td>注文と、その中の工程</td><td>1 つの仕事と、作る・確かめるなどの段階</td></tr>
-      <tr data-step="2"><td>cook</td><td>料理人</td><td>作業するエージェントと、その 1 回の作業</td></tr>
-      <tr data-step="3"><td>chef</td><td>料理長</td><td><strong>人間</strong>。口を出すと「Chef guidance」として伝わる</td></tr>
-      <tr data-step="4"><td>oops</td><td>しまった</td><td>ビルドやテスト、記録が壊れたとき、直しに行くスキル</td></tr>
+      <tr><td>mise</td><td>今の状況をまとめたスナップショット。<code>mise.json</code> に書き出す</td></tr>
+      <tr data-step="1"><td>order</td><td>仕事 1 件分の指示。どのスキルを、どの順で、どのモデルで動かすかを持つ</td></tr>
+      <tr data-step="2"><td>stage</td><td>order の中の 1 段階。実装する execute、確かめる quality など、1 つのスキルにあたる</td></tr>
+      <tr data-step="3"><td>cook</td><td>stage を実行するエージェントのプロセス</td></tr>
+      <tr data-step="4"><td>chef</td><td>人間のこと。人からの指示は「Chef guidance」としてスケジューラーに渡る</td></tr>
+      <tr data-step="5"><td>oops</td><td>ビルドやテスト、記録が壊れたときに、直すためのスキル</td></tr>
     </tbody>
   </table>
-  <p class="note" data-step="5">料理人には、作業のたびに crispy-basil や smoky-miso のような名前が付きます。形容詞 20 個と食材 20 個の組み合わせです。</p>
 </Board>
 
 ---
 
 <Board title="判断は LLM に、手順は Go に" src="brain/architecture.md">
   <div class="ramen-cols">
-    <div class="ramen-card is-llm"><h3>LLM がやること</h3><ul><li>次に何をするか決める</li><li>コードを書く</li><li>できを見て、良し悪しを言う</li><li>失敗を見て、次の手を考える</li></ul></div>
-    <div class="ramen-card is-go" data-step="1"><h3>Go のコードがやること</h3><ul><li>回し続ける</li><li>ファイルを見張り、形式を確かめる</li><li>同時に動かす数を守る</li><li>作業場を作り、取り込み、片付ける</li></ul></div>
+    <div class="ramen-card is-llm"><h3>LLM がやること</h3><ul><li>次に何をするか決める</li><li>コードを書く</li><li>変更をレビューする</li><li>失敗を見て、次の手を考える</li></ul></div>
+    <div class="ramen-card is-go" data-step="1"><h3>Go のコードがやること</h3><ul><li>回し続ける</li><li>ファイルを見張り、形式を確かめる</li><li>同時に動かす数を守る</li><li>worktree を作り、マージし、消す</li></ul></div>
   </div>
   <p class="key" data-step="2">答えが 1 つに決まることは、LLM に頼まない。だから、回り方は予想でき、テストもできる。</p>
   <p class="note" data-step="2">このあとの図でも、黄色は LLM、緑は Go、赤は人、灰色はファイルと Git です。</p>
@@ -207,9 +207,9 @@ schedule: 込み入った作業が終わったあと
   <table class="ramen-tight">
     <thead><tr><th>.noodle/ の中</th><th>書く側</th><th>読む側</th><th>中身</th></tr></thead>
     <tbody>
-      <tr><td><code>mise.json</code></td><td>Go</td><td>予定係</td><td>判断の材料</td></tr>
-      <tr data-step="1"><td><code>orders-next.json</code></td><td>予定係</td><td>Go</td><td>新しい注文の案</td></tr>
-      <tr data-step="1"><td><code>orders.json</code></td><td>Go</td><td>だれでも</td><td>確定した注文と、進み具合</td></tr>
+      <tr><td><code>mise.json</code></td><td>Go</td><td>スケジューラー</td><td>今の状況</td></tr>
+      <tr data-step="1"><td><code>orders-next.json</code></td><td>スケジューラー</td><td>Go</td><td>新しい order の案</td></tr>
+      <tr data-step="1"><td><code>orders.json</code></td><td>Go</td><td>だれでも</td><td>確定した order と、進み具合</td></tr>
       <tr data-step="2"><td><code>loop-events.ndjson</code></td><td>Go、外のツール</td><td>Go</td><td>起きたことの記録（1 行に 1 件）</td></tr>
       <tr data-step="3"><td><code>control.ndjson</code></td><td>人（画面から）</td><td>Go</td><td>止める、取り込むなどの指示</td></tr>
       <tr data-step="4"><td><code>sessions/…/</code></td><td>Go</td><td>画面、人</td><td>作業 1 回ごとの指示文と、出力の全部</td></tr>
@@ -222,7 +222,7 @@ schedule: 込み入った作業が終わったあと
 
 <Full class="ramen-open">
   <h2>一周を、<br />コードで追う</h2>
-  <p style="--i: 1">仕込むところから、合わせるところまで</p>
+  <p style="--i: 1">状況収集から、マージまで</p>
   <Bowl full />
 </Full>
 
@@ -253,9 +253,9 @@ case "orders.json", "orders-next.json",
 </div>
 <ul class="ramen-notes">
 <li><b>1 秒ごとに回る</b>何も起きていなくても、様子を見に行きます。</li>
-<li data-step="1"><b>ファイルが変わると、すぐ回る</b>予定係が注文を書いた瞬間や、人が指示を出した瞬間です。</li>
+<li data-step="1"><b>ファイルが変わると、すぐ回る</b>スケジューラーが order を書いた瞬間や、人が指示を出した瞬間です。</li>
 <li data-step="2"><b>合図は、1 つしかためない</b>一度に 10 回変わっても、次の一周は 1 回で足ります。</li>
-<li data-step="3"><b>回すのは、いつも 1 本の流れ</b>注文の状態を書き換える場所が 1 つなので、取り合いになりません。</li>
+<li data-step="3"><b>回すのは、いつも 1 本の流れ</b>order の状態を書き換える場所が 1 つなので、取り合いになりません。</li>
 </ul>
 </div>
 <p class="note" style="margin-top: 6px">コードは、説明に要るところだけに短くしています。以下のスライドも同じです。</p>
@@ -267,10 +267,10 @@ case "orders.json", "orders-next.json",
   <table class="ramen-tight">
     <tbody>
       <tr><td>1. 片付ける</td><td>終わった作業と、済んだ取り込みを記録する。人の指示も、ここで実行する</td><td><code>runCycleMaintenance</code></td></tr>
-      <tr data-step="1"><td>2. 仕込む</td><td>状況を集めて <code>mise.json</code> を書く</td><td><code>buildCycleBrief</code></td></tr>
-      <tr data-step="2"><td>3. 注文を受ける</td><td><code>orders-next.json</code> があれば確かめて取り込む。要るなら予定係を呼ぶ</td><td><code>prepareOrdersForCycle</code></td></tr>
-      <tr data-step="3"><td>4. 配り先を決める</td><td>空きを数え、始められる工程を選ぶ</td><td><code>planCycleSpawns</code></td></tr>
-      <tr data-step="4"><td>5. 起動する</td><td>作業場を作り、エージェントを動かす</td><td><code>spawnPlannedCandidates</code></td></tr>
+      <tr data-step="1"><td>2. 状況を集める</td><td>状況を集めて <code>mise.json</code> を書く</td><td><code>buildCycleBrief</code></td></tr>
+      <tr data-step="2"><td>3. order を受け取る</td><td><code>orders-next.json</code> があれば検証して反映する。必要ならスケジューラーを呼ぶ</td><td><code>prepareOrdersForCycle</code></td></tr>
+      <tr data-step="3"><td>4. 割り当てる</td><td>空いている枠を数え、始められる stage を選ぶ</td><td><code>planCycleSpawns</code></td></tr>
+      <tr data-step="4"><td>5. 起動する</td><td>worktree を作り、エージェントを動かす</td><td><code>spawnPlannedCandidates</code></td></tr>
       <tr data-step="5"><td>6. 保存する</td><td>今の状態を、ディスクに書き出す</td><td><code>flushState</code></td></tr>
     </tbody>
   </table>
@@ -279,7 +279,7 @@ case "orders.json", "orders-next.json",
 
 ---
 
-<Board title="仕込む：判断の材料を、1 枚にする" at={0} src="mise/types.go">
+<Board title="状況収集：計画に要る情報を、1 つの JSON にする" at={0} src="mise/types.go">
 <div class="ramen-cols" style="--cols: 560px 1fr">
 <div>
 
@@ -302,8 +302,8 @@ case "orders.json", "orders-next.json",
 </div>
 <ul class="ramen-notes">
 <li><b>backlog</b>やることの一覧。済んだものは入りません。</li>
-<li data-step="1"><b>resources</b>あと何人分、動かせるか。</li>
-<li data-step="2"><b>recent_events</b>前に予定を立ててから、起きたこと。最大 50 件です。</li>
+<li data-step="1"><b>resources</b>エージェントを、あと何個動かせるか。</li>
+<li data-step="2"><b>recent_events</b>前に計画を立ててから、起きたこと。最大 50 件です。</li>
 <li data-step="3"><b>task_types</b><code>schedule:</code> の付いたスキルの一覧。文章のまま入っています。</li>
 </ul>
 </div>
@@ -318,22 +318,22 @@ case "orders.json", "orders-next.json",
       { id: 'src', x: 20, y: 90, w: 240, title: 'GitHub Issues など', text: 'チームの課題の置き場', tone: 'git' },
       { id: 'sync', x: 320, y: 20, w: 220, title: 'sync', text: 'あなたのスクリプト', mono: true },
       { id: 'mise', x: 610, y: 20, w: 220, title: 'mise.json', text: 'backlog の欄', mono: true, tone: 'go' },
-      { id: 'work', x: 900, y: 90, w: 210, title: '作業', text: '決める〜合わせる', tone: 'llm' },
+      { id: 'work', x: 900, y: 90, w: 210, title: '作業', text: '計画〜マージ', tone: 'llm' },
       { id: 'done', x: 465, y: 172, w: 220, title: 'done 1', text: 'あなたのスクリプト', mono: true },
     ]}
     links={[['src', 'sync'], ['sync', 'mise'], ['mise', 'work'], ['work', 'done'], ['done', 'src']]}
     steps={[
       { to: 'src', ticket: '課題 1', title: '課題が、すでに別の場所にある', text: 'そのまま使えます。写し直す必要はありません。' },
-      { to: 'sync', ticket: '1 行に 1 件の JSON', title: 'sync：課題を読み、1 行に 1 件ずつ書き出す', text: '必要なのは id と title だけ。ほかの項目は、予定係にそのまま見えます。何の言語で書いても構いません。' },
-      { to: 'mise', ticket: 'backlog', title: '仕込みのたびに、最新の一覧が入る', text: '読めない行があれば、そこだけ飛ばして警告を出します。' },
-      { to: 'work', ticket: '注文 1', title: 'あとは、いつもの一周', text: '予定係は、一覧がどこから来たかを気にしません。' },
-      { to: 'done', ticket: '済み', title: 'done：注文の最後の工程が終わったら、呼ばれる', text: 'この橋渡しを、アダプターと呼びます。はじめから付いているのは、todos.md を読み書きするものです。' },
+      { to: 'sync', ticket: '1 行に 1 件の JSON', title: 'sync：課題を読み、1 行に 1 件ずつ書き出す', text: '必要なのは id と title だけ。ほかの項目は、スケジューラーにそのまま見えます。何の言語で書いても構いません。' },
+      { to: 'mise', ticket: 'backlog', title: '状況を集めるたびに、最新の一覧が入る', text: '読めない行があれば、そこだけ飛ばして警告を出します。' },
+      { to: 'work', ticket: 'order 1', title: 'あとは、いつもの一周', text: 'スケジューラーは、一覧がどこから来たかを気にしません。' },
+      { to: 'done', ticket: '済み', title: 'done：order の最後の stage が終わったら、呼ばれる', text: 'sync や done をまとめて、アダプターと呼びます。はじめから付いているのは、todos.md を読み書きするものです。' },
     ]} />
 </Board>
 
 ---
 
-<Board title="中身が変わったときだけ、予定係を呼ぶ" at={[0, 1]} src="mise/builder.go#L109">
+<Board title="中身が変わったときだけ、スケジューラーを呼ぶ" at={[0, 1]} src="mise/builder.go#L109">
 <div class="ramen-cols" style="--cols: 600px 1fr">
 <div>
 
@@ -357,17 +357,17 @@ if miseChanged && !l.hasActiveScheduleCook() &&
 
 </div>
 <ul class="ramen-notes">
-<li><b>1 秒ごとに仕込むが、毎回は呼ばない</b>予定係も LLM です。呼ぶたびに、お金と時間がかかります。</li>
+<li><b>状況は 1 秒ごとに集めるが、毎回は呼ばない</b>スケジューラーも LLM です。呼ぶたびに、お金と時間がかかります。</li>
 <li data-step="1"><b>作った時刻だけは、比べない</b>時刻まで比べると、毎秒「変わった」ことになってしまいます。</li>
-<li data-step="2"><b>変わっていたら、予定係への注文を足す</b>予定を立てるのも、ふつうの注文の 1 つとして扱います。</li>
+<li data-step="2"><b>変わっていたら、スケジューラー用の order を足す</b>計画を立てるのも、ふつうの order の 1 つとして扱います。</li>
 </ul>
 </div>
-<p class="key" data-step="3">予定係が「やることなし」と答えたら、一覧などが変わらない限り、5 分は呼ばない。</p>
+<p class="key" data-step="3">スケジューラーが「やることなし」と答えたら、一覧などが変わらない限り、5 分は呼ばない。</p>
 </Board>
 
 ---
 
-<Board title="決める：予定係に渡す指示" at={1} src="loop/schedule.go#L284">
+<Board title="計画：スケジューラーに渡すプロンプト" at={1} src="loop/schedule.go#L284">
 <div class="ramen-cols" style="--cols: 640px 1fr">
 <div>
 
@@ -391,16 +391,16 @@ Task types you may schedule:
 <ul class="ramen-notes">
 <li><b>読むもの、書くもの</b>mise.json を読み、orders-next.json に書く。それだけです。</li>
 <li data-step="1"><b>人に聞かず、自分で決める</b>人の返事を待つと、全体が止まるからです。</li>
-<li data-step="2"><b>頼めるスキルの一覧</b><code>schedule:</code> の文章が、そのまま並びます。ここで初めて読まれます。</li>
-<li data-step="3"><b>ほかに入るもの</b>注文の書式、前回の注文の誤り、前回の失敗、人からの口出し。</li>
+<li data-step="2"><b>使えるスキルの一覧</b><code>schedule:</code> の文章が、そのまま並びます。ここで初めて読まれます。</li>
+<li data-step="3"><b>ほかに入るもの</b>order の書式、前回の order の誤り、前回の失敗、人からの指示。</li>
 </ul>
 </div>
-<p class="key" data-step="4">予定係は、コードを書かない。だれが何をするかだけを決める。</p>
+<p class="key" data-step="4">スケジューラーは、コードを書かない。どのスキルで何をするかだけを決める。</p>
 </Board>
 
 ---
 
-<Board title="注文は、工程の列" at={1} src="internal/orderx/compact.go">
+<Board title="order は、stage の並び" at={1} src="internal/orderx/compact.go">
 <div class="ramen-cols" style="--cols: 600px 1fr">
 <div>
 
@@ -421,34 +421,34 @@ Task types you may schedule:
 
 </div>
 <ul class="ramen-notes">
-<li><b>do：どのスキルを使うか</b>作る、確かめる、振り返る、の順です。</li>
-<li data-step="1"><b>with / model：だれに頼むか</b>工程ごとに変えられます。書いた本人とは別のモデルに確かめさせる、といった頼み方ができます。</li>
+<li><b>do：どのスキルを使うか</b>実装する、確かめる、振り返る、の順です。</li>
+<li data-step="1"><b>with / model：どのモデルを使うか</b>stage ごとに変えられます。書いた本人とは別のモデルに確かめさせる、といった使い方ができます。</li>
 <li data-step="2"><b>rationale：なぜ選んだか</b>作業するエージェントにも伝わります。</li>
 <li data-step="3"><b>進み具合は、書かない</b>どこまで済んだかを管理するのは、Go の側です。</li>
 </ul>
 </div>
-<p class="key" data-step="4">工程の順番を決めるのは LLM。決まった順番を守らせるのは Go。</p>
+<p class="key" data-step="4">stage の順番を決めるのは LLM。決まった順番を守らせるのは Go。</p>
 </Board>
 
 ---
 
-<Board title="検める：注文は、別のファイルで受け取る" at={2} src="loop/orders.go#L302">
+<Board title="検証：order の案は、別のファイルで受け取る" at={2} src="loop/orders.go#L302">
   <Strand client:load height={270}
     zones={[
-      { x: 0, w: 330, name: '予定係', tone: 'llm' },
+      { x: 0, w: 330, name: 'スケジューラー', tone: 'llm' },
       { x: 360, w: 768, name: 'Go のループ', tone: 'go' },
     ]}
     nodes={[
-      { id: 'next', x: 45, y: 98, w: 240, title: 'orders-next.json', text: '注文の案', mono: true },
+      { id: 'next', x: 45, y: 98, w: 240, title: 'orders-next.json', text: 'order の案', mono: true },
       { id: 'check', x: 400, y: 98, w: 190, title: '確かめる', text: '知らない項目は不可' },
-      { id: 'orders', x: 660, y: 98, w: 200, title: 'orders.json', text: '確定した注文', mono: true },
+      { id: 'orders', x: 660, y: 98, w: 200, title: 'orders.json', text: '確定した order', mono: true },
       { id: 'rm', x: 920, y: 98, w: 180, title: '案を消す' },
     ]}
     links={[['next', 'check'], ['check', 'orders'], ['orders', 'rm']]}
     steps={[
-      { to: 'next', strip: 2, ticket: '注文 1、2', title: '予定係が書くのは、案のほうだけ', text: '進行中の注文が入った orders.json には、さわらせません。' },
-      { to: 'check', strip: 2, ticket: '注文 1、2', title: '形式を、厳しく確かめる', text: '決められていない項目が 1 つでもあれば、案ごと受け取りません。' },
-      { to: 'orders', strip: 2, ticket: '注文 1、2', title: '今の注文に、足し合わせる', text: '同じ id の注文は、二重に足しません。失敗していた注文は、新しい案で置き換えます。' },
+      { to: 'next', strip: 2, ticket: 'order 1、2', title: 'スケジューラーが書くのは、案のほうだけ', text: '進行中の order が入った orders.json には、さわらせません。' },
+      { to: 'check', strip: 2, ticket: 'order 1、2', title: '形式を、厳しく確かめる', text: '決められていない項目が 1 つでもあれば、案ごと受け取りません。' },
+      { to: 'orders', strip: 2, ticket: 'order 1、2', title: '今の order に、足し合わせる', text: '同じ id の order は、二重に足しません。失敗していた order は、新しい案で置き換えます。' },
       { to: 'rm', strip: 2, ticket: '済み', title: '保存してから、案を消す', text: '保存と消去のあいだで落ちたら、次に起動したとき、もう一度足そうとします。二重に足さないので、結果は変わりません。' },
     ]} />
 </Board>
@@ -458,56 +458,56 @@ Task types you may schedule:
 <Board title="書き間違えても、止まらない" at={[1, 2]} src="loop/orders.go#L314">
   <Strand client:load height={270}
     nodes={[
-      { id: 'sched', x: 20, y: 93, w: 210, title: '予定係', text: '注文を書く', tone: 'llm' },
+      { id: 'sched', x: 20, y: 93, w: 210, title: 'スケジューラー', text: 'order を書く', tone: 'llm' },
       { id: 'check', x: 330, y: 93, w: 210, title: '確かめる', tone: 'go' },
       { id: 'bad', x: 650, y: 10, w: 290, title: 'orders-next.json.bad', text: '名前を変えて残す', mono: true, tone: 'git' },
       { id: 'prompt', x: 650, y: 176, w: 290, title: '次の指示に、誤りを書く', text: 'PREVIOUS ORDERS ISSUE', tone: 'go' },
     ]}
     links={[['sched', 'check'], ['check', 'bad'], ['bad', 'prompt'], ['prompt', 'sched']]}
     steps={[
-      { to: 'sched', strip: 1, ticket: '"task": "execute"', title: '予定係が、項目の名前を間違えた', text: '正しくは do です。LLM なので、こういうことは起きます。' },
+      { to: 'sched', strip: 1, ticket: '"task": "execute"', title: 'スケジューラーが、項目の名前を間違えた', text: '正しくは do です。LLM なので、こういうことは起きます。' },
       { to: 'check', strip: 2, ticket: '知らない項目', title: '受け取りを断る', text: 'それらしく直して受け取ることは、しません。' },
       { to: 'bad', strip: 2, ticket: '.bad', title: '間違えた案は、捨てずに残す', text: 'どけておくので、次の周のじゃまになりません。あとから人が見ることもできます。' },
-      { to: 'prompt', strip: 2, ticket: '誤りの中身', title: '何がだめだったかを、次の指示に入れる', text: 'エラーの文が、そのまま予定係への説明になります。' },
-      { to: 'sched', strip: 1, ticket: '"do": "execute"', title: '予定係が、自分で書き直す', text: '人の手はいりません。ループは止まらずに、回り続けます。' },
+      { to: 'prompt', strip: 2, ticket: '誤りの中身', title: '何がだめだったかを、次の指示に入れる', text: 'エラーの文が、そのままスケジューラーへの説明になります。' },
+      { to: 'sched', strip: 1, ticket: '"do": "execute"', title: 'スケジューラーが、自分で書き直す', text: '人の手はいりません。ループは止まらずに、回り続けます。' },
     ]} />
 </Board>
 
 ---
 
-<Board title="配る：始めてよい工程を選ぶ" at={3} src="internal/dispatch/dispatch.go#L38">
-  <p>注文を古い順に見て、始められない理由が 1 つもなければ、次の工程を始めます。</p>
+<Board title="割り当て：始めてよい stage を選ぶ" at={3} src="internal/dispatch/dispatch.go#L38">
+  <p>order を古い順に見て、始められない理由が 1 つもなければ、次の stage を始めます。</p>
   <table class="ramen-tight" style="margin-top: 12px">
     <thead><tr><th>始めない理由</th><th>どんなときか</th></tr></thead>
     <tbody>
-      <tr><td><code>failed</code></td><td>この注文は、前の工程で失敗している</td></tr>
-      <tr data-step="1"><td><code>busy</code></td><td>同じ注文の前の工程が、まだ終わっていない</td></tr>
+      <tr><td><code>failed</code></td><td>この order は、前の stage で失敗している</td></tr>
+      <tr data-step="1"><td><code>busy</code></td><td>同じ order の前の stage が、まだ終わっていない</td></tr>
       <tr data-step="2"><td><code>pending_review</code></td><td>人の確認を待っている</td></tr>
       <tr data-step="3"><td><code>ticketed</code></td><td>ほかのエージェントが、この仕事に手をつけている</td></tr>
       <tr data-step="4"><td><code>capacity</code></td><td>同時に動かせる数（はじめは 4）を使い切っている</td></tr>
     </tbody>
   </table>
-  <p class="key" data-step="5">確認待ちの注文も、席を 1 つ使う。人が見ないまま 4 件たまると、新しい仕事は始まらない。</p>
+  <p class="key" data-step="5">確認待ちの order も、同時実行の枠を 1 つ使う。人が見ないまま 4 件たまると、新しい仕事は始まらない。</p>
 </Board>
 
 ---
 
-<Board title="注文どうしは並んで進み、注文の中は順番に進む" at={[3, 4, 5]}>
+<Board title="order どうしは並列、order の中は直列" at={[3, 4, 5]}>
   <div class="ramen-lanes" style="margin-top: 4px">
-    <b>注文 1</b><div><span style="--from: 1; --len: 30">execute</span><span class="is-merge" style="--from: 32; --len: 7">合流</span><span style="--from: 40; --len: 18">quality</span><span style="--from: 59; --len: 16">reflect</span></div>
-    <b>注文 2</b><div><span style="--from: 1; --len: 38">execute</span><span class="is-merge" style="--from: 40; --len: 7">合流</span><span style="--from: 48; --len: 18">quality</span></div>
-    <b>注文 3</b><div><span style="--from: 1; --len: 20">execute</span><span class="is-merge" style="--from: 22; --len: 7">合流</span><span style="--from: 30; --len: 18">quality</span><span style="--from: 49; --len: 16">reflect</span></div>
+    <b>order 1</b><div><span style="--from: 1; --len: 30">execute</span><span class="is-merge" style="--from: 32; --len: 7">マージ</span><span style="--from: 40; --len: 18">quality</span><span style="--from: 59; --len: 16">reflect</span></div>
+    <b>order 2</b><div><span style="--from: 1; --len: 38">execute</span><span class="is-merge" style="--from: 40; --len: 7">マージ</span><span style="--from: 48; --len: 18">quality</span></div>
+    <b>order 3</b><div><span style="--from: 1; --len: 20">execute</span><span class="is-merge" style="--from: 22; --len: 7">マージ</span><span style="--from: 30; --len: 18">quality</span><span style="--from: 49; --len: 16">reflect</span></div>
   </div>
   <p class="note">長さは説明のためのものです。</p>
   <div class="ramen-cols" style="margin-top: 18px">
-    <div class="ramen-card" data-step="1"><h3>工程のあいだに、LLM はいない</h3><p>1 つ終わると、Go のコードが次の工程を始めます。予定係に聞き直しません。</p></div>
-    <div class="ramen-card" data-step="2"><h3>次の工程は、合流のあと</h3><p>execute の変更が main に入ってから、quality の作業場を作ります。だから、確かめる側にも変更が見えます。</p></div>
+    <div class="ramen-card" data-step="1"><h3>stage のあいだに、LLM はいない</h3><p>1 つ終わると、Go のコードが次の stage を始めます。スケジューラーに聞き直しません。</p></div>
+    <div class="ramen-card" data-step="2"><h3>次の stage は、マージのあと</h3><p>execute の変更が main に入ってから、quality の worktree を作ります。だから、確かめる側にも変更が見えます。</p></div>
   </div>
 </Board>
 
 ---
 
-<Board title="1 人に 1 つ、作業場を用意する" at={3} src="worktree/commands.go">
+<Board title="割り当て：stage ごとに worktree を分ける" at={3} src="worktree/commands.go">
 <div class="ramen-cols" style="--cols: 560px 1fr">
 <div>
 
@@ -517,21 +517,21 @@ git worktree add .worktrees/1-0-execute \
 ```
 
 ```text
-my-app/                 ← main（あなたの場所）
+my-app/                 ← main（ふだんのフォルダ）
 ├── .noodle/
 ├── todos.md
 └── .worktrees/
-    ├── 1-0-execute/    ← 注文 1 の 0 番目の工程
-    ├── 2-0-execute/    ← 注文 2 の 0 番目の工程
-    └── 3-1-quality/    ← 注文 3 の 1 番目の工程
+    ├── 1-0-execute/    ← order 1 の 0 番目の stage
+    ├── 2-0-execute/    ← order 2 の 0 番目の stage
+    └── 3-1-quality/    ← order 3 の 1 番目の stage
 ```
 
 </div>
 <ul class="ramen-notes">
 <li><b>フォルダごと、別にする</b>同じファイルを同時に直しても、作業中はぶつかりません。</li>
-<li data-step="1"><b>名前で、どの仕事かわかる</b>注文の id、工程の番号、スキルの名前です。</li>
-<li data-step="2"><b>やり直すときは、続きから</b>同じ名前の作業場が残っていれば使います。前にしたコミットの一覧も、指示に入ります。</li>
-<li data-step="3"><b>予定係だけは、例外</b>.noodle/ を読み書きするので、元のフォルダで動きます。</li>
+<li data-step="1"><b>名前で、どの仕事かわかる</b>order の id、stage の番号、スキルの名前です。</li>
+<li data-step="2"><b>やり直すときは、続きから</b>同じ名前の worktree が残っていれば使います。前にしたコミットの一覧も、指示に入ります。</li>
+<li data-step="3"><b>スケジューラーだけは、例外</b>.noodle/ を読み書きするので、元のフォルダで動きます。</li>
 </ul>
 </div>
 <p class="key" data-step="4">「気をつけて」と頼むのではなく、ぶつかりようがない形にする。</p>
@@ -539,7 +539,7 @@ my-app/                 ← main（あなたの場所）
 
 ---
 
-<Board title="作る：エージェントの起動は、コマンド 1 つ" at={4} src="dispatcher/command.go">
+<Board title="実行：エージェントの起動は、コマンド 1 つ" at={4} src="dispatcher/command.go">
 <div class="ramen-cols" style="--cols: 600px 1fr">
 <div>
 
@@ -564,9 +564,9 @@ Context: 本番に影響。一覧で優先度が最も高い
 
 </div>
 <ul class="ramen-notes">
-<li><b>入り口は、ふつうの Claude Code</b>LLM の API は呼びません。手元にある道具を、そのまま動かします。</li>
+<li><b>入り口は、ふつうの Claude Code</b>LLM の API は呼びません。手元に入っている CLI を、そのまま動かします。</li>
 <li data-step="1"><b>やり方は、システムプロンプトに</b>Noodle の決まりごとと、スキルの本文、参考資料を入れます。</li>
-<li data-step="2"><b>頼みごとは、短い</b>何をするかと、選ばれた理由です。</li>
+<li data-step="2"><b>ユーザープロンプトは、短い</b>何をするかと、選ばれた理由です。</li>
 <li data-step="3"><b>確認は、全部飛ばす</b>bypassPermissions は、コマンドの実行前に人へ聞かない設定です。あとで、もう一度触れます。</li>
 </ul>
 </div>
@@ -578,27 +578,27 @@ Context: 本番に影響。一覧で優先度が最も高い
   <Strand client:load height={306}
     nodes={[
       { id: 'end', x: 0, y: 112, w: 190, title: '作業が終わった', tone: 'llm' },
-      { id: 'msg', x: 250, y: 112, w: 210, title: '「待った」は？', text: 'stage_message', tone: 'go' },
+      { id: 'msg', x: 250, y: 112, w: 210, title: '停止の要求は？', text: 'stage_message', tone: 'go' },
       { id: 'diff', x: 520, y: 112, w: 190, title: '変更はあるか', text: '新しいコミット', tone: 'go' },
-      { id: 'mode', x: 770, y: 20, w: 160, title: 'auto か', text: 'モード', tone: 'go' },
-      { id: 'queue', x: 980, y: 20, w: 148, title: '合流の列', tone: 'go' },
+      { id: 'mode', x: 750, y: 20, w: 140, title: 'auto か', text: 'モード', tone: 'go' },
+      { id: 'queue', x: 938, y: 20, w: 190, title: 'マージキュー', tone: 'go' },
       { id: 'park', x: 770, y: 212, w: 358, title: '人の確認待ち', text: 'pending-review.json', tone: 'human' },
-      { id: 'next', x: 250, y: 222, w: 210, h: 74, title: '次の工程へ', tone: 'go' },
+      { id: 'next', x: 250, y: 222, w: 210, h: 74, title: '次の stage へ', tone: 'go' },
     ]}
     links={[['end', 'msg'], ['msg', 'diff'], ['diff', 'mode'], ['mode', 'queue'], ['mode', 'park'], ['diff', 'next']]}
     steps={[
-      { to: 'end', strip: 4, ticket: '注文 1', title: 'エージェントのプロセスが、終了した', text: 'まず、正しく終わったかを見ます。失敗なら、注文ごと失敗にして、予定係に知らせます。' },
-      { to: 'msg', strip: 4, ticket: '注文 1', title: '「待った」が出ていれば、ここで止まる', text: 'エージェントは、気づいたことを伝言で残せます。確かめる係が「このままでは出せない」と言う場面です。' },
-      { to: 'diff', strip: 5, ticket: '注文 1', title: '取り込むものがあるかを見る', text: '読むだけの工程なら変更はないので、そのまま次の工程へ進みます。' },
-      { to: 'mode', strip: 5, ticket: '注文 1', title: '自動で取り込んでよいかを見る', text: 'あらかじめ決めたモードに従います。' },
-      { to: 'queue', strip: 5, ticket: '注文 1', title: 'auto なら、合流の列に並ぶ', text: '人は関わりません。' },
-      { to: 'park', strip: 5, ticket: '注文 1', title: 'auto でなければ、人が見るまで置いておく', text: 'はじめの設定は supervised なので、ふだんはこちらです。「待った」で止まった注文も、ここに来ます。', jump: true },
+      { to: 'end', strip: 4, ticket: 'order 1', title: 'エージェントのプロセスが、終了した', text: 'まず、正しく終わったかを見ます。失敗なら、order ごと失敗にして、スケジューラーに知らせます。' },
+      { to: 'msg', strip: 4, ticket: 'order 1', title: '停止の要求（blocking）があれば、ここで止まる', text: 'エージェントは、メッセージを残せます。quality のエージェントが「このままではマージできない」と伝える場面です。' },
+      { to: 'diff', strip: 5, ticket: 'order 1', title: '取り込むものがあるかを見る', text: '読むだけの stage なら変更はないので、そのまま次の stage へ進みます。' },
+      { to: 'mode', strip: 5, ticket: 'order 1', title: '自動でマージしてよいかを見る', text: 'あらかじめ決めたモードに従います。' },
+      { to: 'queue', strip: 5, ticket: 'order 1', title: 'auto なら、マージキューに並ぶ', text: '人は関わりません。' },
+      { to: 'park', strip: 5, ticket: 'order 1', title: 'auto でなければ、人が見るまで置いておく', text: 'はじめの設定は supervised なので、ふだんはこちらです。停止を求められた order も、ここに来ます。', jump: true },
     ]} />
 </Board>
 
 ---
 
-<Board title="何も言わなければ、止まる側に倒す" at={4} src="event/types.go#L52">
+<Board title="指定がなければ、止まる側に倒す" at={4} src="event/types.go#L52">
 <div class="ramen-cols" style="--cols: 600px 1fr">
 <div>
 
@@ -621,7 +621,7 @@ noodle event emit --session $NOODLE_SESSION_ID \
 
 </div>
 <ul class="ramen-notes">
-<li><b>確かめる係の、伝え方</b>コマンドを 1 つ打つだけです。文章は、予定係が読んで、次の手を考えるのに使います。</li>
+<li><b>quality のエージェントからの伝え方</b>コマンドを 1 つ打つだけです。文章は、スケジューラーが読んで、次の手を考えるのに使います。</li>
 <li data-step="1"><b>進めてよいときは、はっきり言う</b><code>blocking: false</code> と書いたときだけ進みます。</li>
 <li data-step="2"><b>書き忘れたら、止まる</b>LLM は書き忘れます。忘れたときに、そのまま通ってしまわない側を選んでいます。</li>
 </ul>
@@ -630,56 +630,56 @@ noodle event emit --session $NOODLE_SESSION_ID \
 
 ---
 
-<Board title="合わせる：取り込みは、1 つずつ" at={5} src="worktree/commands_merge.go">
+<Board title="マージ：1 つずつ、順番に" at={5} src="worktree/commands_merge.go">
   <Strand client:load height={270}
     nodes={[
-      { id: 'queue', x: 0, y: 93, w: 190, title: '合流の列', text: '注文 1、2、3', tone: 'go' },
-      { id: 'lock', x: 240, y: 93, w: 190, title: '鍵をかける', text: '.merge-lock', tone: 'go' },
+      { id: 'queue', x: 0, y: 93, w: 190, title: 'マージキュー', text: 'order 1、2、3', tone: 'go' },
+      { id: 'lock', x: 240, y: 93, w: 190, title: 'ロックを取る', text: '.merge-lock', tone: 'go' },
       { id: 'rebase', x: 480, y: 93, w: 200, title: 'rebase', text: '最新の main に乗せる', mono: true, tone: 'git' },
       { id: 'merge', x: 730, y: 93, w: 180, title: 'merge', text: 'main に取り込む', mono: true, tone: 'git' },
-      { id: 'clean', x: 960, y: 93, w: 168, title: '片付ける', text: '作業場を消す', tone: 'go' },
+      { id: 'clean', x: 960, y: 93, w: 168, title: '片付ける', text: 'worktree を消す', tone: 'go' },
     ]}
     links={[['queue', 'lock'], ['lock', 'rebase'], ['rebase', 'merge'], ['merge', 'clean']]}
     steps={[
-      { to: 'queue', ticket: '注文 1', title: '同時に終わっても、列に並ぶ', text: '作るのは並んで、合わせるのは順番に。main は 1 つしかないからです。' },
-      { to: 'lock', ticket: '注文 1', title: 'ほかのだれも、同時に取り込めないようにする', text: '鍵のファイルには、かけたプロセスの番号が入ります。そのプロセスが落ちて鍵だけ残っても、見つけて外します。' },
-      { to: 'rebase', ticket: '注文 1', title: '自分の変更を、今の main の上に乗せ直す', text: '作業しているあいだに、ほかの注文が main を進めているかもしれません。ぶつかるなら、ここでわかります。' },
-      { to: 'merge', ticket: '注文 1', title: 'main に入る', text: '乗せ直したあとなので、つなぐだけです。' },
-      { to: 'clean', ticket: '済み', title: '作業場とブランチを消す', text: 'そして、次の注文の番です。' },
+      { to: 'queue', ticket: 'order 1', title: '同時に終わっても、列に並ぶ', text: '実行は並列、マージは直列です。main は 1 つしかないからです。' },
+      { to: 'lock', ticket: 'order 1', title: 'ほかのだれも、同時に取り込めないようにする', text: 'ロックファイルには、取ったプロセスの番号が入ります。そのプロセスが落ちてロックだけ残っても、見つけて外します。' },
+      { to: 'rebase', ticket: 'order 1', title: '自分の変更を、今の main の上に乗せ直す', text: '作業しているあいだに、ほかの order が main を進めているかもしれません。ぶつかるなら、ここでわかります。' },
+      { to: 'merge', ticket: 'order 1', title: 'main に入る', text: '乗せ直したあとなので、つなぐだけです。' },
+      { to: 'clean', ticket: '済み', title: 'worktree とブランチを消す', text: 'そして、次の order の番です。' },
     ]} />
 </Board>
 
 ---
 
-<Board title="ぶつかったら、人に見せる" at={5} src="loop/cook_merge.go#L134">
+<Board title="コンフリクトしたら、人に見せる" at={5} src="loop/cook_merge.go#L134">
   <div class="ramen-cols" style="--n: 3">
-    <div class="ramen-card is-llm"><h3>1. 予定係に知らせる</h3><p>起きていれば、すぐ伝言を送ります。寝ていれば、記録だけ残ります。</p></div>
-    <div class="ramen-card is-git" data-step="1"><h3>2. 記録に残す</h3><p><code>merge.conflict</code> という出来事として書きます。次に仕込むとき、材料に入ります。</p></div>
-    <div class="ramen-card is-human" data-step="2"><h3>3. 確認待ちに置く</h3><p>作業場は残したままです。どうするかは、人が決めます。</p></div>
+    <div class="ramen-card is-llm"><h3>1. スケジューラーへ通知</h3><p>動いていれば、すぐメッセージを送ります。動いていなければ、記録だけ残ります。</p></div>
+    <div class="ramen-card is-git" data-step="1"><h3>2. 記録に残す</h3><p><code>merge.conflict</code> という出来事として書きます。次の mise.json に入ります。</p></div>
+    <div class="ramen-card is-human" data-step="2"><h3>3. 確認待ちに置く</h3><p>worktree は残したままです。どうするかは、人が決めます。</p></div>
   </div>
   <p class="key" data-step="3">同じことを機械的に繰り返しても、ぶつかるものはぶつかる。だから、自動ではやり直さない。</p>
-  <p class="note" data-step="3">工程の失敗も同じです。Go の側に「3 回までやり直す」といった決まりはなく、次の手は予定係が考えます。</p>
+  <p class="note" data-step="3">stage の失敗も同じです。Go の側に「3 回までやり直す」といった決まりはなく、次の手はスケジューラーが考えます。</p>
 </Board>
 
 ---
 
-<Board title="起きたことが、次の仕込みに入る" at={[5, 0, 1]} src="mise/builder.go#L167">
+<Board title="起きたことが、次の計画の入力になる" at={[5, 0, 1]} src="mise/builder.go#L167">
   <Strand client:load height={270}
     nodes={[
-      { id: 'fail', x: 20, y: 20, w: 230, title: '工程が失敗した', tone: 'llm' },
+      { id: 'fail', x: 20, y: 20, w: 230, title: 'stage が失敗した', tone: 'llm' },
       { id: 'ci', x: 20, y: 166, w: 230, title: 'CI や公開の作業', text: 'Noodle の外' },
       { id: 'log', x: 330, y: 93, w: 260, title: 'loop-events.ndjson', text: '新しい 200 件を残す', mono: true, tone: 'git' },
       { id: 'mise', x: 660, y: 93, w: 190, title: 'mise.json', text: 'recent_events', mono: true, tone: 'go' },
-      { id: 'sched', x: 920, y: 93, w: 190, title: '予定係', text: '次の手を考える', tone: 'llm' },
+      { id: 'sched', x: 920, y: 93, w: 190, title: 'スケジューラー', text: '次の手を考える', tone: 'llm' },
     ]}
     links={[['fail', 'log'], ['ci', 'log'], ['log', 'mise'], ['mise', 'sched']]}
     steps={[
-      { to: 'fail', ticket: 'stage.failed', title: 'Noodle の中で起きたことは、自動で記録される', text: '工程が終わった、失敗した、ぶつかった、スキルが増えた、など。' },
+      { to: 'fail', ticket: 'stage.failed', title: 'Noodle の中で起きたことは、自動で記録される', text: 'stage が終わった、失敗した、ぶつかった、スキルが増えた、など。' },
       { to: 'log', strip: 0, ticket: 'stage.failed', title: '1 行ずつ、後ろに足していく', text: '' },
       { to: 'ci', ticket: 'ci.failed', jump: true, title: '外の出来事も、同じ場所に足せる', text: 'noodle event emit ci.failed と打つだけです。名前は自由に決められます。' },
-      { to: 'log', strip: 0, ticket: 'ci.failed', title: 'Noodle は、知らない名前でも受け取る', text: '意味を読むのは、Go ではなく予定係だからです。' },
-      { to: 'mise', strip: 0, ticket: '前回から後の分', title: '前に予定を立ててから後の分だけ、材料に入る', text: '同じ失敗を、何度も読ませません。' },
-      { to: 'sched', strip: 1, ticket: '原因を調べる注文', title: '命令ではなく、材料として読まれる', text: '「失敗したら必ずこれをする」という決まりはありません。やり直すか、分けるか、あきらめるかは、予定係が決めます。' },
+      { to: 'log', strip: 0, ticket: 'ci.failed', title: 'Noodle は、知らない名前でも受け取る', text: '意味を読むのは、Go ではなくスケジューラーだからです。' },
+      { to: 'mise', strip: 0, ticket: '前回から後の分', title: '前に計画を立ててから後の分だけ、mise.json に入る', text: '同じ失敗を、何度も読ませません。' },
+      { to: 'sched', strip: 1, ticket: '原因を調べる order', title: '命令ではなく、情報として読まれる', text: '「失敗したら必ずこれをする」という決まりはありません。やり直すか、分けるか、あきらめるかは、スケジューラーが決めます。' },
     ]} />
 </Board>
 
@@ -687,25 +687,25 @@ noodle event emit --session $NOODLE_SESSION_ID \
 
 <Full class="ramen-open">
   <h2>回して、<br />確かめる</h2>
-  <p style="--i: 1">ここまでの決まりで動く、小さな模型です</p>
+  <p style="--i: 1">ここまでの決まりで動く、シミュレーターです</p>
   <Bowl full />
 </Full>
 
 ---
 
-<Board title="模型：5 つの注文を回す" at={[3, 4, 5]} src="internal/dispatch/dispatch.go">
+<Board title="シミュレーター：5 つの order を動かす" at={[3, 4, 5]} src="internal/dispatch/dispatch.go">
   <LoopLab client:load />
 </Board>
 
 ---
 
-<Board title="模型で見えること">
+<Board title="シミュレーターで見えること">
   <div class="ramen-cols" style="--n: 3">
-    <div class="ramen-card"><h3>auto で、数を増やす</h3><p>作業は重なって進みますが、合流は 1 つずつです。合流が短いうちは、増やしたぶん早く終わります。</p></div>
-    <div class="ramen-card" data-step="1"><h3>supervised で、放っておく</h3><p>数だけの注文が確認待ちになった時点で、全体が止まります。速さを決めるのは、人が見る速さです。</p></div>
-    <div class="ramen-card" data-step="2"><h3>1 つ失敗させる</h3><p>失敗した注文だけが止まり、ほかは進みます。もう一度出すまで、その注文は動きません。</p></div>
+    <div class="ramen-card"><h3>auto で、数を増やす</h3><p>作業は重なって進みますが、マージは 1 つずつです。マージが短いうちは、増やしたぶん早く終わります。</p></div>
+    <div class="ramen-card" data-step="1"><h3>supervised で、放っておく</h3><p>同時実行の枠が確認待ちで埋まった時点で、全体が止まります。速さを決めるのは、人が見る速さです。</p></div>
+    <div class="ramen-card" data-step="2"><h3>1 つ失敗させる</h3><p>失敗した order だけが止まり、ほかは進みます。再実行するまで、その order は動きません。</p></div>
   </div>
-  <p class="note" style="margin-top: 20px">模型は、読んだコードの決まりをもとに作った、説明用のものです。Noodle そのものは動いていません。「もう一度出す」は、本物では予定係か人が決めます。</p>
+  <p class="note" style="margin-top: 20px">これは、読んだコードの決まりをもとに作った、説明用のものです。Noodle そのものは動いていません。「再実行する」は、本物ではスケジューラーか人が決めます。</p>
 </Board>
 
 ---
@@ -720,7 +720,7 @@ noodle event emit --session $NOODLE_SESSION_ID \
 
 <Board title="任せる度合いは、3 段階" src="docs/concepts/modes.md">
   <table>
-    <thead><tr><th>mode</th><th>予定を立てる</th><th>作業を始める</th><th>取り込む</th><th>向いている場面</th></tr></thead>
+    <thead><tr><th>mode</th><th>計画を立てる</th><th>作業を始める</th><th>取り込む</th><th>向いている場面</th></tr></thead>
     <tbody>
       <tr><td><code>auto</code></td><td class="is-go">自動</td><td class="is-go">自動</td><td class="is-go">自動</td><td>テストが十分にある</td></tr>
       <tr data-step="1"><td><code>supervised</code></td><td class="is-go">自動</td><td class="is-go">自動</td><td class="is-human">人</td><td>はじめの設定。結果を見てから入れたい</td></tr>
@@ -733,13 +733,13 @@ noodle event emit --session $NOODLE_SESSION_ID \
 
 ---
 
-<Board title="口を出す：途中でも、向きを変えられる" src="loop/control.go#L238">
+<Board title="人からの指示：途中でも、向きを変えられる" src="loop/control.go#L238">
   <table class="ramen-tight">
     <thead><tr><th>やりたいこと</th><th>指示</th><th>起きること</th></tr></thead>
     <tbody>
-      <tr><td>できた変更を入れる</td><td><code>merge</code></td><td>合流の列に並ぶ</td></tr>
-      <tr><td>いらない</td><td><code>reject</code></td><td>作業場を消し、注文を失敗にする</td></tr>
-      <tr data-step="1"><td>直してほしい</td><td><code>request-changes</code></td><td>注文を失敗にし、理由を添えて予定係に知らせる</td></tr>
+      <tr><td>できた変更を入れる</td><td><code>merge</code></td><td>マージキューに並ぶ</td></tr>
+      <tr><td>いらない</td><td><code>reject</code></td><td>worktree を消し、order を失敗にする</td></tr>
+      <tr data-step="1"><td>直してほしい</td><td><code>request-changes</code></td><td>order を失敗にし、理由を添えてスケジューラーに知らせる</td></tr>
       <tr data-step="2"><td>そうじゃない</td><td><code>steer</code></td><td>作業中のエージェントに割り込み、新しい指示を送る</td></tr>
       <tr data-step="3"><td>全体を変える</td><td><code>mode</code>、<code>set-max-concurrency</code></td><td>回したまま、任せ方や数を変える</td></tr>
       <tr data-step="4"><td>止める</td><td><code>pause</code>、<code>drain</code>、<code>stop-all</code></td><td>新しく始めない、今の分で終える、全部すぐ止める</td></tr>
@@ -754,7 +754,7 @@ noodle event emit --session $NOODLE_SESSION_ID \
   <Strand client:load height={270}
     nodes={[
       { id: 'crash', x: 0, y: 93, w: 190, title: 'Noodle が落ちた', tone: 'go' },
-      { id: 'disk', x: 240, y: 93, w: 220, title: 'ディスクの記録', text: '注文、作業、確認待ち', tone: 'git' },
+      { id: 'disk', x: 240, y: 93, w: 220, title: 'ディスクの記録', text: 'order、作業、確認待ち', tone: 'git' },
       { id: 'adopt', x: 540, y: 10, w: 250, title: '引き取る', text: 'まだ動いている作業', tone: 'go' },
       { id: 'reset', x: 540, y: 176, w: 250, title: '待ちに戻す', text: '消えてしまった作業', tone: 'go' },
       { id: 'cycle', x: 880, y: 93, w: 220, title: 'いつもの一周', tone: 'go' },
@@ -763,15 +763,15 @@ noodle event emit --session $NOODLE_SESSION_ID \
     steps={[
       { to: 'crash', ticket: '急に終わった', title: 'ループが、途中で止まった', text: 'エージェントは別のプロセスなので、まだ動いていることもあります。' },
       { to: 'disk', ticket: 'noodle start', title: 'もう一度起動すると、まず記録を読む', text: '状態は、全部ファイルにあります。' },
-      { to: 'adopt', ticket: '注文 1', title: 'プロセスが生きていれば、引き取る', text: 'やり直しません。終わるのを待って、いつも通りに扱います。' },
-      { to: 'reset', jump: true, ticket: '注文 2', title: '消えていれば、その工程を待ちに戻す', text: '「作業中」のまま残っていると、ずっと待つことになるからです。' },
-      { to: 'cycle', ticket: '注文 1、2', title: 'あとは、いつもの一周に戻る', text: '取り込みの途中だったものや、失敗した注文も、ここで整理してから回りはじめます。' },
+      { to: 'adopt', ticket: 'order 1', title: 'プロセスが生きていれば、引き取る', text: 'やり直しません。終わるのを待って、いつも通りに扱います。' },
+      { to: 'reset', jump: true, ticket: 'order 2', title: '消えていれば、その stage を待ちに戻す', text: '「作業中」のまま残っていると、ずっと待つことになるからです。' },
+      { to: 'cycle', ticket: 'order 1、2', title: 'あとは、いつもの一周に戻る', text: '取り込みの途中だったものや、失敗した order も、ここで整理してから回りはじめます。' },
     ]} />
 </Board>
 
 ---
 
-<Board title="予定係がいなければ、作らせる" at={1} src="loop/builtin_bootstrap.go">
+<Board title="スケジューラーがいなければ、作らせる" at={1} src="loop/builtin_bootstrap.go">
 <div class="ramen-cols" style="--cols: 600px 1fr">
 <div>
 
@@ -803,7 +803,7 @@ project, then exit.
 
 <Full class="ramen-open">
   <h2>回すほど、<br />うまくなる</h2>
-  <p style="--i: 1">失敗を覚え、次の仕事に生かす</p>
+  <p style="--i: 1">失敗を覚え、次の作業に生かす</p>
   <Bowl full />
 </Full>
 
@@ -837,9 +837,9 @@ project, then exit.
     <thead><tr><th>原則</th><th>コードでの形</th></tr></thead>
     <tbody>
       <tr data-step="1"><td>教訓は、しくみに変える</td><td>「main を直接直さないで」と頼むのではなく、worktree でなければ起動しない</td></tr>
-      <tr data-step="2"><td>共有するものは、順番に変える</td><td>合流の列と、鍵のファイル</td></tr>
-      <tr data-step="3"><td>何度やっても同じ結果にする</td><td>注文を取り込む途中で落ちても、やり直せば元どおり</td></tr>
-      <tr data-step="4"><td>人を待って止まらない</td><td>予定係は質問しない。人は、あとから見て直す</td></tr>
+      <tr data-step="2"><td>共有するものは、順番に変える</td><td>マージキューと、ロックファイル</td></tr>
+      <tr data-step="3"><td>何度やっても同じ結果にする</td><td>order を取り込む途中で落ちても、やり直せば元どおり</td></tr>
+      <tr data-step="4"><td>人を待って止まらない</td><td>スケジューラーは質問しない。人は、あとから見て直す</td></tr>
     </tbody>
   </table>
   <p class="key" data-step="5">文章の決まりは、読み飛ばされる。同じ注意を 2 回書いたら、しくみにできないか考える。</p>
@@ -878,7 +878,7 @@ max_concurrency = 1
 
 </div>
 <ul class="ramen-notes">
-<li><b>schedule と execute</b>選ぶ係と、作る係。これだけで一周します。</li>
+<li><b>schedule と execute</b>次を決めるスキルと、実装するスキル。これだけで一周します。</li>
 <li data-step="1"><b>1 つずつ、確認しながら</b>supervised のまま、数は 1 から。様子がわかってから増やします。</li>
 <li data-step="2"><b>気になったことを、スキルにする</b>コミットの書き方が雑なら commit、毎回自分で見直しているなら review。</li>
 <li data-step="3"><b>まず手で使い、あとで schedule を足す</b>中身が固まる前に自動にすると、直すところが 2 つになります。</li>
@@ -892,11 +892,11 @@ max_concurrency = 1
 <Board title="始める前に、知っておくこと" src="dispatcher/command.go#L20">
   <div class="ramen-cols">
     <div class="ramen-card is-human"><h3>確認なしで、コマンドが動く</h3><p>Claude Code は <code>bypassPermissions</code>、Codex も確認と隔離を外す設定で起動します。supervised が止めるのは、取り込みだけです。</p></div>
-    <div class="ramen-card is-human" data-step="1"><h3>worktree は、安全のための壁ではない</h3><p>分かれるのは Git の作業フォルダだけです。ほかのファイルや、手元の認証情報には手が届きます。</p></div>
-    <div class="ramen-card" data-step="2"><h3>回っているあいだ、費用がかかる</h3><p>作業のほかに、予定を立てる、確かめる、振り返るのも LLM です。</p></div>
+    <div class="ramen-card is-human" data-step="1"><h3>worktree は、安全のための壁ではない</h3><p>分かれるのは Git の作業フォルダだけです。ほかのファイルや、手元の認証情報にはアクセスできます。</p></div>
+    <div class="ramen-card" data-step="2"><h3>回っているあいだ、費用がかかる</h3><p>作業のほかに、計画、確認、振り返りも LLM です。</p></div>
     <div class="ramen-card" data-step="3"><h3>開発は、落ち着いている</h3><p>main の最後のコミットは 2026-03-19 です（2027-01-01 に確認）。</p></div>
   </div>
-  <p class="key" data-step="4">大事な鍵のない、使い捨ての環境で試すのが安心。</p>
+  <p class="key" data-step="4">大事な認証情報のない、使い捨ての環境で試すのが安心。</p>
 </Board>
 
 ---
@@ -906,10 +906,10 @@ max_concurrency = 1
   <table class="ramen-tight" style="margin-top: 12px">
     <thead><tr><th>話題</th><th>ドキュメント</th><th>コード</th></tr></thead>
     <tbody>
-      <tr><td>group</td><td>同じ番号の工程は、並んで進む</td><td>番号は保存されるが、配る処理では見ていない。1 つの注文で動くのは 1 工程ずつ</td></tr>
-      <tr data-step="1"><td>manual</td><td>予定も開始も、人が進める</td><td>止める判定は用意されているが、ループが使うのは取り込みの分だけ</td></tr>
-      <tr data-step="2"><td>作業場</td><td>次の工程に、同じ worktree を渡す</td><td>工程ごとに新しく作る。変更は main を通って伝わる</td></tr>
-      <tr data-step="3"><td>注文の書式</td><td>作例の一部が <code>skill</code> や <code>status</code> を使う</td><td>受け取るのは <code>do</code> や <code>with</code>。知らない項目があると断る</td></tr>
+      <tr><td>group</td><td>同じ番号の stage は、並んで進む</td><td>番号は保存されるが、割り当ての処理では見ていない。1 つの order で動くのは 1 stage ずつ</td></tr>
+      <tr data-step="1"><td>manual</td><td>計画も開始も、人が進める</td><td>止める判定は用意されているが、ループが使うのは取り込みの分だけ</td></tr>
+      <tr data-step="2"><td>worktree</td><td>次の stage に、同じ worktree を渡す</td><td>stage ごとに新しく作る。変更は main を通って伝わる</td></tr>
+      <tr data-step="3"><td>order の書式</td><td>作例の一部が <code>skill</code> や <code>status</code> を使う</td><td>受け取るのは <code>do</code> や <code>with</code>。知らない項目があると断る</td></tr>
     </tbody>
   </table>
 </Board>
@@ -922,8 +922,8 @@ max_concurrency = 1
       <tr><td>いつ動くかも、文章で書く</td><td>スキルに 1 行足すだけで、ほかのスキルを直さずに流れへ入れる</td></tr>
       <tr data-step="1"><td>判断と手順を分ける</td><td>迷うところは LLM、決まっているところはコード</td></tr>
       <tr data-step="2"><td>案と確定を分ける</td><td>LLM が書いたものは、確かめてから取り込む。だめなら理由を返す</td></tr>
-      <tr data-step="3"><td>作るのは並べ、合わせるのは順番に</td><td>場所を分ければ、ぶつかるのは 1 か所だけになる</td></tr>
-      <tr data-step="4"><td>失敗も、次の材料にする</td><td>起きたことを記録し、次の判断で読む</td></tr>
+      <tr data-step="3"><td>実行は並列、マージは直列</td><td>worktree を分ければ、コンフリクトが起きるのはマージの 1 か所だけになる</td></tr>
+      <tr data-step="4"><td>失敗も、次の入力にする</td><td>起きたことを記録し、次の判断で読む</td></tr>
     </tbody>
   </table>
   <p class="key" data-step="5">Noodle を使わなくても、自分のエージェントの使い方に持ち込める。</p>
@@ -944,7 +944,7 @@ max_concurrency = 1
 ---
 
 <Full class="ramen-open">
-  <div class="ramen-noren"><b>ま</b><b>い</b><b>ど</b><b>！</b></div>
+  <div class="ramen-noren"><b>N</b><b>O</b><b>O</b><b>D</b><b>L</b><b>E</b></div>
   <h2>スキルを書く。<br />あとは、回る。</h2>
   <p style="--i: 2"><a href="https://github.com/poteto/noodle">github.com/poteto/noodle</a></p>
   <Bowl full />

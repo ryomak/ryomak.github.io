@@ -16,7 +16,7 @@ const SAY = {
   pending: '待ち',
   active: '作業中',
   review: '人の確認待ち',
-  merging: '合流の順番待ち',
+  merging: 'マージ待ち',
   done: '済み',
   failed: '失敗',
 }
@@ -45,13 +45,13 @@ export default function LoopLab() {
     if (o.stages.some(s => s.status === 'review'))
       return (
         <button type='button' onClick={() => setShop(s => approve(s, o.id))}>
-          合流させる
+          マージする
         </button>
       )
     if (o.stages.some(s => s.status === 'failed'))
       return (
         <button type='button' onClick={() => setShop(s => reorder(s, o.id))}>
-          もう一度出す
+          再実行する
         </button>
       )
     return null
@@ -95,7 +95,7 @@ export default function LoopLab() {
           />
         </label>
         <button type='button' disabled={over} onClick={() => setShop(curse)}>
-          次の注文を失敗させる
+          次の order を失敗させる
         </button>
       </div>
       <div className='ramen-lab-orders'>
@@ -127,12 +127,12 @@ export default function LoopLab() {
       <div className='ramen-lab-foot'>
         <p aria-live='polite'>
           {over
-            ? '全部の注文が終わりました。'
+            ? '全部の order が終わりました。'
             : mode === 'supervised' && full && reviews === places(shop)
-              ? '席が全部、確認待ちで埋まりました。人が合流させるまで、次の仕事は始まりません。'
-              : `使っている席は ${places(
-                  shop,
-                )} / ${limit}。main に合流した回数は ${shop.merged}。`}
+              ? '同時実行の枠が、全部確認待ちで埋まりました。人がマージするまで、次の stage は始まりません。'
+              : `使っている枠は ${places(shop)} / ${limit}。main へのマージは ${
+                  shop.merged
+                }。`}
         </p>
         <ol>
           {shop.log.slice(-3).map((l, i) => (
