@@ -21,7 +21,7 @@ const tools = [-330, -240, -150, 1430, 1520, 1610]
       <path d="M10 12H30" stroke="#fff" stroke-opacity=".13" stroke-width="5" stroke-linecap="round" />
     </pattern>
   </defs>
-  <rect x="-1600" y="-1200" width="4480" height="2600" fill="url(#kit-tiles)" />
+  <rect x="-1600" y="-1600" width="4480" height="4200" fill="url(#kit-tiles)" />
   <rect x="-1600" y="26" width="4480" height="9" fill="#c8d2d2" />
   <rect x="-1600" y="33" width="4480" height="3" fill="#8fa0a2" />
   {tools.map((x, i) => (
@@ -34,13 +34,21 @@ const tools = [-330, -240, -150, 1430, 1520, 1610]
       </g>
     </g>
   ))}
-  <rect x="-1600" y="676" width="4480" height="14" fill="#eef3f2" />
-  <rect x="-1600" y="690" width="4480" height="1000" fill="#aebbbb" />
+  <g class="kit-counter">
+    <rect x="-1600" y="676" width="4480" height="14" fill="#eef3f2" />
+    <rect x="-1600" y="690" width="4480" height="30" fill="#aebbbb" />
+  </g>
 </svg>
 
 <ol class="kit-rail" aria-hidden="true">
   {STATIONS.map(name => <li>{name}</li>)}
 </ol>
+
+{/* which agent does the work on this slide */}
+<div class="kit-actors" aria-hidden="true">
+  <span data-actor="main">メイン</span>
+  <span data-actor="sub">サブエージェント</span>
+</div>
 
 <div class="kit-slides"><slot /></div>
 
@@ -50,6 +58,34 @@ const tools = [-330, -240, -150, 1430, 1520, 1610]
   if (stage && rail) {
     const slides = Array.from(stage.querySelectorAll<HTMLElement>('.slide'))
     const slips = Array.from(rail.children)
+    const actors = Array.from(stage.querySelectorAll<HTMLElement>('[data-actor]'))
+    // on an upright phone, the text grows until the slip is full
+    const upright = window.matchMedia('screen and (max-width: 768px) and (orientation: portrait)')
+    const fill = (slide: HTMLElement) => {
+      const body = slide.querySelector<HTMLElement>('.kit-body')
+      const box = body?.querySelector<HTMLElement>('.kit-fit')
+      if (!body || !box) return
+      const wide = Array.from(box.querySelectorAll<HTMLElement>('.kit-board, table, pre'))
+      box.style.zoom = ''
+      if (!upright.matches) return
+      const fits = (zoom: number) => {
+        box.style.zoom = String(zoom)
+        // scrollWidth would also count what is still sliding in
+        return (
+          box.getBoundingClientRect().height <= body.getBoundingClientRect().height &&
+          wide.every(e => e.offsetWidth <= (e.parentElement?.clientWidth ?? 0) + 1)
+        )
+      }
+      let [low, high] = [0.5, 1.5]
+      if (fits(high)) return
+      for (let i = 0; i < 6; i++) {
+        const middle = (low + high) / 2
+        if (fits(middle)) low = middle
+        else high = middle
+      }
+      fits(low)
+    }
+    const fillAll = () => slides.forEach(fill)
     const update = () => {
       const slide = slides.find(s => s.classList.contains('is-current')) ?? slides[0]
       // a component may move the slip as its steps go on
@@ -59,13 +95,23 @@ const tools = [-330, -240, -150, 1430, 1520, 1610]
       const lit = at ? at.split(',').map(Number) : []
       rail.classList.toggle('is-away', lit.length === 0)
       slips.forEach((s, i) => s.classList.toggle('is-lit', lit.includes(i)))
+      // one entry per step; the last one stays for the steps that follow
+      const who = slide.querySelector<HTMLElement>('[data-who]')?.dataset.who?.split('|') ?? []
+      const now = who[Math.min(Number(slide.dataset.currentStep ?? 0), who.length - 1)] ?? ''
+      stage.dataset.acting = now
+      actors.forEach(a => a.classList.toggle('is-acting', now.split(',').includes(a.dataset.actor ?? '')))
+      if (upright.matches) fill(slide)
       document.body.classList.toggle('is-night', !!slide.querySelector('[data-night]'))
     }
     // deck.ts tells the slide itself, and the event doesn't bubble. React
     // components on the slide have to hear it before the rail is read.
     stage.addEventListener('deck:change', () => requestAnimationFrame(update), true)
     // opened at a later step, a component catches up only once it has hydrated
-    new MutationObserver(update).observe(stage, { subtree: true, attributeFilter: ['data-station'] })
+    new MutationObserver(update).observe(stage, { subtree: true, attributeFilter: ['data-station', 'data-who', 'data-turned'] })
+    window.addEventListener('resize', () => requestAnimationFrame(() => fill(slides.find(s => s.classList.contains('is-current')) ?? slides[0])))
+    upright.addEventListener('change', fillAll)
+    document.querySelector('[data-deck-overview]')?.addEventListener('click', () => requestAnimationFrame(fillAll))
+    document.fonts.ready.then(update)
     requestAnimationFrame(update)
   }
 </script>

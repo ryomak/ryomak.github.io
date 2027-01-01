@@ -35,7 +35,7 @@ import Slip from '@components/deck/kitchen/Slip.astro'
     <div class="kit-card is-potato" data-step="1">
       <h3>先に、3 つの用語</h3>
       <p>**スキル**：AI に読ませる手順書。1 つが 1 つの `SKILL.md`。</p>
-      <p style="margin-top: 8px">**playbook**：バグ修正など、作業の種類ごとの手順。</p><p style="margin-top: 8px">**サブエージェント**：元の AI が、作業を任せるために起動する別の AI。</p>
+      <p style="margin-top: 8px">**playbook**：バグ修正など、作業の種類ごとの手順。</p><p style="margin-top: 8px">**サブエージェント**：メインの AI（あなたが話している相手）が、作業を任せるために起動する別の AI。</p>
     </div>
   </div>
   <p class="key" data-step="2">pstack が変えるのは、AI の賢さではなく、仕事の進め方。</p>
@@ -78,25 +78,29 @@ import Slip from '@components/deck/kitchen/Slip.astro'
 ---
 
 <Slip title="pstack の全体構造" at={[0, 1, 2, 3, 4, 5]}>
-  <Pass client:load height={312}
-    nodes={[
-      { id: 'order', x: 24, y: 108, w: 176, icon: 'prompt', title: 'prompt', text: 'あなた', tone: 'potato' },
-      { id: 'chef', x: 262, y: 108, w: 236, icon: 'parent', title: '親 agent', text: '/poteto-mode', tone: 'tomato' },
-      { id: 'recipe', x: 262, y: 12, w: 236, h: 76, icon: 'playbook', title: 'playbook', text: '22 個' },
-      { id: 'rule', x: 262, y: 224, w: 236, h: 76, icon: 'rule', title: 'principle', text: '原則 24 個' },
-      { id: 'tool', x: 566, y: 12, w: 236, h: 76, icon: 'skill', title: 'skill', text: '35 個' },
-      { id: 'cook', x: 566, y: 108, w: 236, icon: 'agent', title: 'subagent', text: '2 種類', tone: 'leaf' },
-      { id: 'taste', x: 566, y: 224, w: 236, h: 76, icon: 'check', title: '検証', text: '実行した証拠' },
-      { id: 'plate', x: 880, y: 108, w: 222, icon: 'pr', title: 'PR', text: 'コミットと報告', tone: 'potato' },
+  <Pass client:load height={340}
+    zones={[
+      { x: 196, y: 6, w: 746, h: 210, who: 'main', label: 'メイン（あなたと話すチャット）' },
+      { x: 196, y: 228, w: 746, h: 104, who: 'sub', label: 'サブエージェント' },
     ]}
-    links={[['order', 'chef'], ['chef', 'recipe'], ['chef', 'rule'], ['recipe', 'tool'], ['chef', 'cook'], ['tool', 'cook'], ['cook', 'taste'], ['cook', 'plate']]}
+    nodes={[
+      { id: 'order', x: 16, y: 129, w: 156, h: 76, icon: 'prompt', title: 'prompt', text: 'あなた', tone: 'potato' },
+      { id: 'recipe', x: 212, y: 42, w: 226, h: 72, icon: 'playbook', title: 'playbook', text: '22 個' },
+      { id: 'rule', x: 456, y: 42, w: 226, h: 72, icon: 'rule', title: 'principle', text: '原則 24 個' },
+      { id: 'tool', x: 700, y: 42, w: 226, h: 72, icon: 'skill', title: 'skill', text: '35 個' },
+      { id: 'chef', x: 456, y: 131, w: 226, h: 72, icon: 'parent', title: 'メイン', text: '/poteto-mode', tone: 'tomato' },
+      { id: 'taste', x: 700, y: 131, w: 226, h: 72, icon: 'check', title: '検証', text: '実行した証拠' },
+      { id: 'cook', x: 456, y: 242, w: 470, h: 74, icon: 'agent', title: '調査/実装/レビュー', text: '別のコンテキスト', tone: 'leaf' },
+      { id: 'plate', x: 966, y: 129, w: 150, h: 76, icon: 'pr', title: 'PR', text: 'と報告', tone: 'potato' },
+    ]}
+    links={[['order', 'chef'], ['chef', 'recipe'], ['chef', 'rule'], ['chef', 'tool'], ['chef', 'cook'], ['cook', 'taste'], ['chef', 'taste'], ['taste', 'plate']]}
     steps={[
       { to: 'order', station: 0, dish: '直して', title: 'prompt：ゴールと、完了条件を伝える', text: 'やり方は書きません。手順は playbook が決めます。' },
-      { to: 'chef', station: 0, dish: 'SKILL.md', title: '親エージェント：依頼を分類し、進め方を決める', text: '/poteto-mode を受け取ったチャットの AI が、そのまま親になります。入口はここ 1 つです。' },
+      { to: 'chef', station: 0, dish: 'SKILL.md', title: 'メインエージェント：依頼を分類し、進め方を決める', text: '/poteto-mode を受け取ったチャットの AI が、そのままメインになります。入口はここ 1 つです。' },
       { to: 'recipe', station: 1, dish: 'bug-fix.md', title: 'playbook：作業の種類ごとに決まった手順', text: 'バグ修正、機能追加、性能改善など 22 種類。1 つ選んで、手順を TODO に写します。' },
       { to: 'rule', station: 1, dish: 'principle-*', title: 'principle：迷ったときの判断基準', text: '「最小の変更で済ませる」「動かして確かめる」など 24 個の原則です。' },
       { to: 'tool', station: 2, dish: 'architect', title: 'skill：手順の途中で呼び出す、専門の手順書', text: '設計を比べる、別の AI に壊させる、文章を直すなど。単体でも呼べます。' },
-      { to: 'cook', station: 3, dish: 'Task', title: 'subagent：調査や実装を任される、別の AI', text: '自分専用のコンテキスト（AI が一度に扱える記憶）で動きます。親は、計画とレビューに集中します。' },
+      { to: 'cook', station: 3, dish: 'Task', title: 'subagent：調査や実装を任される、別の AI', text: '自分専用のコンテキスト（AI が一度に扱える記憶）で動きます。メインは、計画とレビューに集中します。' },
       { to: 'taste', station: 4, dish: '証拠', title: '検証：本物を動かして、証拠を残す', text: '確かめられなかったら「わからない」と報告します。合格とは言いません。' },
       { to: 'plate', station: 5, dish: 'PR', title: 'PR：小さなコミットと、短い説明', text: 'PR は、変更を取り込んでもらうための依頼です。レビューする人が 1 分でつかめる説明を付けます。' },
     ]} />
@@ -261,21 +265,49 @@ disable-model-invocation: true
 
 ---
 
-<Slip title="playbook を 1 手順ずつ：バグ修正" at={0} sec="playbooks/bug-fix.md。右の出力は説明用の例">
+<Slip title="メインがやること、サブエージェントに任せること" at={[0, 2, 3, 4, 5]} sec="playbooks/bug-fix.md">
+  <Pass client:load height={328}
+    zones={[
+      { x: 8, y: 8, w: 1112, h: 150, who: 'main' },
+      { x: 8, y: 170, w: 1112, h: 150, who: 'sub' },
+    ]}
+    nodes={[
+      { id: 'repro', x: 190, y: 36, w: 140, title: '再現', text: '自分で実行', tone: 'tomato' },
+      { id: 'hunt', x: 346, y: 198, w: 140, title: '原因調査', text: '候補を絞る', tone: 'leaf' },
+      { id: 'plan', x: 502, y: 36, w: 140, title: '設計', text: '直し方を決定', tone: 'tomato' },
+      { id: 'fix', x: 658, y: 198, w: 140, title: '実装', text: 'コードを書く', tone: 'leaf' },
+      { id: 'check', x: 814, y: 36, w: 140, title: '検証', text: '差分も見る', tone: 'tomato' },
+      { id: 'pr', x: 970, y: 36, w: 140, title: 'PR', text: '提出と報告', tone: 'tomato' },
+    ]}
+    links={[['repro', 'hunt'], ['hunt', 'plan'], ['plan', 'fix'], ['fix', 'check'], ['check', 'pr']]}
+    steps={[
+      { to: 'repro', station: 2, dish: 'prompt', title: 'メイン：まず、自分で再現する', text: 'あなたが /poteto-mode と打ったチャットの AI が、メインエージェントです。最後まで、この仕事の責任を持ちます。' },
+      { to: 'hunt', station: 2, dish: '調査の指示', title: 'サブエージェント：原因を調べる', text: 'ここから別の AI です。長いログを読んでも、メインのコンテキストにはたまりません。' },
+      { to: 'plan', station: 2, dish: '調査の報告', title: 'メイン：報告を受け取り、直し方を決める', text: 'サブエージェントの仕事は、報告を返したところで終わります。どう直すかは、メインが決めます。' },
+      { to: 'fix', station: 3, dish: '範囲と成功条件', title: 'サブエージェント：コードを書く', text: '調査とは別に、新しく起動した AI です。渡された範囲だけを直します。' },
+      { to: 'check', station: 4, dish: '差分と報告', title: 'メイン：差分をレビューし、動かして確かめる', text: '「直しました」という報告だけでは信じません。最初に壊れたのと同じ操作を、もう一度します。' },
+      { to: 'pr', station: 5, dish: '検証した出力', title: 'メイン：コミットを整え、PR を出して報告する', text: 'playbook がサブエージェントに任せるのは、調査と修正の 2 つだけです。ほかはメインがやります。' },
+    ]} />
+</Slip>
+
+---
+
+<Slip title="playbook を 1 手順ずつ：バグ修正" at={0} sec="playbooks/bug-fix.md。出力は説明用の例">
   <Recipe client:load name="bug-fix.md" steps={[
-    { station: 0, who: [{ icon: 'parent', name: '親エージェント' }], title: 'ゴールを言い直し、手順を TODO に写す', text: 'まずゴールと、それを満たす最小の変更を言い直します。次に、playbook の手順をそのまま左の TODO に写します。', label: '返答の 1 行目', proof: 'ゴール：6 万行の CSV が、1 行も欠けずに出ること。\n最小の変更：行が消える 1 か所だけを直す。' },
-    { todo: '自分で再現する', station: 2, who: [{ icon: 'parent', name: '親エージェント' }], title: '直す前に、壊れる所を自分で見る', text: '「再現してください」と人に頼むのは、自分で限界まで試して、届かない理由を言えるときだけです。', label: '実行した結果', proof: '$ export --fixture 60k\nexpected 60000   got 59999' },
-    { todo: '原因を半分ずつ絞る', station: 2, who: [{ icon: 'agent', name: 'サブエージェント（調査）' }], title: '候補を挙げ、証拠で消していく', text: '残りをいちばん大きく減らせる所から測ります。予想が外れたら、その予想のために足したコードも戻します。', label: '最後に残った原因', proof: '残った行が 1,000 行に満たないと、\nファイルに書き出す前に処理が終わっていた' },
-    { todo: '直し方を決めて、任せる', station: 3, who: [{ icon: 'parent', name: '親エージェント' }, { icon: 'agent', name: 'サブエージェント（実装）' }], title: '設計は親、実装はサブエージェント', text: '直しが関数の境界をまたぐなら、先に architect で形を決めます。サブエージェントには、範囲と成功条件を渡します。', label: '渡す指示の 1 行目（決まり文句）', proof: 'Read <path>/worker.md before anything else.' },
-    { todo: '同じ場所で確かめる', station: 4, who: [{ icon: 'parent', name: '親エージェント' }], title: '最初に壊れた、同じ操作をもう一度', text: '別の場所での成功や「たぶん大丈夫」は、合格にしません。単体テストの成功だけでも、足りません。', label: '実行した結果', proof: '$ export --fixture 60k\nexpected 60000   got 60000', ok: true },
-    { todo: '失敗するテスト、修正の順に積む', station: 5, who: [{ icon: 'agent', name: 'サブエージェント（実装）' }], title: '履歴だけで、直ったことがわかるように', text: '先にテストだけを入れると落ちる。次に修正を入れると通る。レビューする人も、同じ順でたどれます。', label: 'git log（下が先）', proof: 'b7e2  fix(export): flush the last partial chunk\na41c  test(export): reproduce the missing last row', ok: true },
-    { todo: 'PR を出す', station: 5, who: [{ icon: 'parent', name: '親エージェント' }], title: '1 分で読める説明を付けて、PR を開く', text: '本文は 40 行未満で、見出しの順番も決まっています。最後に、失敗から成功に変わった出力をそのまま報告します。', label: 'PR の見出し', proof: 'Why / What changed / Scope /\nTradeoffs / Blast Radius / Verification', ok: true },
+    { station: 0, who: 'main', title: 'ゴールを言い直し、手順を TODO に写す', text: 'まずゴールと、それを満たす最小の変更を言い直します。次に、playbook の手順をそのまま左の TODO に写します。', label: '返答の 1 行目', proof: 'ゴール：6 万行の CSV が、1 行も欠けずに出ること。\n最小の変更：行が消える 1 か所だけを直す。' },
+    { todo: '自分で再現する', station: 2, who: 'main', title: '直す前に、壊れる所を自分で見る', text: '「再現してください」と人に頼むのは、自分で限界まで試して、届かない理由を言えるときだけです。', label: '実行した結果', proof: '$ export --fixture 60k\nexpected 60000   got 59999' },
+    { todo: '原因を半分ずつ絞る', station: 2, who: 'sub', title: '候補を挙げ、証拠で消していく', text: '残りをいちばん大きく減らせる所から測ります。予想が外れたら、その予想のために足したコードも戻します。', label: '最後に残った原因', proof: '残った行が 1,000 行に満たないと、\nファイルに書き出す前に処理が終わっていた' },
+    { todo: '直し方を決める', station: 3, who: 'main', title: '直し方を決めるのは、メイン', text: '直しが関数の境界をまたぐなら、先に architect で形を決めます。決まったら、範囲と成功条件を添えて指示を出します。', label: '渡す指示の 1 行目（決まり文句）', proof: 'Read <path>/worker.md before anything else.' },
+    { todo: '実装する', station: 3, who: 'sub', title: '渡された範囲だけを、書き換える', text: '終わったら、差分と報告をメインに返します。うまくいかなければ、メインが新しいサブエージェントを起動します。', label: 'メインに返す報告（例）', proof: '変更：src/export.ts の flush 処理、1 か所\n結果：再現手順で 60000 行になった' },
+    { todo: '同じ場所で確かめる', station: 4, who: 'main', title: '最初に壊れた、同じ操作をもう一度', text: '別の場所での成功や「たぶん大丈夫」は、合格にしません。単体テストの成功だけでも、足りません。', label: '実行した結果', proof: '$ export --fixture 60k\nexpected 60000   got 60000', ok: true },
+    { todo: '失敗するテスト、修正の順に積む', station: 5, who: 'main', title: '履歴だけで、直ったことがわかるように', text: '先にテストだけを入れると落ちる。次に修正を入れると通る。レビューする人も、同じ順でたどれます。', label: 'git log（下が先）', proof: 'b7e2  fix(export): flush the last partial chunk\na41c  test(export): reproduce the missing last row', ok: true },
+    { todo: 'PR を出す', station: 5, who: 'main', title: '1 分で読める説明を付けて、PR を開く', text: '本文は 40 行未満で、見出しの順番も決まっています。最後に、失敗から成功に変わった出力をそのまま報告します。', label: 'PR の見出し', proof: 'Why / What changed / Scope /\nTradeoffs / Blast Radius / Verification', ok: true },
   ]} />
 </Slip>
 
 ---
 
-<Slip title="原因は、勘ではなく半分ずつ" at={2} sec="bug-fix.md の手順 2。データは説明用の例">
+<Slip title="原因は、勘ではなく半分ずつ" at={2} who="sub" sec="bug-fix.md の手順 2。データは説明用の例">
   <p style="margin-bottom: 16px">CSV を出すまでに 8 つの処理があります。行が消えるのは、どこか。</p>
   <div class="kit-pipe">
     <span class="c1">読み込み</span><span class="c1">変換</span><span class="c1">並べ替え</span><span class="c1">分割</span>
@@ -307,17 +339,17 @@ disable-model-invocation: true
     </div>
     <div class="kit-card is-leaf" data-step="1">
       <h3>サブエージェントに分けると</h3>
-      <p>量の多い読み書きは、別のコンテキストで済みます。親に戻ってくるのは、要約だけです。</p>
+      <p>量の多い読み書きは、別のコンテキストで済みます。メインに戻ってくるのは、要約だけです。</p>
     </div>
   </div>
   <table class="kit-tight" style="margin-top: 18px" data-step="2">
     <tbody>
       <tr><td>作業ごとに、新しく起動する</td><td>やり直しも、元の依頼、追加の指示、前の報告を渡して、新しく起動する</td></tr>
       <tr><td>ファイルは、パスで渡す</td><td>中身を貼り付けず、読む場所だけを伝える</td></tr>
-      <tr><td>責任は、親に残る</td><td>親が差分をレビューし、要約も自分で書く</td></tr>
+      <tr><td>責任は、メインに残る</td><td>メインが差分をレビューし、要約も自分で書く</td></tr>
     </tbody>
   </table>
-  <p class="key" data-step="3">作業は任せても、計画、レビュー、最後の判断は親が持つ。</p>
+  <p class="key" data-step="3">作業は任せても、計画、レビュー、最後の判断はメインが持つ。</p>
 </Slip>
 
 ---
@@ -342,9 +374,9 @@ in full before doing any work, …
 
 </div>
 <ul class="kit-list">
-<li data-step="1">`is_background: true`：裏で動くので、親は待たずに次へ進めます。</li>
+<li data-step="1">`is_background: true`：裏で動くので、メインは待たずに次へ進めます。</li>
 <li data-step="2">`model`：使うモデルと、考える深さ（xhigh）を固定します。</li>
-<li data-step="3">本文：作業の前に、親と同じ `SKILL.md` を全部読ませます。汎用のサブエージェントで代用すると、この読み込みが抜けます。</li>
+<li data-step="3">本文：作業の前に、メインと同じ `SKILL.md` を全部読ませます。汎用のサブエージェントで代用すると、この読み込みが抜けます。</li>
 </ul>
 </div>
 <p class="key" data-step="4">起動する側ではなく、起動される側の定義に「最初に読むもの」を書いておく。</p>
@@ -355,11 +387,15 @@ in full before doing any work, …
 
 <Slip title="サブエージェントには、ルールが自動では伝わらない" at={3} sec="skills/poteto-mode/worker.md">
   <Pass client:load height={222}
+    zones={[
+      { x: 298, y: 10, w: 254, h: 196, who: 'main' },
+      { x: 583, y: 10, w: 534, h: 196, who: 'sub' },
+    ]}
     nodes={[
       { id: 'you', x: 30, y: 62, w: 220, icon: 'prompt', title: 'あなた', text: '/poteto-mode', tone: 'potato' },
-      { id: 'chef', x: 315, y: 62, w: 220, icon: 'parent', title: '親 agent', text: 'ルールを知る', tone: 'tomato' },
-      { id: 'cook', x: 600, y: 62, w: 220, icon: 'agent', title: 'subagent', text: '指示だけが届く', tone: 'leaf' },
-      { id: 'sub', x: 885, y: 62, w: 215, icon: 'agent', title: '孫 agent', text: '次に起動した AI', tone: 'leaf' },
+      { id: 'chef', x: 315, y: 62, w: 220, icon: 'parent', title: 'メイン', text: 'ルールを知る', tone: 'tomato' },
+      { id: 'cook', x: 600, y: 62, w: 220, icon: 'agent', title: '1 段目', text: '指示だけが届く', tone: 'leaf' },
+      { id: 'sub', x: 885, y: 62, w: 215, icon: 'agent', title: '2 段目', text: 'さらに起動', tone: 'leaf' },
     ]}
     links={[['you', 'chef'], ['chef', 'cook'], ['cook', 'sub']]}
     steps={[
@@ -386,7 +422,7 @@ in full before doing any work, …
       <tr data-step="1"><td>ほしいもの</td><td>いちばんよい 1 つ</td><td>漏れのない全部</td></tr>
       <tr data-step="2"><td>まとめ方</td><td>土台を選び、ほかのよい所を移す</td><td>合格、問題あり、進めない、を 1 つの表にする</td></tr>
       <tr data-step="3"><td>向く場面</td><td>あとで変えにくい設計、名前、形式</td><td>全パッケージの検査、画面ごとの動作確認</td></tr>
-      <tr data-step="4"><td>確かめ方</td><td>別の会社のモデルが採点し、親も全部読む</td><td>それぞれが、担当範囲を証拠つきで報告する</td></tr>
+      <tr data-step="4"><td>確かめ方</td><td>別の会社のモデルが採点し、メインも全部読む</td><td>それぞれが、担当範囲を証拠つきで報告する</td></tr>
     </tbody>
   </table>
   <p class="key" data-step="5">どちらも、書き込む場所は 1 つずつ分ける。同じファイルに、同時に書かせない。</p>
@@ -394,15 +430,15 @@ in full before doing any work, …
 
 ---
 
-<Slip title="interrogate：敵対的レビューを、実行で裏づける" at={4} sec="skills/interrogate/SKILL.md。指摘は例">
-  <p style="margin-bottom: 14px">別々の会社の AI に「この変更を壊して。動かした証拠つきで」と頼みます。</p>
+<Slip title="interrogate：敵対的レビューを、実行で裏づける" at={4} who={['sub', 'sub', 'main', 'main']} sec="skills/interrogate/SKILL.md。指摘は例">
+  <p style="margin-bottom: 14px">別々の会社のモデルで動くサブエージェントに「この変更を壊して。動かした証拠つきで」と頼みます。</p>
   <div class="kit-finds">
     <div class="is-keep"><b>0 行のデータで、処理が止まる</b><em>失敗するテストを実行して確認</em><i>再現した</i></div>
     <div class="is-drop"><b>変数名がわかりにくい</b><em>好みの話。動かしていない</em><i class="is-no">証拠なし</i></div>
     <div class="is-drop"><b>将来 100 万行になると、遅いかも</b><em>今の変更では起きない</em><i class="is-no">証拠なし</i></div>
     <div class="is-keep"><b>2 つ同時に出すと、行が混ざる</b><em>再現スクリプトを実行して確認</em><i>再現した</i></div>
   </div>
-  <p data-step="2" class="key" style="margin-top: 16px">親がコマンドをもう一度実行し、再現した指摘だけを残す。もっともらしい心配事は落ちる。</p>
+  <p data-step="2" class="key" style="margin-top: 16px">メインがコマンドをもう一度実行し、再現した指摘だけを残す。もっともらしい心配事は落ちる。</p>
   <p data-step="3" class="note">interrogate は修正をしません。報告だけをします。落とした指摘も数と理由が残るので、あなたが拾い直せます。</p>
   <span data-step="1"></span>
 </Slip>
@@ -576,7 +612,7 @@ keep a decision log. don't ask me before committing.
   <div class="kit-cols kit-small" style="--n: 3; margin-top: 20px">
     <div class="kit-card is-potato" data-step="1"><h3>消さない</h3><p>間違えた行も残し、訂正の行を足します。</p></div>
     <div class="kit-card is-potato" data-step="2"><h3>証拠は、場所で示す</h3><p>文章ではなく、コミットやファイルを指します。</p></div>
-    <div class="kit-card is-potato" data-step="3"><h3>別の会社の AI が読む</h3><p>作業した AI とは別のモデルが、記録と実際の会話を見比べます。</p></div>
+    <div class="kit-card is-potato" data-step="3"><h3>別の会社の AI が読む</h3><p>別のモデルのサブエージェントが、記録と実際の会話を見比べます。</p></div>
   </div>
   <p class="key" data-step="4">返答の最後の「Attention」から読み、気になる行だけ証拠を開く。全部の会話を読み直さなくていい。</p>
 </Slip>

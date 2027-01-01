@@ -14,6 +14,8 @@
   --t-leaf: #d3e9db;
   --t-tomato: #fbd6cd;
   --t-steel: #e6edec;
+  --main: #f5927d;
+  --sub: #82d0a3;
   --deck-bg: var(--tile);
   --deck-ink: var(--ink);
   --deck-muted: #566860;
@@ -139,6 +141,89 @@
   background: var(--potato);
 }
 
+/* ------------------------------------------------------------------- actors */
+/* tabs on the slip: the main agent or a subagent, whichever works now */
+.kit-actors {
+  position: absolute;
+  z-index: 3;
+  left: 36px;
+  top: 50px;
+  display: none;
+  gap: 4px;
+}
+.deck-stage:is([data-acting='main'], [data-acting='sub'], [data-acting='main,sub']) .kit-actors {
+  display: flex;
+}
+.kit-actors span {
+  box-sizing: border-box;
+  height: 38px;
+  padding: 0 10px;
+  border-radius: 9px 9px 0 0;
+  background: #b9cbc4;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 38px;
+  white-space: nowrap;
+  opacity: 0.45;
+  transition: opacity 0.3s, background-color 0.3s;
+}
+.kit-actors .is-acting {
+  opacity: 1;
+}
+.kit-actors .is-acting[data-actor='main'] {
+  background: var(--main);
+}
+.kit-actors .is-acting[data-actor='sub'] {
+  background: var(--sub);
+}
+.kit-slip::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 9px;
+  transition: background-color 0.3s;
+}
+[data-acting='main'] .kit-slip::before {
+  background: var(--main);
+}
+[data-acting='sub'] .kit-slip::before {
+  background: var(--sub);
+}
+[data-acting='main,sub'] .kit-slip::before {
+  background: linear-gradient(90deg, var(--main) 50%, var(--sub) 50%);
+}
+.kit-actor {
+  padding: 2px 10px;
+  border-radius: 7px;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 800;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.kit-actor.is-main {
+  background: var(--main);
+}
+.kit-actor.is-sub {
+  background: var(--sub);
+}
+.kit-zone {
+  position: absolute;
+  box-sizing: border-box;
+  padding: 7px 16px;
+  border: 3px solid var(--main);
+  border-radius: 14px;
+  background: #fdeae5;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+.kit-zone.is-sub {
+  border-color: var(--sub);
+  background: #e0f4e8;
+}
+
 /* --------------------------------------------------------------------- slip */
 .kit-slides {
   position: absolute;
@@ -217,6 +302,9 @@
 .kit-body {
   position: absolute;
   inset: 94px 40px 30px;
+}
+.kit-fit {
+  height: 100%;
 }
 .deck-theme-kitchen .slide .kit-body :is(p, li, td, th) {
   font-size: 22px;
@@ -641,8 +729,8 @@
 /* ------------------------------------------------------------------- recipe */
 .kit-recipe {
   display: grid;
-  grid-template-columns: 400px 1fr;
-  gap: 34px;
+  grid-template-columns: 440px 1fr;
+  gap: 30px;
   height: 100%;
 }
 .kit-todo {
@@ -658,7 +746,7 @@
 }
 .deck-theme-kitchen .slide .kit-todo li {
   display: grid;
-  grid-template-columns: 30px 1fr;
+  grid-template-columns: 30px 1fr auto;
   gap: 12px;
   align-items: center;
   padding: 9px 10px;
@@ -693,15 +781,20 @@
 }
 .kit-who {
   display: flex;
-  gap: 20px;
-  margin-bottom: 10px;
-}
-.kit-who span {
-  display: flex;
-  gap: 8px;
+  gap: 10px;
   align-items: center;
-  font-size: 19px;
+  width: fit-content;
+  margin-bottom: 12px;
+  padding: 3px 20px 3px 10px;
+  border-radius: 12px;
+  font-size: 21px;
   font-weight: 800;
+}
+.is-main > .kit-who {
+  background: var(--main);
+}
+.is-sub > .kit-who {
+  background: var(--sub);
 }
 .deck-theme-kitchen .slide .kit-work h3 {
   font-size: 27px;
@@ -1238,7 +1331,7 @@
 }
 
 /* ----------------------------------------------- overview, print, less motion */
-.deck.is-overview :is(.kit-room, .kit-rail) {
+.deck.is-overview :is(.kit-room, .kit-rail, .kit-actors) {
   display: none;
 }
 .deck.is-overview .kit-slides {
@@ -1251,6 +1344,7 @@
   transition: none;
 }
 @media (max-width: 768px) and (orientation: portrait) {
+  .deck-html:has(.deck-theme-kitchen),
   .deck-body.deck-theme-kitchen {
     background: var(--tile);
   }
@@ -1264,13 +1358,194 @@
   .deck-theme-kitchen .deck-count {
     padding-inline: 0.4rem;
   }
+}
+/* An upright phone gets its own stage: narrow, and as tall as the screen. */
+@media screen and (max-width: 768px) and (orientation: portrait) {
+  .deck-theme-kitchen .deck-stage {
+    --deck-w: 720px;
+    --deck-h: calc(720px * var(--deck-tall, 1.9));
+  }
   .deck-theme-kitchen .deck.is-overview .slide {
-    transform: scale(0.13);
+    transform: scale(0.23);
+    margin: 0 calc(var(--deck-w) * -0.77) calc(var(--deck-h) * -0.77) 0;
+  }
+  .kit-room {
+    left: -280px;
+  }
+  .deck-theme-kitchen .kit-rail {
+    gap: 8px;
+  }
+  .kit-rail li {
+    width: 104px;
+  }
+  .kit-actors {
+    left: 24px;
+    top: 92px;
+  }
+  .kit-actors span {
+    padding-inline: 16px;
+    font-size: 20px;
+  }
+  /* what comes with the next clicks shows faintly, so the slip isn't bare */
+  .deck-theme-kitchen .slide [data-step].is-off {
+    visibility: visible;
+    opacity: 0.16;
+  }
+  .kit-slip {
+    inset: 130px 24px 132px;
+  }
+  .deck-theme-kitchen .slide .kit-slip h2 {
+    position: static;
+    padding: 30px 28px 0;
+    font-size: 36px;
+    text-wrap: balance;
+    word-break: auto-phrase;
+  }
+  .kit-slip {
+    display: flex;
+    flex-direction: column;
+  }
+  .kit-sec {
+    position: static;
+    padding: 4px 28px 0;
+    font-size: 20px;
+  }
+  .kit-body {
+    position: relative;
+    inset: auto;
+    flex: 1;
+    min-height: 0;
+    margin: 20px 16px 30px;
+  }
+  .kit-fit {
+    height: auto;
+  }
+  .deck-theme-kitchen .slide :is(.kit-cols, .kit-recipe, .kit-router, .kit-night) {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 18px !important;
+    height: auto;
+  }
+  .deck-theme-kitchen .slide .kit-body :is(td, td:first-child) {
+    white-space: normal;
+  }
+  .deck-theme-kitchen .slide .kit-body :is(th, td) {
+    padding-inline: 8px;
+  }
+  .kit-body td code {
+    white-space: normal;
+    overflow-wrap: normal;
+  }
+  .kit-body pre,
+  .kit-body pre code {
+    white-space: pre-wrap !important;
+  }
+  .kit-board.is-upright {
+    margin-inline: auto;
+  }
+  .is-upright .kit-icon {
+    display: none;
+  }
+  .is-upright .kit-node {
+    padding-inline: 4px;
+    text-align: center;
+  }
+  .is-upright .kit-node b {
+    font-size: 20px;
+  }
+  .is-upright .kit-node small {
+    line-height: 1.2;
+  }
+  .kit-say {
+    padding-right: 0;
+  }
+  .kit-say > i {
+    position: static;
+    display: block;
+    text-align: right;
+  }
+  .kit-arena {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .kit-lane {
+    height: auto;
+    padding-block: 12px;
+  }
+  .kit-lane .is-graft,
+  .kit-lane .is-graft:nth-child(3) {
+    --graft-from: 0;
+  }
+  .kit-finds > div {
+    grid-template-columns: minmax(0, 1fr) 110px;
+    gap: 4px 14px;
+  }
+  .deck-theme-kitchen .slide .kit-finds .is-drop {
+    transform: none;
+  }
+  .kit-finds em {
+    grid-row: 2;
+    grid-column: 1;
+  }
+  .kit-finds i {
+    grid-row: 1 / 3;
+    grid-column: 2;
+  }
+  .kit-stairs > div {
+    grid-template-columns: 34px 1fr;
+    width: calc(76% + var(--i) * 6%);
+  }
+  .kit-stairs span:last-child {
+    grid-column: 2;
+  }
+  .kit-tests > div {
+    grid-template-columns: 1fr auto;
+    gap: 2px 14px;
+  }
+  .kit-tests span {
+    grid-column: 1 / 3;
+  }
+  .kit-pipe {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .kit-parts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .kit-rules-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .kit-bars {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .kit-bars > span {
+    margin-bottom: 10px;
+  }
+  .kit-log {
+    height: auto;
+    min-height: 352px;
+  }
+  .deck-theme-kitchen .slide .kit-open-slide :is(h1, h2) {
+    left: 48px;
+    font-size: 72px !important;
+  }
+  .deck-theme-kitchen .slide .kit-open-slide :is(p, .kit-links) {
+    left: 52px;
+  }
+  .kit-open-slide .kit-chef {
+    right: 60px;
+    bottom: 130px;
+    width: 600px;
+  }
+  /* the steel counter keeps the chef's feet, just above the buttons */
+  .kit-room .kit-counter {
+    display: none;
   }
 }
 @media print {
   .kit-room,
-  .deck-theme-kitchen .kit-rail {
+  .deck-theme-kitchen :is(.kit-rail, .kit-actors) {
     display: none !important;
   }
   .kit-slides {

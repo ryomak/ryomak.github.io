@@ -12,11 +12,11 @@ const SAYS = [
   ],
   [
     'Cross-judge：別の会社のモデルが採点する',
-    '審査役には、親エージェントと同じ会社のモデルを使いません。',
+    '審査役には、メインエージェントと同じ会社のモデルを使いません。',
   ],
   [
     'Pick：土台にする候補を 1 つ選ぶ',
-    '親も全候補を読みます。審査役と意見が割れたら、両方の理由を確かめます。',
+    'メインも全候補を読みます。審査役と意見が割れたら、両方の理由を確かめます。',
   ],
   [
     'Graft：ほかの候補から、よい部分だけ取り込む',
@@ -43,6 +43,7 @@ export default function Arena() {
     <div
       ref={ref}
       data-steps={SAYS.length - 1}
+      data-who='main|sub|sub|main|main|main'
       data-station={now === 0 ? 0 : now === 1 ? 3 : 4}
     >
       <div className={`kit-arena is-s${now}`}>
