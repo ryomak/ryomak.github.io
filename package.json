@@ -12,7 +12,8 @@
     "fetch-feed": "tsx scripts/feed.ts",
     "format": "biome format --write ./src",
     "lint": "biome check --apply ./src",
-    "generate-art": "tsx scripts/generate-art.ts"
+    "generate-art": "tsx scripts/generate-art.ts",
+    "check-slides": "node scripts/check-slides.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.5.9",
