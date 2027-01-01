@@ -1,0 +1,21 @@
+---
+/** One slide: a title, and white paper to write on. */
+interface Props {
+  title: string
+  /** strips that the slide is about, from 0 (仕込む) to 5 (合わせる) */
+  at?: number | number[]
+  /** path in poteto/noodle that the slide was written from, such as loop/loop.go#L340 */
+  src?: string
+}
+const { title, at = '', src } = Astro.props
+// the version that the deck describes
+const TREE = 'https://github.com/poteto/noodle/blob/82d2921'
+---
+
+<div class="deck-full" data-at={String(at)}>
+  <div class="ramen-board">
+    <h2>{title}</h2>
+    {src && <a class="ramen-src" href={`${TREE}/${src}`} target="_blank" rel="noopener">{src.replace(/#.*/, '')}</a>}
+    <div class="ramen-body"><slot /></div>
+  </div>
+</div>

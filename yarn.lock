@@ -1491,10 +1491,20 @@
   resolved "https://registry.yarnpkg.com/@fontsource/m-plus-rounded-1c/-/m-plus-rounded-1c-5.3.1.tgz#46a24f9749dce6104d8d34ae60ab99229e4732b5"
   integrity sha512-G6Ta2plpcS/OD2h2djA3kpxeuyhd36b8WEdNpb1poyhKF7PMTFC2jTuWGb250Ds6QeIZm7hB0ztlVITgZ5E/Pw==
 
+"@fontsource/potta-one@^6.0.1":
+  version "6.0.1"
+  resolved "https://registry.yarnpkg.com/@fontsource/potta-one/-/potta-one-6.0.1.tgz#f08ff83dbadc09dcebc4ddf70f9a9914569426e0"
+  integrity sha512-DyjpiY73BWoTz1dIDhrPRO1p7ewqs5xfxQJEffCk6+9Ka/n9AjorMEf6BJLBfTXAuvgCCNP0/uowOQk+qEbZkQ==
+
 "@fontsource/roboto@^5.0.12":
   version "5.1.0"
   resolved "https://registry.yarnpkg.com/@fontsource/roboto/-/roboto-5.1.0.tgz#00230737ec09c60ae877a5e33d067c0607fdd5ba"
   integrity sha512-cFRRC1s6RqPygeZ8Uw/acwVHqih8Czjt6Q0MwoUoDe9U3m4dH1HmNDRBZyqlMSFwgNAUKgFImncKdmDHyKpwdg==
+
+"@fontsource/zen-kaku-gothic-new@^6.0.1":
+  version "6.0.1"
+  resolved "https://registry.yarnpkg.com/@fontsource/zen-kaku-gothic-new/-/zen-kaku-gothic-new-6.0.1.tgz#1c4968c41f46d81afb321f7c69f29dc7c56d30a8"
+  integrity sha512-eAr0Y0UogCFRX2UONIsncfvwOFup8F5cJbgfzfA03S8hmxX4q5rc+HgFb5WNVM3kO3HLDui27eZ/ODT6Y88Z6w==
 
 "@fontsource/zen-maru-gothic@^6.0.1":
   version "6.0.1"
