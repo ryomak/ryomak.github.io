@@ -1,0 +1,43 @@
+---
+/**
+ * A bowl of ramen, seen from the front. Its layers have `data-layer` 1 to 6;
+ * .is-in puts one into the bowl (RamenStage does it as the deck goes on).
+ */
+interface Props {
+  class?: string
+  /** everything is in from the start */
+  full?: boolean
+}
+const { class: className, full = false } = Astro.props
+const layer = full ? 'is-in' : ''
+// squared spirals around the rim, as on the bowls of old ramen shops
+const meander = Array.from({ length: 9 }, (_, i) => {
+  const x = 30 + i * 28
+  const y = Math.round(160 + 22 * (1 - ((x + 8 - 150) / 132) ** 2))
+  return `M${x} ${y}h16v-9h-11v5h6`
+}).join('')
+---
+
+<svg class:list={['ramen-bowl', className]} viewBox="0 0 300 260" aria-hidden="true">
+  <g class="ramen-steam">
+    <path d="M108 62q-16-18 0-34t0-34" /><path d="M152 54q-16-18 0-34t0-34" /><path d="M196 62q-16-18 0-34t0-34" />
+  </g>
+  <ellipse cx="150" cy="122" rx="138" ry="36" fill="#fffef9" />
+  <ellipse cx="150" cy="124" rx="126" ry="29" fill="#e6e0d2" />
+  <ellipse class={layer} data-layer="1" cx="150" cy="125" rx="122" ry="26" fill="#c8752a" />
+  <g class={layer} data-layer="2" fill="none" stroke-linecap="round">
+    <g stroke="#b9801d" stroke-width="9"><path d="M52 124q24-17 48 0t48 0 48 0 48 0" /><path d="M72 136q20-14 40 0t40 0 40 0 36-2" /><path d="M76 113q20-12 40 0t40 0 40 0 30 0" /></g>
+    <g stroke="#f7d56a" stroke-width="5.5"><path d="M52 124q24-17 48 0t48 0 48 0 48 0" /><path d="M72 136q20-14 40 0t40 0 40 0 36-2" /><path d="M76 113q20-12 40 0t40 0 40 0 30 0" /></g>
+  </g>
+  <g class={layer} data-layer="3"><path d="M206 128l8-66 34 5-10 64z" fill="#1d2f2a" /><path d="M214 64l30 4" stroke="#47625a" stroke-width="2" /></g>
+  <g class={layer} data-layer="4"><ellipse cx="98" cy="114" rx="40" ry="19" fill="#9c5636" /><ellipse cx="98" cy="111" rx="38" ry="17" fill="#d99a78" /><path d="M72 112q12-12 26-4t28-2M80 119q14 4 34-3" fill="none" stroke="#fbe3d2" stroke-width="4" stroke-linecap="round" /></g>
+  <g class={layer} data-layer="5"><ellipse cx="160" cy="106" rx="25" ry="16" fill="#fffef9" /><ellipse cx="160" cy="105" rx="13" ry="9" fill="#f39a1e" /></g>
+  <g class={layer} data-layer="6">
+    <path d="M178 128l6-9 9 4 9-5 5 8 9 3-5 8-9 1-7 6-8-5-9 0z" fill="#fffef9" stroke="#e3ddd0" stroke-width="1.5" />
+    <path d="M198 133q-10-1-7-7t11-2 2 9" fill="none" stroke="#e8638c" stroke-width="3.5" stroke-linecap="round" />
+  </g>
+  <path d="M12 122C14 190 60 226 96 236h108c36-10 82-46 84-114-10 48-266 48-276 0z" fill="#fffef9" />
+  <path d="M18 146C60 178 240 178 282 146L279 163C236 194 64 194 21 163z" fill="#cf2e24" />
+  <path class="ramen-meander" d={meander} fill="none" stroke="#fffef9" stroke-width="2.4" />
+  <path d="M100 236h100l-6 16h-88z" fill="#e6e0d2" />
+</svg>

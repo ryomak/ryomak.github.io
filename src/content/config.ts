@@ -51,6 +51,7 @@ const slidesCollection = defineCollection({
         'sunset',
         'kamishibai',
         'shinshun',
+        'ramen',
         'kitchen',
       ])
       .default('midnight'),
