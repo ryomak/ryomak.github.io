@@ -9,8 +9,6 @@
 import { morphSlides, morphStep, settle, sharesKeys, snapshot } from './deck-morph'
 import { createSlideSteps } from './deck-steps'
 
-const STAGE_W = 1280
-const STAGE_H = 720
 
 const deck = document.querySelector<HTMLElement>('[data-deck]')
 const stage = document.querySelector<HTMLElement>('[data-deck-stage]')
@@ -236,14 +234,15 @@ if (deck && stage) {
   }
 
   /* ---------------------------------------------------------------- layout */
-  // A phone held upright can't show a 16:9 stage at a readable size, so there
-  // the stage stops being a scaled canvas and becomes an ordinary responsive
-  // column that fills the screen (CSS does the type sizes; see slides.css).
+  // A phone held upright can't show a 16:9 stage at a readable size. A theme can
+  // give the stage a narrow, tall size there, in --deck-w and --deck-h, and
+  // --deck-tall (height / width of the screen) lets it fill the screen exactly.
   const portrait = window.matchMedia('(max-width: 768px) and (orientation: portrait)')
 
   // the stage is authored at a fixed size and scaled to fit, so a slide looks
   // the same on a laptop, a projector and a landscape phone
   function fit() {
+    stage.style.setProperty('--deck-tall', String(window.innerHeight / window.innerWidth))
     if (overview) {
       stage.style.transform = ''
       stage.style.left = ''
@@ -251,7 +250,7 @@ if (deck && stage) {
     }
     const thumbsWidth = thumbsOpen && !portrait.matches ? Math.min(320, window.innerWidth * 0.28) + 24 : 0
     const availableWidth = Math.max(window.innerWidth - thumbsWidth, 360)
-    const scale = Math.min(availableWidth / STAGE_W, window.innerHeight / STAGE_H)
+    const scale = Math.min(availableWidth / stage.offsetWidth, window.innerHeight / stage.offsetHeight)
     stage.style.left = `${thumbsWidth + availableWidth / 2}px`
     stage.style.transform = `translate(-50%, -50%) scale(${scale})`
   }

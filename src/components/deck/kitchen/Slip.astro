@@ -7,14 +7,16 @@ interface Props {
   /** where the facts come from */
   sec?: string
   night?: boolean
+  /** who does the work: 'main', 'sub', 'main,sub' or ''. A list gives one per step */
+  who?: string | string[]
 }
-const { title, at = 0, sec, night } = Astro.props
+const { title, at = 0, sec, night, who } = Astro.props
 ---
 
-<div class="deck-full" data-at={String(at)} data-night={night}>
+<div class="deck-full" data-at={String(at)} data-night={night} data-who={who === undefined ? undefined : [who].flat().join('|')}>
   <div class="kit-slip">
     <h2>{title}</h2>
     {sec && <span class="kit-sec">{sec}</span>}
-    <div class="kit-body"><slot /></div>
+    <div class="kit-body"><div class="kit-fit"><slot /></div></div>
   </div>
 </div>

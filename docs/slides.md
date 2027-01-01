@@ -91,10 +91,41 @@ export default function Demo() {
 
 - 本文は `<Slip title="題" at={3} sec="出典">` で囲みます。`at` は下ろす札の番号で、0 が prompt、5 が PR です。`at={[3, 4]}` のように複数も書けます。`night` を付けると、壁が夜の色になります。
 - 中で使うクラスは、横並びの `kit-cols`（列数は `--n`）、色つきの箱の `kit-card`（`is-potato` / `is-leaf` / `is-tomato`）、箇条書きの `kit-list`、結論の帯 `key`、注記の `note`、行を詰める `kit-tight` です。
-- `<Pass client:load … />` は、人や物の間を皿が 1 クリックに 1 回ずつ渡っていく図です。位置は幅 1128px の板の上の座標です。`icon` の名前は `Icon.tsx` にあります。
+- `<Pass client:load … />` は、人や物の間を皿が 1 クリックに 1 回ずつ渡っていく図です。位置は幅 1128px の板の上の座標です。`icon` の名前は `Icon.tsx` にあります。`zones` で、メインエージェントの範囲とサブエージェントの範囲を色分けします。
+- 左上の札は、今どちらが動いているかを示します。赤がメイン、緑がサブエージェントです。`<Slip who="sub">` や、1 クリックごとの `who={['sub', 'main']}` で指定します。`Pass` は `zones`、`Recipe` は手順の `who` から自動で決まります。指定がなければ札は出ません。
 - `<Recipe client:load … />` は、左の TODO に印が付き、右にその手順の中身が出る図です。
 - 章の扉は `<Full class="kit-open-slide">` に `<Chef hold="pan" />` を置きます。`hold` は `pan` / `recipe` / `spoon` / `lamp` です。
+
+- スマホの縦画面では、幅 720px で画面と同じ縦横比のステージになり、列は 1 列に、`Pass` の図は縦向きに変わります。文字の大きさは、伝票がちょうど埋まるように自動で決まります。
+
+## スマホの縦画面
+
+テーマの CSS で、縦画面だけステージの大きさを変えられます。`--deck-tall` は画面の高さ÷幅で、`deck.ts` が入れます。指定しないテーマは、1280x720 のまま画面の中央に出ます。
+
+```css
+@media screen and (max-width: 768px) and (orientation: portrait) {
+  .deck-theme-x .deck-stage {
+    --deck-w: 720px;
+    --deck-h: calc(720px * var(--deck-tall, 1.9));
+  }
+}
+```
 
 ## 操作と URL
 
 `#3` は 3 枚目、`#3.2` は 3 枚目を 2 クリック進めた状態です。一覧（O）と印刷（P）では、どのスライドも最後まで進めた状態になります。
+
+## 崩れの自動チェック
+
+```sh
+npx astro build && yarn check-slides
+yarn check-slides noodle-internals   # 1 つだけ
+yarn check-slides --shots            # 全部の枚の画像も撮る
+```
+
+全部のスライドを PC（1280x720）とスマホ（390x844）の大きさで開き、クリックも最後まで進めて、次のものを探します。PR でも走ります。
+
+- スライドの外に出た文字、途中で切れた文字、箱からはみ出した文字、重なった文字。見つかると失敗し、画像が `slides-check/` に残ります（PR では Actions の Artifacts）。
+- 下が 4 割より多く空いたスライド。こちらは知らせるだけで、失敗にはしません。
+
+`#9.6` は、9 枚目を 6 クリック進めた状態です。URL の後ろに付けると、その場面が開きます。飾りの文字には `aria-hidden="true"` を付けると、調べる対象から外れます。
