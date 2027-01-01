@@ -1,0 +1,1294 @@
+/* The kitchen theme: a small potato restaurant seen from the cook's side.
+   Coordinates are those of the 1280x720 stage. */
+
+.deck-theme-kitchen {
+  --tile: #1d5a4b;
+  --grout: #184c40;
+  --potato: #f4c44e;
+  --ketchup: #d8402b;
+  --steel: #c8d2d2;
+  --steel-deep: #8fa0a2;
+  --ink: #20302b;
+  --milk: #fdfffc;
+  --t-potato: #fdebb5;
+  --t-leaf: #d3e9db;
+  --t-tomato: #fbd6cd;
+  --t-steel: #e6edec;
+  --deck-bg: var(--tile);
+  --deck-ink: var(--ink);
+  --deck-muted: #566860;
+  --deck-line: #d5dfdb;
+  --deck-accent: var(--ketchup);
+  --deck-warm: var(--potato);
+  --deck-panel: var(--milk);
+  --deck-code-bg: #e6edec;
+  --deck-strong: var(--ink);
+  --display: 'Mochiy Pop One', 'Hiragino Maru Gothic ProN', sans-serif;
+  background: var(--tile);
+  font-family: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', sans-serif;
+  font-weight: 500;
+}
+.deck-theme-kitchen.is-night {
+  --tile: #1c2b4a;
+  --grout: #15223c;
+}
+.deck-html:has(.deck-theme-kitchen) {
+  background: #1d5a4b;
+}
+.deck-theme-kitchen .deck-stage {
+  background: none;
+}
+/* deck.ts sets the scale inline; until then the stage would flash at full size */
+@media screen and (scripting: enabled) {
+  .deck-theme-kitchen .deck-stage:not([style]) {
+    opacity: 0;
+  }
+}
+.deck-theme-kitchen .deck-ui {
+  --deck-muted: #fff;
+  --deck-ink: #fff;
+  opacity: 1;
+}
+.deck-theme-kitchen .deck-title {
+  visibility: hidden;
+}
+.deck-theme-kitchen .deck-tool {
+  border-color: transparent;
+  background: var(--ink);
+  box-shadow: none;
+  color: #fff;
+}
+.deck-theme-kitchen .deck-nav {
+  border-color: transparent;
+  background: var(--ketchup);
+  color: #fff;
+}
+.deck-theme-kitchen :is(.deck-clock, .deck-count, .deck-home) {
+  white-space: nowrap;
+  padding: 0.4rem 0.7rem;
+  border-radius: 6px;
+  background: var(--ink);
+  color: #fff;
+}
+.deck-theme-kitchen .deck-progress {
+  background: none;
+}
+
+/* --------------------------------------------------------------------- room */
+.kit-room {
+  position: absolute;
+  inset: 0;
+  width: 1280px;
+  height: 720px;
+  overflow: visible;
+}
+.kit-tile {
+  fill: var(--tile);
+  transition: fill 0.8s;
+}
+.kit-grout {
+  fill: var(--grout);
+  transition: fill 0.8s;
+}
+.kit-tool {
+  animation: kit-swing 4.5s ease-in-out infinite alternate;
+}
+@keyframes kit-swing {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+
+/* --------------------------------------------------------------------- rail */
+.deck-theme-kitchen .kit-rail {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 27px;
+  display: flex;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  translate: -50% 0;
+  transition: opacity 0.3s;
+}
+.kit-rail.is-away {
+  opacity: 0;
+}
+.kit-rail li {
+  box-sizing: border-box;
+  width: 112px;
+  height: 36px;
+  padding-top: 7px;
+  border-radius: 0 0 8px 8px;
+  background: #b9cbc4;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 24px;
+  text-align: center;
+  transition: height 0.35s cubic-bezier(0.3, 1.6, 0.5, 1), padding 0.35s, background-color 0.3s;
+}
+.kit-rail .is-lit {
+  height: 48px;
+  padding-top: 16px;
+  background: var(--potato);
+}
+
+/* --------------------------------------------------------------------- slip */
+.kit-slides {
+  position: absolute;
+  inset: 0;
+}
+.deck-theme-kitchen .slide {
+  padding: 0;
+  background: none;
+  transform: none;
+  transition: opacity 0.22s, visibility 0.22s;
+}
+.deck-theme-kitchen .slide.is-current {
+  transition: opacity 0.1s 0.1s, visibility 0s 0.1s;
+}
+.deck-theme-kitchen .slide::after {
+  content: none;
+}
+.deck-theme-kitchen .slide :is(h1, h2, h3, p, li, ul, ol, dl, dd, figure) {
+  margin: 0;
+  padding: 0;
+  letter-spacing: 0;
+}
+.deck-theme-kitchen .slide :is(ul, ol) {
+  list-style: none;
+}
+.deck-theme-kitchen .slide :is(b, strong) {
+  color: inherit;
+  font-weight: 800;
+}
+.kit-slip {
+  position: absolute;
+  inset: 88px 36px 40px;
+  background: var(--milk);
+  color: var(--ink);
+  transform-origin: 50% 0;
+  /* torn off the pad: a zigzag along the lower edge */
+  mask: linear-gradient(#000 0 0) top / 100% calc(100% - 11px) no-repeat,
+    conic-gradient(from -45deg at bottom, #000 90deg, #0000 0) bottom / 22px 11px
+    repeat-x;
+}
+/* the slip is clipped to the rail and settles */
+.slide.is-current .kit-slip {
+  animation: kit-hang 0.7s 0.08s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+@keyframes kit-hang {
+  0% {
+    transform: translateY(-46px) rotate(-1.6deg);
+  }
+  45% {
+    transform: translateY(4px) rotate(0.8deg);
+  }
+  72% {
+    transform: rotate(-0.3deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+.deck-theme-kitchen .slide .kit-slip h2 {
+  position: absolute;
+  left: 40px;
+  top: 26px;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 33px;
+  font-weight: 400;
+  line-height: 1.35;
+}
+.kit-sec {
+  position: absolute;
+  right: 40px;
+  top: 38px;
+  color: var(--deck-muted);
+  font-size: 16px;
+}
+.kit-body {
+  position: absolute;
+  inset: 94px 40px 30px;
+}
+.deck-theme-kitchen .slide .kit-body :is(p, li, td, th) {
+  font-size: 22px;
+  line-height: 1.55;
+  text-wrap: pretty;
+  word-break: auto-phrase;
+}
+.deck-theme-kitchen .slide .kit-body h3 {
+  margin-bottom: 6px;
+  color: var(--ink);
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+.deck-theme-kitchen .slide .kit-list li {
+  position: relative;
+  padding-left: 28px;
+}
+.deck-theme-kitchen .slide .kit-list li + li {
+  margin-top: 12px;
+}
+.kit-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.42em;
+  width: 9px;
+  height: 19px;
+  border-radius: 3px;
+  background: var(--potato);
+  rotate: 24deg;
+}
+.deck-theme-kitchen .slide .kit-body .note {
+  margin-top: 14px;
+  color: var(--deck-muted);
+  font-size: 18px;
+}
+.deck-theme-kitchen .slide .kit-body .key {
+  margin-top: 20px;
+  padding: 12px 24px;
+  border-radius: 12px;
+  background: var(--tile);
+  color: #fff;
+  font-weight: 800;
+}
+.kit-body code {
+  background: var(--deck-code-bg);
+  color: inherit;
+}
+.kit-body pre {
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 16px 22px !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: var(--ink) !important;
+  box-shadow: none !important;
+  color: #eef5f1;
+  font-family: 'JetBrains Mono Variable', monospace;
+  font-size: 18px !important;
+  line-height: 1.6 !important;
+}
+.kit-body pre code {
+  background: none;
+}
+.kit-dense pre {
+  font-size: 17px !important;
+  line-height: 1.42 !important;
+}
+.kit-body td code {
+  white-space: nowrap;
+}
+.kit-wrap pre,
+.kit-wrap pre code {
+  white-space: pre-wrap !important;
+}
+.kit-cols {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr));
+  gap: 22px;
+}
+.kit-card {
+  padding: 18px 24px 20px;
+  border-radius: 14px;
+  background: var(--t-steel);
+}
+.kit-card.is-potato {
+  background: var(--t-potato);
+}
+.kit-card.is-leaf {
+  background: var(--t-leaf);
+}
+.kit-card.is-tomato {
+  background: var(--t-tomato);
+}
+.deck-theme-kitchen .slide .kit-small :is(p, li) {
+  font-size: 20px;
+}
+.kit-body a {
+  color: #17604e;
+  font-weight: 800;
+}
+
+/* tables */
+.deck-theme-kitchen .slide .kit-body table {
+  display: table;
+  width: 100%;
+  margin: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  border-collapse: collapse;
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+}
+.deck-theme-kitchen .slide .kit-body thead {
+  background: none;
+}
+.deck-theme-kitchen .slide .kit-body :is(th, td) {
+  padding: 9px 14px;
+  border: 0;
+  border-bottom: 2px solid var(--deck-line);
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  vertical-align: middle;
+}
+.deck-theme-kitchen .slide .kit-body th {
+  color: var(--deck-muted);
+  font-size: 18px;
+  font-weight: 800;
+}
+.deck-theme-kitchen .slide .kit-body td:first-child {
+  font-weight: 800;
+  white-space: nowrap;
+}
+.deck-theme-kitchen .slide .kit-tight :is(th, td) {
+  padding-block: 6px;
+  font-size: 19px;
+}
+.slide.is-current .kit-body tr[data-step]:not(.is-off) td {
+  animation: kit-lit 1.1s ease-out;
+}
+@keyframes kit-lit {
+  from {
+    background-color: var(--t-potato);
+  }
+}
+
+/* -------------------------------------------------------------- open slides */
+.kit-open-slide {
+  color: #fff;
+}
+.deck-theme-kitchen .slide .kit-open-slide :is(h1, h2) {
+  position: absolute;
+  left: 84px;
+  top: 150px;
+  color: #fff;
+  font-family: var(--display);
+  font-size: 74px;
+  font-weight: 400;
+  line-height: 1.28;
+}
+.deck-theme-kitchen .slide .kit-open-slide p {
+  position: absolute;
+  left: 88px;
+  top: 284px;
+  font-size: 27px;
+  font-weight: 800;
+  line-height: 1.65;
+}
+.deck-theme-kitchen .slide .kit-open-slide .kit-date {
+  top: 96px;
+  color: var(--potato);
+  font-size: 22px;
+}
+.slide.is-current .kit-open-slide :is(h1, h2, p, .kit-links) {
+  animation: kit-in 0.6s calc(0.1s + var(--i, 0) * 0.12s) cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+}
+@keyframes kit-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+/* the chef stands behind the counter */
+.kit-open-slide .kit-chef {
+  position: absolute;
+  right: 20px;
+  bottom: 44px;
+  width: 560px;
+  overflow: visible;
+}
+.kit-chef-body {
+  transform-origin: 170px 410px;
+  animation: kit-breathe 2.4s ease-in-out infinite alternate;
+}
+@keyframes kit-breathe {
+  from {
+    transform: scale(1, 1);
+  }
+  to {
+    transform: scale(1.014, 0.982);
+  }
+}
+.kit-eyes {
+  transform-origin: 160px 232px;
+  animation: kit-blink 4.6s infinite;
+}
+@keyframes kit-blink {
+  0%,
+  94%,
+  100% {
+    transform: none;
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+.kit-pan {
+  transform-origin: 266px 318px;
+  animation: kit-pan 1.5s ease-in-out infinite;
+}
+@keyframes kit-pan {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  14% {
+    transform: rotate(6deg);
+  }
+  28% {
+    transform: rotate(-13deg) translateY(-6px);
+  }
+}
+.kit-fry {
+  animation: kit-toss 1.5s infinite;
+}
+@keyframes kit-toss {
+  0%,
+  18%,
+  80%,
+  100% {
+    transform: none;
+  }
+  24% {
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.5, 1);
+    transform: translateY(-8px);
+  }
+  50% {
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.3);
+    transform: translateY(-148px) rotate(190deg);
+  }
+  74% {
+    transform: translateY(0) rotate(360deg);
+  }
+  80.1% {
+    transform: none;
+  }
+}
+.kit-sway {
+  transform-origin: 284px 328px;
+  animation: kit-sway 2.6s ease-in-out infinite alternate;
+}
+@keyframes kit-sway {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+.deck-theme-kitchen .slide .kit-links {
+  position: absolute;
+  left: 88px;
+  top: 390px;
+  display: grid;
+  gap: 10px;
+}
+.kit-links a {
+  padding: 10px 22px;
+  border-radius: 10px;
+  background: var(--milk);
+  color: var(--ink) !important;
+  font-size: 21px;
+  font-weight: 800;
+  text-decoration: none !important;
+}
+.kit-links a:first-child {
+  background: var(--potato);
+}
+
+/* -------------------------------------------------------------------- board */
+.kit-icon {
+  flex: none;
+  width: 48px;
+  height: 48px;
+}
+.kit-board {
+  position: relative;
+  border-radius: 14px;
+  background: var(--t-steel);
+}
+.kit-board > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+}
+.kit-board line {
+  stroke: #b3c2be;
+  stroke-width: 5;
+  stroke-dasharray: 12 10;
+}
+.kit-board line.is-seen {
+  stroke: var(--ketchup);
+  animation: kit-run 1s linear infinite;
+}
+@keyframes kit-run {
+  to {
+    stroke-dashoffset: -22;
+  }
+}
+.kit-node {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 14px;
+  border-radius: 14px;
+  outline: 4px solid transparent;
+  background: #bccbc7;
+  transition: outline-color 0.3s, opacity 0.35s, scale 0.35s;
+}
+.kit-node.is-potato {
+  background: var(--t-potato);
+}
+.kit-node.is-leaf {
+  background: #b5dcc4;
+}
+.kit-node.is-tomato {
+  background: var(--t-tomato);
+}
+.kit-node b {
+  display: block;
+  font-size: 22px;
+  line-height: 1.3;
+}
+.kit-node.is-mono b {
+  font-family: 'JetBrains Mono Variable', monospace;
+  font-size: 19px;
+}
+.kit-node small {
+  display: block;
+  font-size: 17px;
+  line-height: 1.35;
+}
+.kit-node.is-now {
+  outline-color: var(--ketchup);
+  scale: 1.04;
+}
+.kit-node.is-later {
+  background: #dbe4e2;
+}
+.kit-node.is-later > * {
+  opacity: 0.4;
+}
+.kit-dish {
+  position: absolute;
+  z-index: 2;
+}
+.kit-dish span {
+  position: absolute;
+  padding: 4px 18px 5px;
+  translate: -50% -50%;
+  border-radius: 6px 6px 18px 18px;
+  outline: 3px solid var(--milk);
+  background: var(--ketchup);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+.kit-say {
+  position: relative;
+  margin-top: 20px;
+  padding-right: 90px;
+}
+.kit-say b {
+  display: block;
+  font-size: 27px;
+  line-height: 1.5;
+}
+.deck-theme-kitchen .slide .kit-say span {
+  font-size: 22px;
+}
+.kit-say p,
+.kit-work,
+.kit-open {
+  animation: kit-say 0.35s ease-out;
+}
+@keyframes kit-say {
+  from {
+    opacity: 0;
+    translate: 14px 0;
+  }
+}
+.kit-say > i {
+  position: absolute;
+  right: 0;
+  top: 10px;
+  color: var(--deck-muted);
+  font-size: 19px;
+  font-style: normal;
+  font-weight: 800;
+}
+
+/* ------------------------------------------------------------------- recipe */
+.kit-recipe {
+  display: grid;
+  grid-template-columns: 400px 1fr;
+  gap: 34px;
+  height: 100%;
+}
+.kit-todo {
+  padding: 18px 22px;
+  border-radius: 14px;
+  background: var(--t-potato);
+}
+.kit-todo > b {
+  display: block;
+  margin-bottom: 10px;
+  font-family: 'JetBrains Mono Variable', monospace;
+  font-size: 19px;
+}
+.deck-theme-kitchen .slide .kit-todo li {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  gap: 12px;
+  align-items: center;
+  padding: 9px 10px;
+  border-radius: 10px;
+  font-size: 21px;
+  line-height: 1.35;
+  transition: background-color 0.3s;
+}
+.kit-todo li.is-now {
+  background: var(--milk);
+  font-weight: 800;
+}
+.kit-todo rect {
+  fill: var(--milk);
+  stroke: #b08a2a;
+  stroke-width: 2.5;
+}
+.kit-todo path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 4;
+  stroke-dasharray: 30;
+  stroke-dashoffset: 30;
+  transition: stroke-dashoffset 0.4s 0.1s;
+}
+.kit-todo .is-done rect {
+  fill: #23785f;
+  stroke: #23785f;
+}
+.kit-todo .is-done path {
+  stroke-dashoffset: 0;
+}
+.kit-who {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 10px;
+}
+.kit-who span {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 19px;
+  font-weight: 800;
+}
+.deck-theme-kitchen .slide .kit-work h3 {
+  font-size: 27px;
+}
+.deck-theme-kitchen .slide .kit-work figure {
+  margin-top: 16px;
+}
+.kit-work figcaption {
+  margin-bottom: 6px;
+  color: var(--deck-muted);
+  font-size: 17px;
+  font-weight: 800;
+}
+.kit-work pre {
+  border-left: 10px solid var(--ketchup) !important;
+  white-space: pre-wrap !important;
+}
+.kit-work .is-ok pre {
+  border-left-color: #46b184 !important;
+}
+
+/* ------------------------------------------------------------------- router */
+.kit-router {
+  display: grid;
+  grid-template-columns: 500px 1fr;
+  gap: 28px;
+  height: 100%;
+}
+.kit-orders {
+  display: grid;
+  gap: 9px;
+}
+.kit-orders button {
+  padding: 8px 20px;
+  border: 0;
+  border-left: 10px solid transparent;
+  border-radius: 10px;
+  background: var(--t-steel);
+  color: var(--ink);
+  font: inherit;
+  font-size: 20px;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+.kit-orders button:hover {
+  background: #d6e1df;
+}
+.kit-orders button[aria-pressed='true'] {
+  border-left-color: var(--ketchup);
+  background: var(--t-potato);
+  font-weight: 800;
+}
+:is(.kit-orders, .kit-rules) button:focus-visible {
+  outline: 4px solid var(--tile);
+  outline-offset: 2px;
+}
+.kit-open {
+  padding: 20px 28px;
+  border-radius: 14px;
+  background: var(--t-leaf);
+}
+.kit-open > b {
+  display: block;
+  font-family: var(--display);
+  font-size: 30px;
+  font-weight: 400 !important;
+}
+.kit-open code {
+  padding: 0;
+  background: none;
+  font-size: 17px;
+}
+.deck-theme-kitchen .slide .kit-open p {
+  margin: 8px 0 12px;
+  font-weight: 800;
+}
+.deck-theme-kitchen .slide .kit-open ol {
+  counter-reset: n;
+}
+.deck-theme-kitchen .slide .kit-open li {
+  position: relative;
+  padding-left: 34px;
+  font-size: 20px;
+  counter-increment: n;
+}
+.kit-open li + li {
+  margin-top: 6px !important;
+}
+.kit-open li::before {
+  content: counter(n);
+  position: absolute;
+  left: 4px;
+  font-weight: 800;
+}
+
+/* -------------------------------------------------------------- word counts */
+.kit-bars {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 16px 22px;
+  align-items: center;
+  font-size: 21px;
+}
+.kit-bars > span {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.kit-bars i {
+  width: calc(var(--v) * 74%);
+  min-width: 6px;
+  height: 36px;
+  border-radius: 5px;
+  background: #b3c2be;
+}
+.kit-bars .is-read i {
+  background: var(--ketchup);
+}
+.slide.is-current .kit-bars i {
+  transform-origin: 0 50%;
+  animation: kit-grow 0.8s 0.35s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+@keyframes kit-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* ------------------------------------------------- a prompt, part by part */
+.kit-prompt {
+  padding: 22px 28px;
+  border-radius: 14px;
+  background: var(--ink);
+  color: #eef5f1;
+  font-family: 'JetBrains Mono Variable', 'M PLUS Rounded 1c', monospace;
+  font-size: 23px;
+  line-height: 1.95;
+}
+.kit-prompt em {
+  padding: 3px 6px;
+  border-radius: 6px;
+  font-style: normal;
+  background: linear-gradient(var(--potato) 0 0) 0 / 0% 100% no-repeat;
+  transition: background-size 0.5s, color 0.3s 0.1s;
+}
+.slide:not([data-current-step='0']) .kit-prompt .p1,
+.slide:not([data-current-step='0'], [data-current-step='1']) .kit-prompt .p2,
+.slide:not([data-current-step='0'], [data-current-step='1'], [data-current-step='2']) .kit-prompt .p3,
+.slide:not([data-current-step='0'], [data-current-step='1'], [data-current-step='2'], [data-current-step='3']) .kit-prompt .p4,
+.slide:not([data-current-step='0'], [data-current-step='1'], [data-current-step='2'], [data-current-step='3'], [data-current-step='4']) .kit-prompt .p5 {
+  background-size: 100% 100%;
+  color: var(--ink);
+}
+.kit-parts {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+  margin-top: 22px;
+}
+.kit-parts > div {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--t-potato);
+}
+.kit-parts b {
+  display: block;
+  font-size: 21px;
+}
+.kit-parts span {
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+/* ------------------------------------------------------------ binary search */
+.kit-pipe {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 10px;
+}
+.kit-pipe span {
+  display: grid;
+  place-items: center;
+  height: 92px;
+  border-radius: 12px;
+  background: var(--t-potato);
+  font-size: 22px;
+  font-weight: 800;
+  transition: background-color 0.4s, opacity 0.4s, scale 0.4s;
+}
+.slide:not([data-current-step='0']) .kit-pipe .c1,
+.slide:is([data-current-step='2'], [data-current-step='3'], [data-current-step='4']) .kit-pipe .c2,
+.slide:is([data-current-step='3'], [data-current-step='4']) .kit-pipe .c3 {
+  background: var(--t-steel);
+  opacity: 0.5;
+  scale: 0.9;
+}
+.slide:is([data-current-step='3'], [data-current-step='4']) .kit-pipe .hit {
+  background: var(--ketchup);
+  color: #fff;
+}
+.kit-tests {
+  display: grid;
+  gap: 10px;
+  margin-top: 24px;
+}
+.kit-tests > div {
+  display: grid;
+  grid-template-columns: 300px 190px 1fr;
+  gap: 18px;
+  align-items: center;
+  padding: 10px 20px;
+  border-radius: 12px;
+  background: var(--t-steel);
+  font-size: 21px;
+}
+.kit-tests code {
+  background: none;
+  font-size: 21px;
+  font-weight: 800;
+}
+
+/* -------------------------------------------------------------------- arena */
+.kit-arena {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.kit-lane {
+  position: relative;
+  box-sizing: border-box;
+  height: 300px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  outline: 5px solid transparent;
+  background: var(--t-steel);
+  transition: opacity 0.5s, outline-color 0.4s;
+}
+.kit-lane > b {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 22px;
+}
+.kit-lane > code {
+  display: block;
+  margin: 2px 0 10px;
+  padding: 0;
+  background: none;
+  font-size: 17px;
+}
+.deck-theme-kitchen .slide .kit-lane li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 48px;
+  margin-top: 7px;
+  box-sizing: border-box;
+  padding: 0 16px;
+  border-radius: 9px;
+  background: var(--milk);
+  font-size: 20px;
+  font-weight: 800;
+  transition: opacity 0.4s, translate 0.5s cubic-bezier(0.2, 0.8, 0.3, 1), background-color 0.4s;
+}
+.kit-lane li:nth-child(2) {
+  transition-delay: 0.15s;
+}
+.kit-lane li:nth-child(3) {
+  transition-delay: 0.3s;
+}
+.is-s0 .kit-lane li {
+  opacity: 0;
+  translate: 0 22px;
+}
+.kit-lane li :is(i, em) {
+  font-style: normal;
+  transition: opacity 0.4s;
+}
+.kit-lane li em {
+  color: #a82c1a;
+  font-size: 18px;
+}
+.kit-arena:is(.is-s0, .is-s1) li i {
+  opacity: 0;
+}
+.deck-theme-kitchen .slide .kit-lane .is-graft {
+  background: var(--t-tomato);
+  animation: kit-graft 0.7s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+.kit-lane .is-graft:nth-child(3) {
+  --graft-from: 340px;
+}
+@keyframes kit-graft {
+  from {
+    translate: var(--graft-from, -340px) 0;
+  }
+}
+.deck-theme-kitchen .slide .kit-lane .is-given {
+  background: var(--t-tomato);
+}
+.kit-lane.is-base {
+  z-index: 1;
+}
+.kit-arena:is(.is-s3, .is-s4, .is-s5) .is-base {
+  outline-color: var(--ketchup);
+  background: var(--t-potato);
+}
+.kit-arena:is(.is-s4, .is-s5) .kit-lane:not(.is-base) {
+  opacity: 0.55;
+}
+.kit-seal {
+  position: absolute;
+  right: 14px;
+  top: 16px;
+  padding: 7px 14px;
+  border: 5px solid var(--ketchup);
+  border-radius: 10px;
+  background: var(--milk);
+  color: var(--ketchup);
+  font-size: 23px;
+  font-style: normal;
+  font-weight: 800;
+  rotate: -9deg;
+  opacity: 0;
+}
+.is-s5 .kit-seal {
+  opacity: 1;
+  animation: kit-stamp 0.35s 0.2s cubic-bezier(0.3, 0, 0.2, 1) backwards;
+}
+@keyframes kit-stamp {
+  from {
+    opacity: 0;
+    scale: 2.2;
+  }
+}
+
+/* -------------------------------------------------------------- interrogate */
+.kit-finds {
+  display: grid;
+  gap: 11px;
+}
+.kit-finds > div {
+  display: grid;
+  grid-template-columns: 1fr 380px 120px;
+  gap: 20px;
+  align-items: center;
+  padding: 13px 22px;
+  border-radius: 12px;
+  background: var(--t-steel);
+  font-size: 21px;
+  transition: opacity 0.5s, transform 0.5s, background-color 0.4s;
+}
+.kit-finds em {
+  font-size: 19px;
+  font-style: normal;
+}
+.kit-finds i {
+  padding: 3px 0;
+  border-radius: 8px;
+  background: var(--ketchup);
+  color: #fff;
+  font-size: 19px;
+  font-style: normal;
+  font-weight: 800;
+  text-align: center;
+}
+.kit-finds i.is-no {
+  background: #77867f;
+}
+.kit-finds :is(em, i) {
+  transition: opacity 0.4s;
+}
+.slide[data-current-step='0'] .kit-finds :is(em, i) {
+  opacity: 0;
+}
+.slide:is([data-current-step='2'], [data-current-step='3']) .kit-finds .is-drop {
+  opacity: 0.38;
+  transform: translateX(18px);
+}
+.slide:is([data-current-step='2'], [data-current-step='3']) .kit-finds .is-keep {
+  background: var(--t-potato);
+}
+
+/* -------------------------------------------------------------------- steps */
+.kit-stairs {
+  display: grid;
+  gap: 9px;
+}
+.kit-stairs > div {
+  display: grid;
+  grid-template-columns: 44px 300px 1fr;
+  align-items: center;
+  width: calc(64% + var(--i) * 9%);
+  box-sizing: border-box;
+  padding: 11px 20px;
+  border-radius: 12px;
+  background: color-mix(in oklab, #8fcfaa calc(var(--i) * 25%), var(--t-steel));
+  font-size: 21px;
+}
+.kit-stairs b {
+  font-size: 23px;
+}
+
+/* -------------------------------------------------------------------- night */
+.kit-night {
+  display: grid;
+  grid-template-columns: 540px 1fr;
+  gap: 44px;
+  align-items: center;
+}
+.kit-ring {
+  position: relative;
+  height: 352px;
+}
+.kit-ring::before {
+  content: '';
+  position: absolute;
+  inset: 30px 90px;
+  border: 5px dashed #b3c2be;
+  border-radius: 50%;
+}
+.deck-theme-kitchen .slide .kit-ring span {
+  position: absolute;
+  padding: 9px 18px;
+  translate: -50% -50%;
+  border-radius: 12px;
+  background: var(--t-steel);
+  font-size: 20px;
+  font-weight: 800;
+  white-space: nowrap;
+  transition: background-color 0.2s, scale 0.2s;
+}
+.deck-theme-kitchen .slide .kit-ring .is-now {
+  background: var(--potato);
+  scale: 1.1;
+}
+.kit-ring > div {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  justify-items: center;
+  translate: -50% -50%;
+}
+.kit-ring small {
+  font-size: 18px;
+}
+.kit-ring div b {
+  font-family: var(--display);
+  font-size: 64px;
+  font-weight: 400;
+  line-height: 1.15;
+}
+.kit-ring em {
+  color: var(--ketchup);
+  font-size: 19px;
+  font-style: normal;
+  font-weight: 800;
+}
+.kit-log {
+  display: grid;
+  gap: 7px;
+  align-content: start;
+  height: 352px;
+}
+.deck-theme-kitchen .slide .kit-log li {
+  display: flex;
+  gap: 18px;
+  height: 42px;
+  box-sizing: border-box;
+  padding: 4px 18px;
+  border-radius: 10px;
+  background: var(--t-leaf);
+  font-size: 20px;
+  font-weight: 800;
+  animation: kit-say 0.3s ease-out;
+}
+.deck-theme-kitchen .slide .kit-log .is-thrown {
+  background: var(--t-tomato);
+}
+.kit-log span {
+  color: var(--deck-muted);
+}
+
+/* -------------------------------------------------------------------- rules */
+.kit-rules {
+  display: grid;
+  gap: 11px;
+}
+.kit-rules-row {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  align-items: center;
+}
+.kit-rules-row > b {
+  font-size: 20px;
+}
+.kit-rules-row > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.kit-rules button {
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--t-potato);
+  color: var(--ink);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: translate 0.2s;
+}
+.kit-rules button:hover {
+  translate: 0 -2px;
+}
+.kit-rules button[aria-pressed='true'] {
+  background: var(--ketchup);
+  color: #fff;
+}
+.deck-theme-kitchen .slide .kit-rules p {
+  margin-top: 5px;
+  padding: 13px 22px;
+  border-radius: 12px;
+  background: var(--t-leaf);
+  animation: kit-say 0.3s ease-out;
+}
+.kit-rules p b {
+  display: block;
+}
+
+/* ----------------------------------------------- overview, print, less motion */
+.deck.is-overview :is(.kit-room, .kit-rail) {
+  display: none;
+}
+.deck.is-overview .kit-slides {
+  display: contents;
+}
+.deck-theme-kitchen .deck.is-overview .slide {
+  border: 0;
+  background: var(--tile);
+  transform: scale(0.25);
+  transition: none;
+}
+@media (max-width: 768px) and (orientation: portrait) {
+  .deck-body.deck-theme-kitchen {
+    background: var(--tile);
+  }
+  .deck-theme-kitchen .deck-ui {
+    gap: 0.3rem;
+    padding-inline: 0.5rem;
+  }
+  .deck-theme-kitchen .deck-nav {
+    flex: 0 0 2.15rem;
+  }
+  .deck-theme-kitchen .deck-count {
+    padding-inline: 0.4rem;
+  }
+  .deck-theme-kitchen .deck.is-overview .slide {
+    transform: scale(0.13);
+  }
+}
+@media print {
+  .kit-room,
+  .deck-theme-kitchen .kit-rail {
+    display: none !important;
+  }
+  .kit-slides {
+    position: static;
+  }
+  .deck-theme-kitchen .slide {
+    background: #1d5a4b !important;
+    transition: none;
+  }
+  .deck-theme-kitchen .slide,
+  .deck-theme-kitchen .slide * {
+    animation: none !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .deck-theme-kitchen,
+  .deck-theme-kitchen * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -52,6 +52,7 @@ const slidesCollection = defineCollection({
         'kamishibai',
         'shinshun',
         'ramen',
+        'kitchen',
       ])
       .default('midnight'),
     /** flips on the slide splitter in src/plugins/remark-slides.mjs */
