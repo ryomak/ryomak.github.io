@@ -62,8 +62,10 @@ async function inspect(slideNo, step, phone) {
   }
   await frame()
 
-  const stage = document.querySelector('[data-deck-stage]').getBoundingClientRect()
-  const scale = stage.width / 1280
+  const canvas = document.querySelector('[data-deck-stage]')
+  const stage = canvas.getBoundingClientRect()
+  // the stage is drawn at another size than it is laid out at
+  const scale = stage.width / canvas.offsetWidth
   const TOLERANCE = 3 * scale
   const problems = []
   const texts = []
