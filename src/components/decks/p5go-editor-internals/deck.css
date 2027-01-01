@@ -1,0 +1,439 @@
+/* Parts that only the p5go Editor deck uses. They take their colors from the theme. */
+
+/* what a command printed: command and setup on the left, output on the right */
+.shin-terms {
+  display: grid;
+  gap: 12px;
+}
+.shin-term {
+  display: grid;
+  grid-template-columns: 330px 1fr auto;
+  column-gap: 20px;
+  align-items: center;
+  padding: 10px 20px;
+  border-radius: 14px;
+  background: var(--navy);
+}
+.shin-term :is(b, span, em, i) {
+  font-style: normal;
+}
+.shin-term b {
+  color: #fff !important;
+  font-family: var(--deck-mono, monospace);
+  font-size: 20px;
+}
+.shin-term span {
+  grid-row: 2;
+  color: #c9d3ef;
+  font-size: 17px;
+}
+.shin-term em {
+  grid-row: span 2;
+  color: #ffb3a6;
+  font-family: var(--deck-mono, monospace);
+  font-size: 18px;
+  line-height: 1.45;
+}
+.shin-term i {
+  grid-row: 1 / span 2;
+  grid-column: 3;
+  padding: 5px 16px;
+  border-radius: 99px;
+  background: var(--red);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 800;
+}
+.shin-term.is-ok em {
+  color: #b9efc4;
+}
+.shin-term.is-ok i {
+  background: #2c7a4b;
+}
+
+/* source on the left, what it means on the right */
+.shin-why {
+  display: grid;
+  grid-template-columns: 660px 1fr;
+  gap: 16px 28px;
+  align-items: center;
+}
+.slide .deck-page-body .shin-why p {
+  font-size: 19px;
+  line-height: 1.55;
+}
+.shin-why p b,
+.shin-notes b {
+  display: block;
+}
+.shin-why pre {
+  --code: 17px;
+  padding: 12px 20px !important;
+}
+.slide .deck-page-body .shin-notes li {
+  font-size: 20px;
+  line-height: 1.5;
+}
+
+/* --------------------------------------------------------------------- bars */
+.shin-bars {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 5px 20px;
+  align-items: center;
+  font-size: 20px;
+}
+.shin-bars > b {
+  grid-row: span 2;
+}
+.shin-bars.is-single > b {
+  grid-row: auto;
+  font-size: 21px;
+}
+.shin-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.shin-bar i {
+  width: calc(var(--v) * 76%);
+  height: 30px;
+  border-radius: 6px;
+  background: #b9bdd0;
+  transform-origin: 0 50%;
+}
+.shin-bar.is-new i {
+  background: var(--red);
+}
+.shin-bar.is-new {
+  margin-bottom: 14px;
+}
+.slide.is-current .shin-bar i {
+  animation: shin-grow 0.8s 0.55s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+.slide.is-current .shin-bar.is-new i {
+  animation: shin-grow 0.8s 0.1s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+@keyframes shin-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+.shin-size {
+  position: relative;
+  height: 40px;
+}
+.shin-size i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--v) * 1%);
+  border-radius: 6px;
+  background: #cfe0ec;
+}
+.shin-size i + i {
+  background: var(--navy);
+}
+.slide.is-current .shin-size i {
+  transform-origin: 0 50%;
+  animation: shin-grow 0.8s 0.4s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+.shin-size span {
+  position: absolute;
+  left: calc(var(--v) * 1% + 12px);
+  top: 4px;
+  font-size: 19px;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- time axis */
+.shin-time {
+  display: grid;
+  gap: 30px;
+}
+.shin-time-row > b {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 21px;
+}
+.shin-time-plot {
+  position: relative;
+}
+.shin-time-plot span {
+  position: absolute;
+  box-sizing: border-box;
+  height: 42px;
+  padding: 0 14px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: var(--navy);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 42px;
+  white-space: nowrap;
+}
+.shin-time-plot .is-net {
+  background: var(--pine);
+}
+.shin-time-plot .is-user {
+  background: var(--t-yellow);
+  color: var(--ink);
+}
+.shin-time-plot .is-done {
+  background: var(--red);
+}
+.slide.is-current .shin-time-row:not(.is-off) span {
+  animation: shin-wipe 0.6s calc(0.3s + var(--from) * 1.6s) ease-out backwards;
+}
+@keyframes shin-wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.shin-time-plot > i {
+  position: absolute;
+  top: -10px;
+  bottom: -8px;
+  border-left: 4px solid var(--red);
+}
+.shin-time-plot em {
+  position: absolute;
+  left: 8px;
+  bottom: 14px;
+  color: var(--red);
+  font-size: 19px;
+  font-style: normal;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------- packages, prebuilt */
+.shin-packs {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 7px;
+}
+.shin-packs i {
+  height: 46px;
+  border-radius: 7px;
+  background: #e4e1ea;
+}
+.shin-packs i.is-mine {
+  grid-column: span 6;
+  display: grid;
+  place-items: center;
+  background: var(--red);
+  color: #fff;
+  font-family: 'JetBrains Mono Variable', monospace;
+  font-size: 19px;
+  font-style: normal;
+  font-weight: 800;
+}
+.slide:not([data-current-step='0']) .shin-packs i:not(.is-mine) {
+  background: var(--pine);
+  transition: background-color 0.25s calc(var(--i) * 14ms);
+}
+
+/* --------------------------------------------------------------- thread lab */
+.shin-lab {
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  gap: 50px;
+  align-items: center;
+  padding-top: 16px;
+}
+.shin-lab .shin-koma {
+  width: 250px;
+  animation: none;
+}
+.shin-lab-tools {
+  display: flex;
+  gap: 16px;
+}
+.shin-lab button {
+  flex: 1;
+  padding: 13px;
+  border: 0;
+  border-radius: 14px;
+  color: var(--ink);
+  font: inherit;
+  font-size: 22px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.shin-lab button.is-page {
+  background: var(--gold);
+}
+.shin-lab button.is-worker {
+  background: #9fcbe3;
+}
+.shin-lab button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.shin-lab button:focus-visible,
+.shin-live button:focus-visible {
+  outline: 4px solid var(--navy);
+  outline-offset: 3px;
+}
+.shin-lab canvas {
+  display: block;
+  width: 100%;
+  height: 96px;
+  margin-top: 26px;
+  border-radius: 10px;
+  background: #f1eee4;
+}
+.slide .deck-page-body .shin-lab-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  color: var(--deck-muted);
+}
+.slide .deck-page-body .shin-lab-say {
+  margin-top: 16px;
+  font-weight: 800;
+}
+
+/* -------------------------------------------------------------- live sketch */
+.shin-live {
+  display: grid;
+  gap: 12px;
+}
+.shin-live iframe,
+.shin-live button {
+  box-sizing: border-box;
+  width: 100%;
+  height: 398px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--t-yellow);
+}
+.shin-live button {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.shin-live button:hover {
+  background: #fbe09a;
+}
+.shin-live .shin-koma {
+  width: 130px;
+  margin-bottom: 10px;
+}
+.shin-live b {
+  padding: 11px 26px;
+  border-radius: 14px;
+  background: var(--red);
+  color: #fff !important;
+  font-size: 24px;
+}
+.shin-live small {
+  font-size: 18px;
+}
+.shin-live a {
+  font-size: 19px;
+  font-weight: 800;
+  text-align: center;
+}
+
+/* ------------------------------------------------------------------- track */
+/* a square has the color of where it happens: the page, the Worker, the frame */
+.deck-theme-shinshun .deck-track .is-part:nth-child(n + 3) {
+  background: var(--t-blue);
+}
+.deck-theme-shinshun .deck-track .is-part:nth-child(n + 6) {
+  background: var(--t-red);
+}
+
+/* ------------------------------------------------------------- the opening */
+.deck-theme-shinshun .slide .shin-movie {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-height: none;
+  border: 2px solid var(--deck-line);
+  border-radius: 14px;
+}
+.shin-go {
+  display: grid;
+  gap: 10px;
+  margin-top: 22px;
+}
+.shin-go a {
+  padding: 9px 20px;
+  border-radius: 12px;
+  background: var(--navy);
+  color: #fff !important;
+  font-size: 20px;
+  font-weight: 800;
+  text-decoration: none !important;
+}
+.shin-go a:first-child {
+  background: var(--red);
+}
+
+/* ------------------------------------------------------------ upright phone */
+@media screen and (max-width: 768px) and (orientation: portrait) {
+  .shin-term {
+    grid-template-columns: 1fr auto;
+    gap: 2px 16px;
+  }
+  .shin-term :is(em, i) {
+    grid-row: auto;
+    grid-column: auto;
+  }
+  .shin-term :is(span, em) {
+    grid-row: auto;
+    grid-column: 1 / -1;
+  }
+  .shin-term i {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .shin-why {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .shin-why p {
+    margin-bottom: 8px !important;
+  }
+  .shin-lab {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 24px;
+  }
+  .shin-bars {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shin-bars:has(.shin-size) {
+    grid-template-columns: max-content 1fr;
+  }
+  .shin-size i {
+    width: calc(var(--v) * 0.6%);
+  }
+  .shin-size span {
+    left: calc(var(--v) * 0.6% + 12px);
+  }
+  .shin-time-plot {
+    margin-right: 64px;
+  }
+  .shin-time-plot span {
+    display: grid;
+    align-items: center;
+    padding: 0 3px;
+    font-size: 15px;
+    line-height: 1.2;
+    white-space: normal;
+    word-break: auto-phrase;
+  }
+}

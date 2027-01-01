@@ -12,6 +12,9 @@
       "@components/*": [
         "src/components/*"
       ],
+      "@deck/*": [
+        "src/deck/*"
+      ],
       "@assets/*": [
         "src/assets/*"
       ],

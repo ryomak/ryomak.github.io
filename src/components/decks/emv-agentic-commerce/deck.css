@@ -1,0 +1,598 @@
+/* Parts that only the EMV deck uses. They take their colors from the theme. */
+
+/* concept chain: the picked one steps forward */
+.kami-chain {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 34px;
+  margin-bottom: 26px;
+}
+.slide .deck-page-body .kami-chain p {
+  position: relative;
+  display: grid;
+  place-content: center;
+  height: 92px;
+  background: #fffaf0;
+  box-shadow: 0 4px 9px rgba(43, 30, 16, 0.26);
+  font-family: var(--display);
+  font-size: 22px;
+  line-height: 1.25;
+  text-align: center;
+  transition: background-color 0.4s, color 0.4s, translate 0.4s;
+}
+.kami-chain p + p::before {
+  content: '';
+  position: absolute;
+  right: calc(100% + 7px);
+  top: 36px;
+  width: 20px;
+  height: 20px;
+  background: #c89446;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.slide[data-current-step='0'] .kami-chain p:nth-child(1),
+.slide[data-current-step='1'] .kami-chain p:nth-child(2),
+.slide[data-current-step='2'] .kami-chain p:nth-child(3),
+.slide[data-current-step='3'] .kami-chain p:nth-child(4),
+.slide[data-current-step='4'] .kami-chain p:nth-child(5) {
+  translate: 0 -5px;
+  background: var(--tone);
+  color: var(--cream);
+}
+
+/* key and hash chain */
+.kami-keys {
+  position: relative;
+  height: 400px;
+}
+.kami-keys > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.kami-keys svg path {
+  fill: none;
+  stroke: #e3bd72;
+  stroke-width: 3;
+}
+.kami-keys svg .is-hash {
+  stroke: #e58d74;
+  stroke-dasharray: 7 7;
+}
+.kami-keys svg text {
+  fill: var(--cream);
+  font-size: 18px;
+  text-anchor: middle;
+}
+.deck-theme-kamishibai .kami-keys .deck-card {
+  position: absolute;
+  box-sizing: border-box;
+  padding: 12px 18px;
+}
+.slide .deck-page-body .kami-keys p {
+  font-size: 19px;
+}
+
+/* swimlanes */
+.kami-lanes {
+  position: relative;
+  height: 452px;
+}
+.kami-lanes > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.kami-thread path {
+  fill: none;
+  stroke: #e3bd72;
+  stroke-width: 3;
+  stroke-dasharray: 1;
+}
+.slide.is-current .kami-thread:not(.is-off) path {
+  animation: kami-draw 0.8s ease-in-out backwards;
+}
+@keyframes kami-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.kami-lane {
+  position: absolute;
+  top: 0;
+  box-sizing: border-box;
+  padding: 7px 0;
+  background: #12202d;
+  color: var(--gold) !important;
+  font-family: var(--display);
+  font-size: 17px;
+  text-align: center;
+  white-space: nowrap;
+}
+.slide .deck-page-body .kami-lanes .kami-step {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 16px 7px 9px;
+  translate: -50% -50%;
+  background: var(--cream);
+  box-shadow: 0 4px 8px rgba(8, 14, 20, 0.45);
+  color: var(--ink);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.kami-step i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: var(--red);
+  color: var(--cream);
+  font-size: 17px;
+  font-style: normal;
+}
+.slide.is-current .kami-step[data-step]:not(.is-off) {
+  animation: kami-pop 0.5s 0.35s cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
+}
+
+.slide .deck-page-body .kami-ledger-log li::before {
+  content: none;
+}
+
+/* a phone, and what happens on it */
+.kami-phone-row {
+  display: grid;
+  grid-template-columns: 270px 1fr;
+  gap: 48px;
+}
+.kami-phone {
+  height: 446px;
+  box-sizing: border-box;
+  padding: 11px;
+  border-radius: 36px;
+  background: #22302f;
+  box-shadow: 0 7px 14px rgba(43, 30, 16, 0.4);
+}
+.kami-screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 424px;
+  box-sizing: border-box;
+  padding: 62px 15px 16px;
+  overflow: hidden;
+  border-radius: 26px;
+  background: #fffaf0;
+  --app: var(--red);
+}
+.kami-screen.is-bank { --app: #274766; }
+.kami-screen.is-agent { --app: #2f5a4c; }
+.kami-screen.is-key { --app: #6f4733; }
+.kami-screen.is-lock {
+  padding-top: 46px;
+  background: linear-gradient(#1c3150, #35566f);
+  color: var(--cream);
+}
+.kami-app {
+  position: absolute;
+  inset: 0 0 auto;
+  padding: 11px 0 9px;
+  background: var(--app);
+  color: var(--cream) !important;
+  font-size: 18px;
+  text-align: center;
+}
+.slide .deck-page-body .kami-screen strong {
+  color: inherit;
+  font-family: var(--display);
+  font-size: 23px;
+  line-height: 1.35;
+}
+.slide .deck-page-body .kami-screen.is-lock strong {
+  font-size: 40px;
+  text-align: center;
+}
+.slide .deck-page-body .kami-screen p {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.4;
+}
+.slide .deck-page-body .kami-screen .kami-talk {
+  max-width: 88%;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  align-self: flex-start;
+  border-radius: 14px 14px 14px 3px;
+  background: #e2ead9;
+}
+.slide .deck-page-body .kami-screen .kami-talk.is-me {
+  align-self: flex-end;
+  border-radius: 14px 14px 3px;
+  background: var(--app);
+  color: var(--cream);
+}
+.kami-screen dl {
+  margin: 0;
+  font-size: 18px;
+}
+.kami-screen dl div {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--deck-line);
+}
+.kami-screen dt { color: var(--deck-muted); }
+.kami-screen dd { margin: 0; }
+.kami-code {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 5px;
+}
+.kami-code i {
+  padding: 7px 0;
+  border: 2px solid var(--app);
+  border-radius: 6px;
+  font-size: 21px;
+  font-style: normal;
+  text-align: center;
+}
+.slide .deck-page-body .kami-screen .kami-push {
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: #fffaf0;
+  color: var(--ink);
+}
+.kami-push b {
+  display: block;
+  color: var(--red) !important;
+  font-size: 16px;
+}
+.slide .deck-page-body .kami-screen .kami-act {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  margin-top: auto;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--app);
+  color: var(--cream);
+  text-align: center;
+}
+.slide .deck-page-body .kami-screen .kami-act:is(.is-finger, .is-done, .is-stop) {
+  padding: 0;
+  background: none;
+  color: var(--app);
+}
+.kami-act svg {
+  width: 62px;
+  height: 62px;
+  box-sizing: border-box;
+  padding: 9px;
+  border-radius: 50%;
+  background: var(--app);
+  fill: none;
+  stroke: var(--cream);
+  stroke-linecap: round;
+  stroke-width: 3;
+}
+.kami-act:is(.is-done, .is-stop) svg { stroke-width: 5; }
+.slide .deck-page-body .kami-story {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: story;
+}
+.slide .deck-page-body .kami-story li {
+  position: relative;
+  margin: 0;
+  padding: 9px 18px 10px 62px;
+  background: #fffaf0;
+  box-shadow: 0 3px 7px rgba(43, 30, 16, 0.22);
+  font-size: 20px;
+  line-height: 1.42;
+  counter-increment: story;
+  transition: background-color 0.4s, color 0.4s, translate 0.4s;
+}
+.slide .deck-page-body .kami-story li::before {
+  content: counter(story);
+  position: absolute;
+  left: 16px;
+  top: 13px;
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  border-radius: 50%;
+  background: var(--tone);
+  clip-path: none;
+  color: var(--cream);
+  font-size: 18px;
+}
+.kami-story b {
+  display: block;
+  font-family: var(--display);
+  font-size: 23px;
+}
+.slide[data-current-step='0'] .kami-story li:nth-child(1),
+.slide[data-current-step='1'] .kami-story li:nth-child(2),
+.slide[data-current-step='2'] .kami-story li:nth-child(3),
+.slide[data-current-step='3'] .kami-story li:nth-child(4),
+.slide[data-current-step='4'] .kami-story li:nth-child(5) {
+  translate: 8px 0;
+  background: var(--tone);
+  color: var(--cream);
+}
+.slide[data-current-step='0'] .kami-story li:nth-child(1)::before,
+.slide[data-current-step='1'] .kami-story li:nth-child(2)::before,
+.slide[data-current-step='2'] .kami-story li:nth-child(3)::before,
+.slide[data-current-step='3'] .kami-story li:nth-child(4)::before,
+.slide[data-current-step='4'] .kami-story li:nth-child(5)::before {
+  background: var(--cream) !important;
+  color: var(--tone) !important;
+}
+.slide.is-current .kami-screen > * {
+  animation: kami-screen-in 0.45s calc(0.1s + var(--n, 0) * 0.16s) ease-out backwards;
+}
+.kami-screen > :nth-child(2) { --n: 1; }
+.kami-screen > :nth-child(3) { --n: 2; }
+.kami-screen > :nth-child(4) { --n: 3; }
+.kami-screen > :nth-child(5) { --n: 4; }
+@keyframes kami-screen-in {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+.slide.is-current .kami-act.is-finger svg {
+  animation: kami-touch 1.6s 0.9s ease-out 3;
+}
+@keyframes kami-touch {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--app) 60%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 26px transparent;
+  }
+}
+.slide.is-current .kami-act:is(.is-done, .is-finger) path {
+  stroke-dasharray: 130;
+  animation: kami-ink 1s 0.6s ease-in-out backwards;
+}
+@keyframes kami-ink {
+  from {
+    stroke-dashoffset: 130;
+  }
+}
+
+/* ------------------------------------------------------ constraint try-out */
+.kami-ledger {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 36px;
+}
+.slide .deck-page-body .kami-ledger p {
+  font-size: 19px;
+  line-height: 1.45;
+}
+.kami-ledger-rule b {
+  display: block;
+  color: var(--red) !important;
+  font-family: var(--display);
+  font-size: 25px;
+}
+.kami-ledger button {
+  border: 0;
+  border-radius: 9px;
+  background: var(--cream);
+  box-shadow: 0 3px 6px rgba(43, 30, 16, 0.3);
+  color: var(--ink);
+  font: inherit;
+  font-size: 19px;
+  cursor: pointer;
+  transition: translate 0.12s, background-color 0.2s, box-shadow 0.12s;
+}
+.kami-ledger button:hover:not(:disabled) {
+  translate: 0 -2px;
+  box-shadow: 0 6px 9px rgba(43, 30, 16, 0.3);
+}
+.kami-ledger button:active:not(:disabled) {
+  translate: 0 2px;
+  box-shadow: 0 1px 2px rgba(43, 30, 16, 0.4);
+}
+.kami-ledger button:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 2px;
+}
+.kami-ledger button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.kami-ledger-items {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.kami-ledger-items button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  height: 45px;
+  padding: 0 20px;
+  text-align: left;
+}
+.kami-ledger-items button b {
+  color: var(--red);
+  font-family: var(--display);
+  font-size: 22px;
+}
+.kami-ledger-items span {
+  font-size: 21px;
+}
+.kami-ledger small {
+  margin-left: 12px;
+  color: var(--deck-muted);
+  font-size: 17px;
+}
+.kami-ledger-tools {
+  display: flex;
+  gap: 11px;
+}
+.kami-ledger-tools button {
+  height: 54px;
+  padding: 0 12px;
+  font-size: 18px;
+  white-space: nowrap;
+}
+.kami-ledger .is-switch {
+  flex: 1;
+}
+.kami-ledger .is-switch[aria-pressed='true'] {
+  background: var(--green);
+  color: var(--cream);
+}
+.kami-meter {
+  position: relative;
+  height: 52px;
+  margin-top: 16px;
+  overflow: hidden;
+  border-radius: 26px;
+  background: #cdb88f;
+  box-shadow: inset 0 3px 6px rgba(43, 30, 16, 0.35);
+}
+.kami-meter i {
+  position: absolute;
+  inset: 0;
+  background: #9dbca9;
+  transform-origin: 0 50%;
+  transition: transform 0.6s cubic-bezier(0.3, 1.2, 0.5, 1);
+}
+.kami-meter.is-over i {
+  background: #dd7c66;
+}
+.kami-meter span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  font-size: 20px;
+}
+.slide .deck-page-body .kami-ledger-log {
+  height: 172px;
+  margin-top: 14px;
+}
+.slide .deck-page-body .kami-ledger-log li {
+  display: flex;
+  align-items: center;
+  height: 41px;
+  margin: 0;
+  padding: 0 6px;
+  border-bottom: 1.5px dotted #a3875a;
+  font-size: 19px;
+  line-height: 1.2;
+}
+.slide .deck-page-body .kami-ledger-log .is-empty {
+  border: 0;
+  color: var(--deck-muted);
+}
+.kami-ledger-log b {
+  width: 80px;
+  color: var(--green) !important;
+  font-family: var(--display);
+}
+.kami-ledger-log .is-ng b {
+  color: var(--red) !important;
+}
+.kami-ledger-log small {
+  margin-left: auto;
+}
+.slide .deck-page-body .kami-ledger-verdict {
+  color: var(--green);
+  font-family: var(--display);
+  font-size: 21px;
+}
+.slide .deck-page-body .kami-ledger-verdict.is-broken {
+  color: var(--red);
+}
+
+/* ------------------------------------------------------------ upright phone */
+@media screen and (max-width: 768px) and (orientation: portrait) {
+  .kami-chain {
+    gap: 24px;
+  }
+  .kami-chain p + p::before {
+    right: calc(100% + 2px);
+  }
+  .kami-phone-row,
+  .kami-ledger {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+  .kami-phone {
+    justify-self: center;
+    width: 300px;
+  }
+  /* the chain becomes a pile, and each card says what joins it to the one above */
+  .kami-keys {
+    display: grid;
+    gap: 16px;
+    height: auto;
+    margin-bottom: 18px;
+  }
+  .kami-keys > svg {
+    display: none;
+  }
+  .deck-theme-kamishibai .kami-keys .deck-card {
+    position: static;
+    width: auto !important;
+  }
+  .kami-keys .deck-card:nth-of-type(n + 2)::before {
+    content: '↓ 鍵で許可　↑ ハッシュ';
+    color: var(--deck-muted);
+    font-size: 17px;
+  }
+  /* the lanes become a list that says who does each step */
+  .kami-lanes {
+    display: grid;
+    gap: 16px;
+    height: auto;
+  }
+  .kami-lanes > :is(svg, .kami-lane) {
+    display: none;
+  }
+  .slide .deck-page-body .kami-lanes .kami-step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 27px 1fr;
+    gap: 2px 14px;
+    margin-left: calc(var(--lane) * 34px);
+    padding: 10px 16px;
+    translate: none;
+    left: 0 !important;
+    top: 0 !important;
+    white-space: normal;
+  }
+  .kami-step::before {
+    content: attr(data-lane);
+    grid-column: 2;
+    color: var(--red);
+    font-family: var(--display);
+    font-size: 18px;
+  }
+  .kami-step i {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+}

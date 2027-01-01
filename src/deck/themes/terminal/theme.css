@@ -1,0 +1,39 @@
+.deck-theme-terminal {
+  --deck-bg: #050806;
+  --deck-ink: #d8ffe2;
+  --deck-muted: #6f947a;
+  --deck-line: rgba(216, 255, 226, 0.2);
+  --deck-accent: #33ff77;
+  --deck-warm: #f4d35e;
+  --deck-panel: rgba(5, 10, 7, 0.9);
+  --deck-code-bg: #0b130e;
+  --deck-strong: #f2fff5;
+  --deck-shadow: rgba(0, 0, 0, 0.42);
+  --deck-wash-1: rgba(51, 255, 119, 0.1);
+  --deck-wash-2: rgba(244, 211, 94, 0.05);
+  font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
+}
+.deck-theme-terminal .deck-body,
+.deck-theme-terminal {
+  font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
+}
+.deck-theme-terminal .slide {
+  background:
+    linear-gradient(90deg, rgba(51, 255, 119, 0.055) 1px, transparent 1px),
+    linear-gradient(rgba(51, 255, 119, 0.035) 1px, transparent 1px),
+    radial-gradient(circle at 80% 18%, rgba(51, 255, 119, 0.11), transparent 22%),
+    linear-gradient(135deg, rgba(244, 211, 94, 0.04), transparent 44%);
+  background-size: 72px 72px, 72px 72px, auto, auto;
+}
+.deck-theme-terminal .slide h1::before,
+.deck-theme-terminal .slide h2::before {
+  content: '$ ';
+  color: var(--deck-accent);
+}
+.deck-theme-terminal .slide .metric,
+.deck-theme-terminal .slide .card,
+.deck-theme-terminal .slide .node,
+.deck-theme-terminal .slide .step {
+  border-radius: 0;
+  box-shadow: none;
+}

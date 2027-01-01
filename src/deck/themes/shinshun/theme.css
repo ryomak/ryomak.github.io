@@ -1,0 +1,392 @@
+/* The shinshun (New Year) theme: a sugoroku board over a sunrise. --dawn goes
+   from 0 on the first slide to 1 on the last one; Stage.astro sets it. */
+
+@property --dawn {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+.deck-theme-shinshun {
+  --red: #d93a2b;
+  --navy: #1e2c5c;
+  --pine: #0b6b55;
+  --gold: #f2b632;
+  --white: #fffdf7;
+  --pct: calc(var(--dawn) * 100%);
+  /* night, then rose, then gold; mixing night and gold directly turns grey */
+  --sky: color-mix(
+    in oklab,
+    #fbc983 clamp(0%, (var(--dawn) - 0.5) * 200%, 100%),
+    color-mix(in oklab, #d9788a clamp(0%, var(--dawn) * 200%, 100%), #232f6b)
+  );
+  --deck-bg: var(--sky);
+  --deck-ink: #1e2550;
+  --deck-muted: #5b6187;
+  --deck-line: #d9d6e4;
+  --deck-accent: var(--red);
+  --deck-warm: var(--gold);
+  --deck-panel: var(--white);
+  --deck-code-bg: #f1eee4;
+  --deck-strong: var(--ink);
+  --t-yellow: #fdeab8;
+  --t-green: #d8eadf;
+  --t-red: #fbd8cf;
+  --t-blue: #d3e6f2;
+  --t-gray: #ebe8f0;
+  --card: #f4f1e8;
+  --page-bg: var(--white);
+  --code-bg: var(--navy);
+  --key-bg: var(--navy);
+  --key-ink: #fff;
+  --rule: #ebe7db;
+  --ui: var(--navy);
+  --ui-nav: var(--red);
+  --page-radius: 22px;
+  --cell: 10px 14px;
+  --bold: 800;
+  --display: 'Dela Gothic One', 'Hiragino Kaku Gothic StdN', sans-serif;
+  background: var(--sky);
+  font-family: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', sans-serif;
+  font-weight: 500;
+  transition: --dawn 0.9s ease-out;
+}
+/* again on the slides, because each one has its own --dawn */
+.deck-theme-shinshun .slide {
+  --sky: color-mix(
+    in oklab,
+    #fbc983 clamp(0%, (var(--dawn) - 0.5) * 200%, 100%),
+    color-mix(in oklab, #d9788a clamp(0%, var(--dawn) * 200%, 100%), #232f6b)
+  );
+  --deck-bg: var(--sky);
+}
+.deck-html:has(.deck-theme-shinshun) {
+  background: #232f6b;
+}
+
+/* ---------------------------------------------------------------- landscape */
+.shin-land {
+  position: absolute;
+  inset: 0;
+  width: 1280px;
+  height: 720px;
+  overflow: visible;
+}
+.shin-stars {
+  opacity: calc(1 - var(--dawn) * 1.8);
+}
+.shin-sun {
+  transform: translate(760px, calc(700px - 440px * var(--dawn)));
+}
+.shin-rays {
+  opacity: calc(var(--dawn) * 1.3 - 0.3);
+  animation: shin-turn 160s linear infinite;
+}
+.shin-halo {
+  opacity: calc(var(--dawn) * 0.8);
+}
+.shin-fuji {
+  fill: color-mix(in oklab, #35509b var(--pct), #141d49);
+}
+.shin-hill {
+  fill: color-mix(in oklab, #6d86bf var(--pct), #1a2556);
+}
+.shin-mist path {
+  fill: color-mix(in oklab, #fff3d6 var(--pct), #46539a);
+  animation: shin-drift 26s ease-in-out infinite alternate;
+}
+.shin-mist path + path {
+  animation-direction: alternate-reverse;
+}
+@keyframes shin-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes shin-drift {
+  from {
+    transform: translateX(-34px);
+  }
+  to {
+    transform: translateX(34px);
+  }
+}
+
+/* -------------------------------------------------------------------- track */
+/* squares of the board, with a spinning top on one of them */
+.deck-theme-shinshun .deck-track {
+  top: 46px;
+  gap: 38px;
+}
+.deck-theme-shinshun .deck-track li {
+  position: relative;
+  min-width: 104px;
+  border-radius: 16px;
+  background: color-mix(in oklab, var(--sky), #fff 34%);
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 800;
+  text-align: center;
+  transition: background-color 0.4s;
+}
+.deck-theme-shinshun .deck-track li + li::before {
+  content: '';
+  position: absolute;
+  right: calc(100% + 6px);
+  top: 13px;
+  width: 26px;
+  border-top: 6px dotted color-mix(in oklab, var(--sky), #fff 60%);
+}
+/* all the squares that the page is about; the top shows where a diagram is */
+.deck-theme-shinshun .deck-track .is-part {
+  outline: 3px solid var(--navy);
+  background: var(--t-yellow);
+}
+.shin-piece {
+  position: absolute;
+  z-index: 4;
+  top: 7px;
+  width: 0;
+}
+.is-cover .shin-piece {
+  opacity: 0;
+}
+.shin-piece svg {
+  position: absolute;
+  left: -21px;
+  width: 42px;
+}
+.shin-koma {
+  display: block;
+  transform-origin: 50% 96%;
+  animation: shin-wobble 2.6s ease-in-out infinite;
+}
+.shin-spin {
+  animation: shin-turn 0.55s linear infinite;
+}
+@keyframes shin-wobble {
+  0%,
+  100% {
+    rotate: -5deg;
+  }
+  50% {
+    rotate: 5deg;
+  }
+}
+
+/* --------------------------------------------------------------------- page */
+/* the board opens from its fold */
+.deck-theme-shinshun .slide.is-current .deck-sheet {
+  animation: shin-open 0.62s 0.1s cubic-bezier(0.3, 0.9, 0.3, 1) backwards;
+}
+@keyframes shin-open {
+  from {
+    clip-path: inset(0 50% round 22px);
+  }
+  to {
+    clip-path: inset(0 0 round 22px);
+  }
+}
+.deck-theme-shinshun .slide .deck-sheet > h2 {
+  line-height: 1.3;
+}
+.deck-theme-shinshun .deck-page .deck-sec {
+  font-size: 17px;
+}
+:where(.deck-theme-shinshun) .slide .deck-page-body h3 {
+  font-size: 25px;
+}
+:where(.deck-theme-shinshun) .slide .deck-page-body .key {
+  margin-top: 18px;
+  padding-block: 11px;
+}
+:where(.deck-theme-shinshun) .slide .deck-page-body pre {
+  padding: 18px 22px !important;
+  border-radius: 14px !important;
+}
+.deck-theme-shinshun .deck-card {
+  border-radius: 16px;
+}
+
+/* -------------------------------------------------- cover and chapter slides */
+.deck-theme-shinshun .slide .deck-cover :is(h1, h2) {
+  top: 96px;
+  font-size: 76px;
+  line-height: 1.24;
+}
+.deck-theme-shinshun .slide .deck-cover p {
+  top: var(--top, 300px);
+}
+.deck-theme-shinshun .slide .deck-cover .date {
+  top: 50px;
+}
+.deck-theme-shinshun .slide .deck-cover :is(h1, h2, p) {
+  color: var(--white);
+}
+.deck-theme-shinshun .slide .deck-cover.is-dark :is(h1, h2, p) {
+  color: var(--navy);
+}
+.deck-theme-shinshun .slide .deck-cover .links {
+  top: var(--top, 356px);
+}
+.deck-cover .shin-koma {
+  position: absolute;
+  left: 208px;
+  top: 462px;
+  width: 168px;
+}
+.shin-kite {
+  position: absolute;
+  right: 64px;
+  top: 34px;
+  width: 270px;
+  overflow: visible;
+  transform-origin: -20% 100%;
+  animation: shin-fly 7s ease-in-out infinite alternate;
+}
+.shin-kite text {
+  fill: var(--ink);
+  font-family: var(--display);
+}
+@keyframes shin-fly {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(4deg) translateY(-14px);
+  }
+}
+
+/* --------------------------------------------------------------------- flow */
+.deck-theme-shinshun .deck-link {
+  stroke: #a9a7bf;
+  stroke-width: 5;
+  stroke-dasharray: 0 13;
+}
+.deck-theme-shinshun .deck-zone {
+  padding: 9px 18px;
+  border-radius: 18px;
+}
+.deck-theme-shinshun .deck-node {
+  flex-direction: column-reverse;
+  gap: 5px;
+  background: var(--tone, var(--white));
+}
+.deck-theme-shinshun .deck-node.is-mono b {
+  font-size: 20px;
+}
+.deck-theme-shinshun .deck-node.is-out {
+  opacity: 0.55;
+}
+.deck-theme-shinshun .deck-node.is-out b {
+  text-decoration: none;
+}
+.deck-theme-shinshun .deck-node.is-out::after {
+  content: '';
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: calc(50% - 3px);
+  height: 6px;
+  border-radius: 3px;
+  background: var(--red);
+  rotate: -9deg;
+}
+.shin-picture {
+  width: 126px;
+  margin-top: 5px;
+  border-radius: 8px;
+}
+.shin-mini-sun {
+  transform: translateY(46px);
+}
+.slide.is-current .shin-picture.is-drawing .shin-mini-sun {
+  animation: shin-mini 3.4s ease-out infinite;
+}
+@keyframes shin-mini {
+  70%,
+  100% {
+    transform: translateY(-10px);
+  }
+}
+/* a New Year's gift envelope carries the data */
+.deck-theme-shinshun .deck-packet span {
+  padding: 5px 16px 5px 42px;
+  background: linear-gradient(90deg, #fff 28px, transparent 0), var(--red);
+  outline: 3px solid var(--white);
+}
+.deck-theme-shinshun .deck-packet span::before {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: calc(50% - 7px);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+.deck-theme-shinshun .deck-say b {
+  font-size: 28px;
+  line-height: 1.6;
+}
+.deck-theme-shinshun .slide .deck-say span {
+  font-size: 23px;
+}
+/* one dot per step */
+.deck-theme-shinshun .deck-say {
+  position: relative;
+  grid-template-columns: 58px 1fr;
+}
+.deck-theme-shinshun .deck-say small {
+  --dot: radial-gradient(circle closest-side, var(--red) 95%, transparent) 0 0 / 20px 12px repeat-x;
+  position: absolute;
+  top: 16px;
+  right: -4px;
+  width: calc(var(--of) * 20px);
+  height: 12px;
+  background: radial-gradient(circle closest-side, #dcd9e4 95%, transparent) 0 0 / 20px 12px repeat-x;
+  font-size: 0;
+}
+.deck-theme-shinshun .deck-say small::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--n) * 20px);
+  background: var(--dot);
+}
+
+/* ------------------------------------------------------------ upright phone */
+@media screen and (max-width: 768px) and (orientation: portrait) {
+  .shin-land {
+    left: -280px;
+    top: auto;
+    bottom: 60px;
+  }
+  .deck-theme-shinshun .deck-track {
+    gap: 12px;
+  }
+  .deck-theme-shinshun .deck-track li {
+    min-width: 84px;
+    padding-inline: 8px;
+  }
+  .deck-theme-shinshun .deck-track li + li::before {
+    right: 100%;
+    width: 12px;
+  }
+  .deck-theme-shinshun .deck-say small {
+    position: relative;
+    top: 0;
+    right: 0;
+    grid-column: 2;
+    justify-self: end;
+    margin-top: 10px;
+  }
+  .deck-cover .shin-kite {
+    right: 30px;
+    top: 560px;
+  }
+  .deck-cover .shin-koma {
+    left: 90px;
+    top: auto;
+    bottom: 150px;
+  }
+}

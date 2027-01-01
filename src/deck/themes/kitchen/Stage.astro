@@ -1,0 +1,38 @@
+---
+/**
+ * The kitchen of a small potato restaurant. Tiles and a steel counter stay
+ * behind the whole deck.
+ */
+import '@fontsource/m-plus-rounded-1c/500.css'
+import '@fontsource/m-plus-rounded-1c/800.css'
+import '@fontsource/mochiy-pop-one/400.css'
+
+const tools = [-330, -240, -150, 1430, 1520, 1610]
+---
+
+<svg class="kit-room" viewBox="0 0 1280 720">
+  <defs>
+    <pattern id="kit-tiles" width="64" height="64" patternUnits="userSpaceOnUse">
+      <rect width="64" height="64" class="kit-grout" />
+      <rect x="2" y="2" width="60" height="60" rx="5" class="kit-tile" />
+      <path d="M10 12H30" stroke="#fff" stroke-opacity=".13" stroke-width="5" stroke-linecap="round" />
+    </pattern>
+  </defs>
+  <rect x="-1600" y="-1600" width="4480" height="4200" fill="url(#kit-tiles)" />
+  <rect x="-1600" y="26" width="4480" height="9" fill="#c8d2d2" />
+  <rect x="-1600" y="33" width="4480" height="3" fill="#8fa0a2" />
+  {tools.map((x, i) => (
+    <g transform={`translate(${x} 34)`}>
+      <g class="kit-tool" style={`animation-delay:${i * -0.9}s`}>
+        <path d="M0 0V150" stroke="#c8d2d2" stroke-width="9" stroke-linecap="round" />
+        {i % 3 === 0 && <path d="M-34 150H34Q32 190 0 192Q-32 190 -34 150Z" fill="#c8d2d2" />}
+        {i % 3 === 1 && <path d="M-26 150H26L32 222H-32ZM-14 166V206M0 166V206M14 166V206" fill="#8fa0a2" stroke="#1d5a4b" stroke-width="5" />}
+        {i % 3 === 2 && <circle cy="186" r="40" fill="#33453f" />}
+      </g>
+    </g>
+  ))}
+  <g class="kit-counter">
+    <rect x="-1600" y="676" width="4480" height="14" fill="#eef3f2" />
+    <rect x="-1600" y="690" width="4480" height="30" fill="#aebbbb" />
+  </g>
+</svg>

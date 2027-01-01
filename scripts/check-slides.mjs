@@ -30,6 +30,8 @@ const TYPES = {
 
 /** Percent of a finished slide that may be empty at the bottom before it is mentioned. */
 const MAX_BLANK = 40
+/** Text on a <Page> that is smaller than this on a phone is a problem, in CSS pixels. */
+const MIN_TEXT = 8
 
 const args = process.argv.slice(2)
 const allShots = args.includes('--shots')
@@ -69,6 +71,7 @@ async function inspect(slideNo, step, phone) {
   const TOLERANCE = 3 * scale
   const problems = []
   const texts = []
+  let smallest = { size: 999 }
 
   const isBox = style =>
     style.backgroundImage !== 'none' ||
@@ -96,6 +99,8 @@ async function inspect(slideNo, step, phone) {
     if (rects.length === 0) continue
 
     const label = text.slice(0, 30)
+    const size = Number.parseFloat(getComputedStyle(el).fontSize) * scale * (el.currentCSSZoom ?? 1)
+    if (size < smallest.size && el.closest('.deck-page')) smallest = { size, label }
     const worst = box => Math.max(...rects.map(r => outside(r, box)))
     let problem = ''
     let reachable = phone && /auto|scroll/.test(getComputedStyle(slide).overflowY)
@@ -138,7 +143,7 @@ async function inspect(slideNo, step, phone) {
   const below = stage.bottom - Math.max(...content.map(r => r.bottom))
   // a few lines in the middle of a slide are meant to have room around them
   const blank = above < stage.height / 4 ? Math.round((100 * below) / stage.height) : 0
-  return { step: Number(slide.dataset.currentStep), problems, blank }
+  return { step: Number(slide.dataset.currentStep), problems, blank, smallest }
 }
 
 async function check(browser, deck, size) {
@@ -160,7 +165,9 @@ async function check(browser, deck, size) {
     const states = [end]
     for (let step = end.step - 1; step >= 0; step--) states.push(await page.evaluate(inspect, no, step, phone))
     const seen = new Set()
-    for (const { step, problems } of states) {
+    for (const { step, problems, smallest } of states) {
+      if (phone && smallest.size < MIN_TEXT)
+        problems.push(`too small to read, ${smallest.size.toFixed(1)}px: ${smallest.label}`)
       const fresh = problems.filter(p => !seen.has(p))
       for (const p of fresh) {
         seen.add(p)

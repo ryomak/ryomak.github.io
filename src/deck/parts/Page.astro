@@ -1,0 +1,35 @@
+---
+/** One slide: a title, and a page to write on. The theme decides how it looks. */
+interface Props {
+  title: string
+  /** stops of the deck's `track` that the slide is about, from 0 */
+  at?: number | number[]
+  /** where the facts come from */
+  sec?: string
+  /** the same as a path under the deck's `source`, shown as a link */
+  src?: string
+  /** a short label before the title */
+  tag?: string
+  /** who does the work: 'main', 'sub' or 'main,sub'. A list gives one per click */
+  who?: string | string[]
+  tone?: string
+  dark?: boolean
+}
+const { title, at, sec, src, tag, who, tone, dark } = Astro.props
+const { source = '' } = Astro.locals.deck ?? {}
+---
+
+<div
+  class:list={['deck-full deck-page', tone && `is-${tone}`, dark && 'is-dark']}
+  data-at={at === undefined ? undefined : String(at)}
+  data-who={who === undefined ? undefined : [who].flat().join('|')}
+  data-dark={dark}
+>
+  <slot name="back" />
+  <div class="deck-sheet">
+    <h2>{tag && <span class="deck-tag">{tag}</span>}{title}</h2>
+    {sec && <span class="deck-sec">{sec}</span>}
+    {src && <a class="deck-sec" href={`${source}${src}`} target="_blank" rel="noopener">{src.replace(/#.*/, '')}</a>}
+    <div class="deck-page-body"><div class="deck-fit"><slot /></div></div>
+  </div>
+</div>

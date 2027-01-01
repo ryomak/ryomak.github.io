@@ -1,0 +1,11 @@
+---
+/** The point of the slide, on a band. */
+interface Props {
+  /** the click it appears on */
+  step?: number | string
+  style?: string
+}
+const { step, style } = Astro.props
+---
+
+<p class="key" data-step={step} style={style}><slot /></p>

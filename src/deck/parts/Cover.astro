@@ -1,0 +1,10 @@
+---
+/** A cover or chapter slide: a big title over the theme's scenery. */
+interface Props {
+  dark?: boolean
+  class?: string
+}
+const { dark, class: className } = Astro.props
+---
+
+<div class:list={['deck-full deck-cover', dark && 'is-dark', className]}><slot /></div>

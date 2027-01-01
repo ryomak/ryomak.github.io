@@ -1,0 +1,562 @@
+/* The kamishibai theme: every slide is one full-bleed paper-cut picture.
+   Keep content within x 96-1180, y 90-660; the paper mat and the evergreen
+   cover the rest. */
+
+.deck-html:has(.deck-theme-kamishibai) {
+  background: #163029;
+}
+.deck-theme-kamishibai {
+  --deck-bg: #163029;
+  --deck-ink: #2b2a2e;
+  --deck-muted: #665a50;
+  --deck-line: rgba(43, 42, 46, 0.24);
+  --deck-accent: #a83a2c;
+  --deck-warm: #e3bd72;
+  --deck-panel: #f7f0e1;
+  --deck-code-bg: #e8dcc2;
+  --deck-strong: #2b2a2e;
+  --cream: #f7f0e1;
+  --red: #a83a2c;
+  --gold: #e3bd72;
+  --green: #2f5a4c;
+  --text: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', sans-serif;
+  --lift: drop-shadow(0 5px 5px rgba(18, 20, 26, 0.34));
+  --paper: #f5ecd9;
+  --card: #fffaf0;
+  --code-bg: #1f3449;
+  --title-weight: 700;
+  --code: 17.5px;
+  --page-inset: 0;
+  --body-inset: 172px 128px 86px;
+  --title: 36px;
+  --title-top: 82px;
+  --gap: 20px;
+  --radius: 0;
+  --display: 'Kaisei Decol', 'Hiragino Mincho ProN', serif;
+  position: relative;
+  z-index: 0;
+  font-family: var(--text);
+  font-weight: 700;
+}
+.deck-theme-kamishibai .deck {
+  background: none;
+}
+.deck-theme-kamishibai .deck-ui {
+  --deck-muted: #e6eade;
+  z-index: 12;
+}
+/* the controls sit on the mat, between the evergreen of the corners */
+@media (min-aspect-ratio: 8 / 5) and (min-width: 901px) {
+  .deck-theme-kamishibai .deck-ui {
+    padding-inline: 16vw;
+  }
+}
+.deck-theme-kamishibai :is(.deck-clock, .deck-count, .deck-home) {
+  padding: 0;
+  background: none;
+  color: inherit;
+}
+@media (min-width: 769px) {
+  .deck-theme-kamishibai .deck-tool {
+    background: none;
+    color: var(--deck-muted);
+  }
+}
+.deck-theme-kamishibai .deck-help {
+  background: var(--deck-panel);
+}
+
+/* the string of lights hangs where the track would be */
+.deck-theme-kamishibai .deck-track {
+  display: none;
+}
+
+/* ---------------------------------------------------------- around the stage */
+.kami-sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: #163029;
+}
+.kami-flake {
+  position: absolute;
+  top: -12px;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: #cfdccb;
+  animation: kami-fall linear infinite;
+}
+@keyframes kami-fall {
+  50% {
+    translate: var(--sway) 52vh;
+  }
+  to {
+    translate: 0 104vh;
+  }
+}
+
+/* ------------------------------------------------------------------ theatre */
+.deck-theme-kamishibai .deck-slides,
+.kami-front {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.kami-front {
+  z-index: 5;
+  pointer-events: none;
+}
+.kami-sheet,
+.kami-stars {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.kami-sheet {
+  filter: drop-shadow(0 3px 9px rgba(12, 16, 20, 0.45));
+}
+.kami-trim {
+  filter: var(--lift);
+}
+.kami-grain {
+  position: absolute;
+  inset: 0;
+  background: url('./grain.png');
+}
+.kami-glow {
+  opacity: 0.38;
+  animation: kami-glow 4s ease-in-out infinite;
+}
+@keyframes kami-glow {
+  50% {
+    opacity: 0.08;
+  }
+}
+
+/* closed until the deck is ready */
+.kami-curtain {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 720px;
+  height: 720px;
+  filter: drop-shadow(6px 0 12px rgba(12, 16, 20, 0.5));
+  transition: transform 1.7s cubic-bezier(0.65, 0, 0.2, 1), visibility 1.7s;
+}
+.kami-curtain.is-right {
+  left: 560px;
+  transform: scaleX(-1);
+}
+.is-curtain-open .kami-curtain {
+  transform: translateX(-800px);
+  visibility: hidden;
+}
+.is-curtain-open .kami-curtain.is-right {
+  transform: translateX(800px) scaleX(-1);
+}
+.kami-plate {
+  position: absolute;
+  left: 50%;
+  top: 356px;
+  display: grid;
+  place-items: center;
+  width: 640px;
+  height: 200px;
+  translate: -50% -50%;
+  border-radius: 100px;
+  background: var(--cream);
+  box-shadow:
+    inset 0 0 0 9px var(--cream),
+    inset 0 0 0 11px #c89446,
+    0 8px 22px rgba(12, 16, 20, 0.45);
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 34px;
+  line-height: 1.5;
+  text-align: center;
+  transition: opacity 0.4s, scale 0.6s, visibility 0.6s;
+}
+.is-curtain-open .kami-plate {
+  opacity: 0;
+  scale: 0.9;
+  visibility: hidden;
+}
+
+/* -------------------------------------------------------------------- cards */
+/* The front card is pulled out to the left; the next one was already behind it. */
+.deck-theme-kamishibai .slide {
+  z-index: 0;
+  padding: 0;
+  overflow: hidden;
+  background: none;
+  box-shadow: 0 0 34px rgba(12, 16, 20, 0.6);
+  opacity: 1;
+  transform: none;
+  transition: transform 1.1s cubic-bezier(0.6, 0, 0.25, 1), visibility 0s 1.1s;
+}
+.deck-theme-kamishibai .slide.is-current {
+  z-index: 1;
+  transition: transform 1.1s cubic-bezier(0.6, 0, 0.25, 1), visibility 0s;
+}
+.deck-theme-kamishibai .slide.is-past {
+  z-index: 2;
+  transform: translateX(-1330px) rotate(-1deg);
+}
+.deck-theme-kamishibai .deck-full {
+  color: var(--ink);
+}
+.kami-scene {
+  position: absolute;
+  inset: 0;
+}
+.kami-stars {
+  animation: kami-glow 6s ease-in-out infinite alternate;
+  opacity: 0.8;
+}
+
+/* ---------------------------------------------------------------- entrances */
+.slide.is-current .kami-rise-up {
+  animation: kami-rise-up 1.1s calc(0.1s + var(--i) * 0.13s) cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+}
+@keyframes kami-rise-up {
+  from {
+    transform: translateY(230px);
+  }
+}
+.slide.is-current .kami-bigmoon {
+  animation: kami-moonrise 1.9s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+@keyframes kami-moonrise {
+  from {
+    transform: translateY(360px);
+  }
+}
+@keyframes kami-pop {
+  from {
+    transform: scale(0.5) rotate(-7deg);
+  }
+}
+@keyframes kami-rise {
+  from {
+    transform: translateY(520px);
+  }
+}
+/* -------------------------------------------------------------------- cover */
+.deck-theme-kamishibai .slide .deck-cover h1 {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 132px;
+  z-index: 2;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+}
+.kami-foot small {
+  display: block;
+  font-size: 18px;
+}
+.slide.is-current .deck-cover h1 {
+  animation: kami-moonrise 1.9s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+.deck-theme-kamishibai .slide .kami-foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 590px;
+  z-index: 4;
+  font-size: 23px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* --------------------------------------------------------------- tech sheets */
+.deck-theme-kamishibai .deck-page {
+  --tone: #2c5547;
+  --soft: #dfe5d4;
+  background: #f5ecd9;
+}
+.deck-theme-kamishibai .deck-page.is-navy {
+  --tone: #223a54;
+  --soft: #dbe3e6;
+}
+.deck-theme-kamishibai .deck-page.is-red {
+  --tone: #96372a;
+  --soft: #f0d9c8;
+}
+.deck-theme-kamishibai .deck-page.is-brown {
+  --tone: #6b4430;
+  --soft: #ecdabb;
+}
+.deck-theme-kamishibai .deck-page.is-dark {
+  --soft: #2d4a64;
+  background: #1f3449;
+}
+.deck-theme-kamishibai .is-dark .deck-sheet {
+  color: var(--cream);
+}
+.deck-theme-kamishibai .deck-page.is-dark .kami-band {
+  color: #a83a2c;
+}
+.kami-band {
+  color: var(--tone);
+}
+.kami-band path {
+  fill: currentcolor;
+}
+.deck-theme-kamishibai .slide .deck-sheet > h2 {
+  position: absolute;
+  left: 132px;
+  top: 82px;
+  z-index: 3;
+  max-width: 900px;
+  color: var(--cream);
+  font-family: var(--display);
+  font-size: 36px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.deck-theme-kamishibai .deck-page .deck-sec {
+  position: absolute;
+  right: 132px;
+  top: 91px;
+  z-index: 3;
+  padding: 3px 16px;
+  border-radius: 20px;
+  background: var(--gold);
+  color: var(--ink);
+  font-size: 19px;
+}
+.deck-theme-kamishibai .deck-page-body {
+  font-size: 20px;
+  line-height: 1.5;
+}
+:where(.deck-theme-kamishibai) .slide .deck-page-body :is(p, li, td, th) {
+  font-size: 20px;
+  line-height: 1.5;
+}
+:where(.deck-theme-kamishibai) .slide .deck-page-body h3 {
+  margin-bottom: 6px;
+  color: var(--tone);
+  font-family: var(--display);
+  font-size: 26px;
+  line-height: 1.35;
+}
+:where(.deck-theme-kamishibai) .slide .deck-page-body h3 small {
+  margin-left: 10px;
+  font-family: var(--text);
+  font-size: 18px;
+}
+:where(.deck-theme-kamishibai) .slide .deck-page-body li {
+  position: relative;
+  margin: 5px 0;
+  padding-left: 24px;
+}
+:where(.deck-theme-kamishibai) .slide .deck-page-body li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.48em;
+  width: 13px;
+  height: 13px;
+  background: #c89446;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+}
+:where(.deck-theme-kamishibai) .slide .deck-page-body .note {
+  margin-top: 14px;
+  color: var(--deck-muted);
+  font-size: 19px;
+}
+.deck-theme-kamishibai .slide .deck-page.is-dark .note {
+  color: #c9d5dc;
+}
+:where(.deck-theme-kamishibai) .slide .deck-page-body .key {
+  margin-top: 16px;
+  padding: 11px 22px;
+  background: var(--tone);
+  color: var(--cream);
+  clip-path: polygon(0.3% 6%, 50% 0, 99.8% 5%, 100% 95%, 49% 100%, 0 94%);
+}
+.deck-theme-kamishibai :not(pre) > code {
+  background: var(--soft);
+  color: inherit;
+  letter-spacing: -0.02em;
+}
+.deck-theme-kamishibai .deck-card code {
+  background: #f0e2c8;
+}
+/* a sheet of paper laid on the slide */
+.deck-theme-kamishibai .deck-card {
+  padding: 16px 24px 18px;
+  background: #fffaf0;
+  box-shadow: 0 4px 9px rgba(43, 30, 16, 0.26);
+  color: var(--ink);
+}
+.deck-theme-kamishibai .deck-card.is-tone {
+  background: var(--tone);
+  color: var(--cream);
+}
+:where(.deck-theme-kamishibai) .slide .deck-page-body .is-tone h3 {
+  color: var(--gold);
+}
+.slide.is-current .deck-cols > .deck-card:not([data-step]) {
+  animation: kami-rise 0.7s calc(0.35s + var(--i, 0) * 0.1s) cubic-bezier(0.2, 1.1, 0.4, 1) backwards;
+}
+
+.deck-theme-kamishibai .slide :is(.deck-page, .deck-cover) :is(b, strong) {
+  font-weight: 900;
+}
+:where(.deck-theme-kamishibai) .slide .deck-page-body li + li {
+  margin-top: 5px;
+}
+
+/* tables: the first column names the row */
+.deck-theme-kamishibai .deck-page table {
+  display: table;
+  width: 100%;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: #fffaf0;
+  box-shadow: 0 4px 9px rgba(43, 30, 16, 0.26);
+  color: var(--ink);
+}
+.deck-theme-kamishibai .deck-page thead {
+  background: var(--soft);
+}
+:where(.deck-theme-kamishibai) .slide .deck-page-body :is(th, td) {
+  padding: var(--cell, 8px 16px);
+  border-bottom: 1.5px dotted #c9b48c;
+  vertical-align: top;
+}
+:where(.deck-theme-kamishibai) .slide .deck-page-body th {
+  color: var(--tone);
+  font-family: var(--display);
+}
+:where(.deck-theme-kamishibai) .slide .deck-page-body td:first-child {
+  color: var(--tone);
+  font-family: var(--display);
+}
+.deck-theme-kamishibai .tight {
+  --cell: 6px 12px;
+}
+.deck-theme-kamishibai .slide .deck-page-body .tight td {
+  font-size: 20px;
+}
+.slide.is-current .deck-page tbody tr {
+  animation: kami-write 0.5s calc(0.45s + var(--i, 0) * 0.09s) ease-out backwards;
+}
+.deck-theme-kamishibai .deck-page tr:nth-child(2) { --i: 1; }
+.deck-theme-kamishibai .deck-page tr:nth-child(3) { --i: 2; }
+.deck-theme-kamishibai .deck-page tr:nth-child(4) { --i: 3; }
+.deck-theme-kamishibai .deck-page tr:nth-child(5) { --i: 4; }
+.deck-theme-kamishibai .deck-page tr:nth-child(6) { --i: 5; }
+.deck-theme-kamishibai .deck-page tr:nth-child(7) { --i: 6; }
+.deck-theme-kamishibai .deck-page tr:nth-child(8) { --i: 7; }
+@keyframes kami-write {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* records */
+:where(.deck-theme-kamishibai) .slide .deck-page-body pre {
+  max-height: none;
+  margin: 0;
+  padding: 16px 20px;
+  border: 0;
+  border-radius: 0;
+  background: #1f3449 !important;
+  box-shadow: 0 4px 9px rgba(43, 30, 16, 0.35);
+  font-size: 17.5px;
+  line-height: 1.55;
+}
+
+/* ------------------------------------------------------------ overview, print */
+.deck-theme-kamishibai .deck.is-overview .slide {
+  background: none;
+}
+@media print {
+  .kami-sky {
+    display: none !important;
+  }
+  .deck-theme-kamishibai .deck-slides {
+    overflow: visible;
+  }
+  .deck-theme-kamishibai .slide {
+    box-shadow: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kami-flake {
+    display: none;
+  }
+}
+/* ------------------------------------------------------------ upright phone */
+@media screen and (max-width: 768px) and (orientation: portrait) {
+  .deck-theme-kamishibai.deck-body {
+    --phone-inset: 0;
+    background: none;
+  }
+  /* the mat is cut for a wide stage; only the lights stay */
+  .kami-sheet.is-mat,
+  .kami-trim .kami-corner,
+  .deck-page .kami-scene {
+    display: none;
+  }
+  .kami-trim {
+    left: -280px;
+    width: 1280px;
+    height: 720px;
+  }
+  .kami-curtain.is-right {
+    left: 0;
+  }
+  .kami-curtain {
+    height: 100%;
+  }
+  .deck-theme-kamishibai .deck-ui {
+    padding-block: 0.7rem calc(0.7rem + env(safe-area-inset-bottom, 0px));
+    background: #163029;
+  }
+  .deck-theme-kamishibai .deck-nav {
+    background: var(--red);
+    color: var(--cream);
+  }
+  .deck-theme-kamishibai .slide .deck-sheet > h2 {
+    position: static;
+    max-width: none;
+    padding: 96px 36px 22px;
+    background: var(--tone);
+    font-size: 40px;
+    white-space: normal;
+  }
+  .deck-theme-kamishibai .deck-page .deck-sec {
+    position: static;
+    align-self: flex-start;
+    margin: 18px 36px 0;
+    padding: 3px 16px;
+  }
+  .deck-theme-kamishibai .deck-page-body {
+    margin: 22px 32px 130px;
+  }
+  .deck-theme-kamishibai .slide .deck-cover h1 {
+    left: 0;
+    top: 300px;
+    font-size: 88px;
+  }
+  .deck-theme-kamishibai .slide .kami-foot {
+    left: 0;
+    top: auto;
+    bottom: 190px;
+  }
+}

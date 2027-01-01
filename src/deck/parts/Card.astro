@@ -1,0 +1,14 @@
+---
+/** A box of text. */
+interface Props {
+  title?: string
+  tone?: 'yellow' | 'green' | 'red' | 'blue' | 'gray'
+  /** the click it appears on */
+  step?: number | string
+  class?: string
+  style?: string
+}
+const { title, tone, step, class: className, style } = Astro.props
+---
+
+<div class:list={['deck-card', tone && `is-${tone}`, className]} style={style} data-step={step}>{title && <h3>{title}</h3>}<slot /></div>

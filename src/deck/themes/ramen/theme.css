@@ -1,0 +1,389 @@
+/* The ramen theme: the tiled wall and red counter of an old ramen shop. */
+
+.deck-theme-ramen {
+  --red: #cf2e24;
+  /* height of the red counter on the stage */
+  --counter: 88px;
+  --white: #fffef9;
+  --wall: #9ccdbc;
+  --noodle: #f7d56a;
+  --broth: #c8752a;
+  --deck-bg: var(--wall);
+  --deck-ink: #1d2f2a;
+  --deck-muted: #5a6b65;
+  --deck-line: #d8ddd6;
+  --deck-accent: var(--red);
+  --deck-warm: var(--broth);
+  --deck-panel: var(--white);
+  --deck-code-bg: #edf1ea;
+  --deck-strong: var(--ink);
+  --t-yellow: #fbe6a4;
+  --t-green: #cfe8de;
+  --t-red: #fad2cb;
+  --t-blue: #d3e4ee;
+  --t-gray: #e3e4ea;
+  --card: #f0ede3;
+  --page-bg: var(--white);
+  --code-bg: var(--ink);
+  --key-bg: var(--ink);
+  --key-ink: #fff;
+  --rule: #e6e8e0;
+  --ui: var(--ink);
+  --page-inset: 84px 36px 52px;
+  --page-radius: 6px;
+  --body-inset: 92px 40px 24px;
+  --title: 33px;
+  --title-top: 24px;
+  --gap: 26px;
+  --code: 17px;
+  --radius: 4px;
+  --node-radius: 6px;
+  --bold: 900;
+  --display: 'Potta One', 'Hiragino Kaku Gothic StdN', sans-serif;
+  background: var(--wall);
+  font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', sans-serif;
+  font-weight: 500;
+}
+.deck-html:has(.deck-theme-ramen) {
+  background: var(--wall);
+}
+.deck-theme-ramen :is(.deck-clock, .deck-count, .deck-home) {
+  border-radius: 4px;
+}
+
+/* --------------------------------------------------------------------- shop */
+.ramen-shop {
+  position: absolute;
+  inset: -800px -1600px;
+  background:
+    linear-gradient(#b9ded1 3px, transparent 3px) 0 0 / 64px 64px,
+    linear-gradient(90deg, #b9ded1 3px, transparent 3px) 0 0 / 64px 64px,
+    var(--wall);
+}
+.ramen-counter {
+  position: absolute;
+  inset: calc(100% - 800px - var(--counter)) 0 0;
+  border-top: 10px solid #8f1a14;
+  background: linear-gradient(#e4574b 6px, transparent 6px), var(--red);
+}
+.ramen-rail {
+  position: absolute;
+  z-index: 2;
+  inset: 0 36px auto;
+  transition: opacity 0.3s;
+}
+.ramen-rail::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 128px;
+  top: 12px;
+  height: 6px;
+  border-radius: 3px;
+  background: #7a5230;
+}
+.is-cover .ramen-rail {
+  opacity: 0;
+}
+/* the menu strips that hang from the rail */
+.deck-theme-ramen .deck-track {
+  left: 36px;
+  top: 15px;
+  translate: none;
+}
+.deck-theme-ramen .deck-track li {
+  height: 46px;
+  padding: 0 24px;
+  border-radius: 0;
+  background: var(--white);
+  color: #8c9a94;
+  font-family: var(--display);
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 46px;
+  transform-origin: 50% 0;
+  transition: background-color 0.35s, color 0.35s;
+}
+.deck-theme-ramen .deck-track .is-lit {
+  background: var(--red);
+  color: #fff;
+  animation: ramen-sway 0.9s ease-out;
+}
+@keyframes ramen-sway {
+  20% {
+    rotate: 5deg;
+  }
+  50% {
+    rotate: -3deg;
+  }
+  75% {
+    rotate: 1.5deg;
+  }
+}
+.ramen-bowl {
+  overflow: visible;
+}
+.ramen-rail .ramen-bowl {
+  position: absolute;
+  right: 0;
+  top: -8px;
+  width: 104px;
+}
+.ramen-bowl [data-layer] {
+  opacity: 0;
+  transform: translateY(-70px);
+}
+.ramen-bowl .is-in {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.2s, transform 0.55s cubic-bezier(0.4, 0, 0.5, 1.3);
+}
+.ramen-steam path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-dasharray: 34 60;
+  opacity: 0.75;
+  animation: ramen-steam 3.6s linear infinite;
+}
+.ramen-steam path + path {
+  animation-delay: -1.3s;
+}
+.ramen-rail .ramen-steam {
+  display: none;
+}
+@keyframes ramen-steam {
+  to {
+    stroke-dashoffset: -94;
+  }
+}
+
+/* --------------------------------------------------------------------- page */
+/* slid across the counter */
+.deck-theme-ramen .slide.is-current .deck-sheet {
+  animation: ramen-serve 0.5s 0.1s cubic-bezier(0.15, 0.85, 0.25, 1) backwards;
+}
+@keyframes ramen-serve {
+  from {
+    transform: translateX(70px);
+  }
+}
+.deck-theme-ramen .deck-page .deck-sec {
+  top: 36px;
+}
+.deck-theme-ramen :is(.deck-page-body, .deck-fit) {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+}
+.deck-theme-ramen .deck-fit {
+  height: auto;
+}
+.deck-theme-ramen .deck-page-body ul > li::before {
+  top: 0.55em;
+  width: 14px;
+  height: 9px;
+  border-radius: 2px;
+}
+:where(.deck-theme-ramen) .slide .deck-page-body :is(.key, th, td:first-child) {
+  font-weight: 700;
+}
+:where(.deck-theme-ramen) .slide .deck-page-body pre {
+  font-size: 17px !important;
+}
+/* beside code, the bold first line is mark enough */
+:where(.deck-theme-ramen) .slide .deck-page-body .notes li {
+  padding: 0;
+}
+:where(.deck-theme-ramen) .slide .deck-page-body .notes li::before {
+  content: none;
+}
+:where(.deck-theme-ramen) .slide .deck-page-body .notes li + li {
+  margin-top: 16px;
+}
+.deck-theme-ramen .slide.is-current .deck-page-body :is(.notes li, .deck-card, .key)[data-step]:not(.is-off) {
+  animation: ramen-drop 0.4s ease-out;
+}
+@keyframes ramen-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+}
+.deck-theme-ramen .links {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+.deck-theme-ramen .links a {
+  padding: 9px 20px;
+  background: var(--red);
+  font-size: 20px;
+  font-weight: 700;
+}
+:where(.deck-theme-ramen) .slide .deck-page-body .tight :is(td, li) {
+  font-size: 20px;
+}
+/* a cell in the color of whoever does the work */
+:where(.deck-theme-ramen) .slide .deck-page-body td:is(.is-green, .is-yellow, .is-red) {
+  background: var(--tone);
+  font-weight: 700;
+}
+
+/* -------------------------------------------------- cover and chapter slides */
+.deck-theme-ramen .slide .deck-cover p {
+  font-weight: 700;
+}
+.deck-theme-ramen .slide.is-current .deck-cover :is(h1, h2, p) {
+  animation: ramen-drop 0.5s calc(0.15s + var(--i, 0) * 0.12s) ease-out backwards;
+}
+.deck-cover .ramen-bowl {
+  position: absolute;
+  right: 84px;
+  top: 262px;
+  width: 440px;
+}
+/* on these slides the bowl is made in front of you */
+.slide.is-current .deck-cover .ramen-bowl .is-in {
+  animation: ramen-top 0.55s cubic-bezier(0.4, 0, 0.5, 1.3) backwards;
+}
+@keyframes ramen-top {
+  from {
+    opacity: 0;
+    transform: translateY(-150px);
+  }
+}
+.deck-cover [data-layer='1'] {
+  animation-delay: 0.35s !important;
+}
+.deck-cover [data-layer='2'] {
+  animation-delay: 0.6s !important;
+}
+.deck-cover [data-layer='3'] {
+  animation-delay: 0.85s !important;
+}
+.deck-cover [data-layer='4'] {
+  animation-delay: 1.05s !important;
+}
+.deck-cover [data-layer='5'] {
+  animation-delay: 1.25s !important;
+}
+.deck-cover [data-layer='6'] {
+  animation-delay: 1.45s !important;
+}
+.ramen-noren {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  display: flex;
+  gap: 5px;
+  height: 104px;
+}
+.ramen-noren b {
+  flex: 1;
+  background: var(--red);
+  color: #fff !important;
+  font-family: var(--display);
+  font-size: 50px;
+  font-weight: 400 !important;
+  line-height: 100px;
+  text-align: center;
+  transform-origin: 50% 0;
+  animation: ramen-noren 4.5s ease-in-out infinite alternate;
+}
+.ramen-noren b:nth-child(even) {
+  animation-delay: -2s;
+}
+@keyframes ramen-noren {
+  from {
+    transform: skewX(-1.5deg);
+  }
+  to {
+    transform: skewX(2deg) scaleY(0.97);
+  }
+}
+
+/* --------------------------------------------------------------------- flow */
+/* boxes joined by noodles, and an order ticket that rides along them */
+.deck-theme-ramen .deck-link {
+  stroke: #c5cbc2;
+}
+.deck-theme-ramen .deck-trail {
+  display: inline;
+  stroke: #b9801d;
+  stroke-width: 13;
+}
+.deck-theme-ramen .deck-trail path + path {
+  stroke: var(--noodle);
+  stroke-width: 8;
+}
+.deck-theme-ramen .slide.is-current .deck-trail.is-new path {
+  stroke-dasharray: 1;
+  animation: ramen-pull 0.72s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+}
+@keyframes ramen-pull {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.deck-theme-ramen .deck-node {
+  border-color: #c5cbc2;
+  background: var(--tone, var(--white));
+}
+.deck-theme-ramen .deck-node.is-now {
+  border-color: var(--red);
+}
+/* an order slip with a torn lower edge */
+.deck-theme-ramen .deck-packet span {
+  padding: 4px 16px 9px;
+  translate: -50% -40%;
+  border-radius: 0;
+  clip-path: polygon(0 0, 100% 0, 100% 82%, 95% 100%, 90% 82%, 85% 100%, 80% 82%, 75% 100%, 70% 82%, 65% 100%, 60% 82%, 55% 100%, 50% 82%, 45% 100%, 40% 82%, 35% 100%, 30% 82%, 25% 100%, 20% 82%, 15% 100%, 10% 82%, 5% 100%, 0 82%);
+  font-weight: 700;
+}
+.deck-theme-ramen .slide .deck-say {
+  margin-top: 28px;
+}
+.deck-theme-ramen .deck-say i {
+  border-radius: 4px;
+}
+.deck-theme-ramen .slide.is-current .deck-say p {
+  animation: ramen-drop 0.3s ease-out;
+}
+
+/* ------------------------------------------------------------ upright phone */
+@media screen and (max-width: 768px) and (orientation: portrait) {
+  .deck-theme-ramen {
+    --phone-inset: 84px 20px 118px;
+    --counter: 150px;
+  }
+  .ramen-rail {
+    inset-inline: 20px;
+  }
+  .deck-theme-ramen .deck-track {
+    left: 20px;
+    gap: 6px;
+  }
+  .deck-theme-ramen .deck-track li {
+    padding: 0 10px;
+    font-size: 19px;
+  }
+  .deck-theme-ramen .deck-actors {
+    top: 46px;
+  }
+  .deck-theme-ramen .slide .deck-cover :is(h1, h2) {
+    top: 200px;
+  }
+  .deck-theme-ramen .slide .deck-cover p {
+    right: 40px;
+    top: calc(var(--top, 372px) + 60px);
+  }
+  .deck-cover .ramen-bowl {
+    right: 90px;
+    top: auto;
+    bottom: calc(var(--counter) - 12px);
+    width: 540px;
+  }
+}
