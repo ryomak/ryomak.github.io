@@ -144,7 +144,7 @@ schedule: 込み入った作業が終わったあと
 
 <Full class="ramen-open">
   <h2>全体像</h2>
-  <p style="--i: 1; top: 280px">ループの一周は、6 つの段階。<br />上の札が、今どの段階の話かを示します。</p>
+  <p style="--i: 1; --top: 280px">ループの一周は、6 つの段階。<br />上の札が、今どの段階の話かを示します。</p>
   <Bowl full />
 </Full>
 
@@ -204,7 +204,7 @@ schedule: 込み入った作業が終わったあと
 ---
 
 <Board title="やりとりは、全部ファイル" src="brain/vision.md">
-  <table class="ramen-tight">
+  <table class="ramen-tight ramen-dense">
     <thead><tr><th>.noodle/ の中</th><th>書く側</th><th>読む側</th><th>中身</th></tr></thead>
     <tbody>
       <tr><td><code>mise.json</code></td><td>Go</td><td>スケジューラー</td><td>今の状況</td></tr>
@@ -264,14 +264,14 @@ case "orders.json", "orders-next.json",
 ---
 
 <Board title="一周の中でやること" src="loop/loop.go#L456" at={[0, 1, 2, 3, 4, 5]}>
-  <table class="ramen-tight">
+  <table class="ramen-tight ramen-stack">
     <tbody>
-      <tr><td>1. 片付ける</td><td>終わった作業と、済んだ取り込みを記録する。人の指示も、ここで実行する</td><td><code>runCycleMaintenance</code></td></tr>
-      <tr data-step="1"><td>2. 状況を集める</td><td>状況を集めて <code>mise.json</code> を書く</td><td><code>buildCycleBrief</code></td></tr>
-      <tr data-step="2"><td>3. order を受け取る</td><td><code>orders-next.json</code> があれば検証して反映する。必要ならスケジューラーを呼ぶ</td><td><code>prepareOrdersForCycle</code></td></tr>
-      <tr data-step="3"><td>4. 割り当てる</td><td>空いている枠を数え、始められる stage を選ぶ</td><td><code>planCycleSpawns</code></td></tr>
-      <tr data-step="4"><td>5. 起動する</td><td>worktree を作り、エージェントを動かす</td><td><code>spawnPlannedCandidates</code></td></tr>
-      <tr data-step="5"><td>6. 保存する</td><td>今の状態を、ディスクに書き出す</td><td><code>flushState</code></td></tr>
+      <tr><td>1. 片付ける</td><td><code>runCycleMaintenance</code></td><td>終わった作業と、済んだ取り込みを記録する。人の指示も、ここで実行する</td></tr>
+      <tr data-step="1"><td>2. 状況を集める</td><td><code>buildCycleBrief</code></td><td>状況を集めて <code>mise.json</code> を書く</td></tr>
+      <tr data-step="2"><td>3. order を受け取る</td><td><code>prepareOrdersForCycle</code></td><td><code>orders-next.json</code> があれば検証して反映する。必要ならスケジューラーを呼ぶ</td></tr>
+      <tr data-step="3"><td>4. 割り当てる</td><td><code>planCycleSpawns</code></td><td>空いている枠を数え、始められる stage を選ぶ</td></tr>
+      <tr data-step="4"><td>5. 起動する</td><td><code>spawnPlannedCandidates</code></td><td>worktree を作り、エージェントを動かす</td></tr>
+      <tr data-step="5"><td>6. 保存する</td><td><code>flushState</code></td><td>今の状態を、ディスクに書き出す</td></tr>
     </tbody>
   </table>
   <p class="key" data-step="6">エージェントの作業が終わるのは待たない。起動したら次へ進み、終わったものは次の周の「片付ける」で拾う。</p>
@@ -734,7 +734,7 @@ noodle event emit --session $NOODLE_SESSION_ID \
 ---
 
 <Board title="人からの指示：途中でも、向きを変えられる" src="loop/control.go#L238">
-  <table class="ramen-tight">
+  <table class="ramen-tight ramen-stack">
     <thead><tr><th>やりたいこと</th><th>指示</th><th>起きること</th></tr></thead>
     <tbody>
       <tr><td>できた変更を入れる</td><td><code>merge</code></td><td>マージキューに並ぶ</td></tr>
@@ -849,7 +849,7 @@ project, then exit.
 
 <Full class="ramen-open">
   <h2>始めるなら</h2>
-  <p style="--i: 1; top: 280px">小さく始めて、足りないものを足す</p>
+  <p style="--i: 1; --top: 280px">小さく始めて、足りないものを足す</p>
   <Bowl full />
 </Full>
 
