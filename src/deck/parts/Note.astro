@@ -1,0 +1,11 @@
+---
+/** Small print. */
+interface Props {
+  /** the click it appears on */
+  step?: number | string
+  style?: string
+}
+const { step, style } = Astro.props
+---
+
+<p class="note" data-step={step} style={style}><slot /></p>

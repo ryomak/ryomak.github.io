@@ -1,0 +1,706 @@
+/* Parts that only the pstack deck uses. They take their colors from the theme. */
+
+/* lists inside these parts have a look of their own */
+.slide .deck-page-body :is(.kit-lane, .kit-todo, .kit-log, .kit-open) li + li {
+  margin-top: 0;
+}
+.slide .deck-page-body :is(.kit-lane, .kit-todo, .kit-log) li::before {
+  content: none;
+}
+
+/* ------------------------------------------------------------------- recipe */
+.kit-recipe {
+  display: grid;
+  grid-template-columns: 440px 1fr;
+  gap: 30px;
+  height: 100%;
+}
+.kit-todo {
+  padding: 18px 22px;
+  border-radius: 14px;
+  background: var(--t-yellow);
+}
+.kit-todo > b {
+  display: block;
+  margin-bottom: 10px;
+  font-family: 'JetBrains Mono Variable', monospace;
+  font-size: 19px;
+}
+.slide .deck-page-body .kit-todo li {
+  display: grid;
+  grid-template-columns: 30px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 9px 10px;
+  border-radius: 10px;
+  font-size: 21px;
+  line-height: 1.35;
+  transition: background-color 0.3s;
+}
+.kit-todo li.is-now {
+  background: var(--milk);
+  font-weight: 800;
+}
+.kit-todo rect {
+  fill: var(--milk);
+  stroke: #b08a2a;
+  stroke-width: 2.5;
+}
+.kit-todo path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 4;
+  stroke-dasharray: 30;
+  stroke-dashoffset: 30;
+  transition: stroke-dashoffset 0.4s 0.1s;
+}
+.kit-todo .is-done rect {
+  fill: #23785f;
+  stroke: #23785f;
+}
+.kit-todo .is-done path {
+  stroke-dashoffset: 0;
+}
+.kit-who {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: fit-content;
+  margin-bottom: 12px;
+  padding: 3px 20px 3px 10px;
+  border-radius: 12px;
+  font-size: 21px;
+  font-weight: 800;
+}
+.is-main > .kit-who {
+  background: var(--main);
+}
+.is-sub > .kit-who {
+  background: var(--sub);
+}
+.slide .deck-page-body .kit-work h3 {
+  font-size: 27px;
+}
+.slide .deck-page-body .kit-work figure {
+  margin-top: 16px;
+}
+.kit-work figcaption {
+  margin-bottom: 6px;
+  color: var(--deck-muted);
+  font-size: 17px;
+  font-weight: 800;
+}
+.kit-work pre {
+  border-left: 10px solid var(--ketchup) !important;
+  white-space: pre-wrap !important;
+}
+.kit-work .is-ok pre {
+  border-left-color: #46b184 !important;
+}
+
+/* ------------------------------------------------------------------- router */
+.kit-router {
+  display: grid;
+  grid-template-columns: 500px 1fr;
+  gap: 28px;
+  height: 100%;
+}
+.kit-orders {
+  display: grid;
+  gap: 9px;
+}
+.kit-orders button {
+  padding: 8px 20px;
+  border: 0;
+  border-left: 10px solid transparent;
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 20px;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+.kit-orders button:hover {
+  background: #d6e1df;
+}
+.kit-orders button[aria-pressed='true'] {
+  border-left-color: var(--ketchup);
+  background: var(--t-yellow);
+  font-weight: 800;
+}
+:is(.kit-orders, .kit-rules) button:focus-visible {
+  outline: 4px solid var(--tile);
+  outline-offset: 2px;
+}
+.kit-open {
+  padding: 20px 28px;
+  border-radius: 14px;
+  background: var(--t-green);
+}
+.kit-open > b {
+  display: block;
+  font-family: var(--display);
+  font-size: 30px;
+  font-weight: 400 !important;
+}
+.slide .kit-open code {
+  padding: 0;
+  background: none;
+  font-size: 17px;
+}
+.slide .deck-page-body .kit-open p {
+  margin: 8px 0 12px;
+  font-weight: 800;
+}
+.slide .deck-page-body .kit-open ol {
+  counter-reset: n;
+}
+.slide .deck-page-body .kit-open li {
+  position: relative;
+  padding-left: 34px;
+  font-size: 20px;
+  counter-increment: n;
+}
+.kit-open li + li {
+  margin-top: 6px !important;
+}
+.kit-open li::before {
+  content: counter(n);
+  position: absolute;
+  left: 4px;
+  font-weight: 800;
+}
+
+/* -------------------------------------------------------------- word counts */
+.kit-bars {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 16px 22px;
+  align-items: center;
+  font-size: 21px;
+}
+.kit-bars > span {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.kit-bars i {
+  width: calc(var(--v) * 74%);
+  min-width: 6px;
+  height: 36px;
+  border-radius: 5px;
+  background: #b3c2be;
+}
+.kit-bars .is-read i {
+  background: var(--ketchup);
+}
+.slide.is-current .kit-bars i {
+  transform-origin: 0 50%;
+  animation: kit-grow 0.8s 0.35s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+@keyframes kit-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* ------------------------------------------------- a prompt, part by part */
+.kit-prompt {
+  padding: 22px 28px;
+  border-radius: 14px;
+  background: var(--ink);
+  color: #eef5f1;
+  font-family: 'JetBrains Mono Variable', 'M PLUS Rounded 1c', monospace;
+  font-size: 23px;
+  line-height: 1.95;
+}
+.kit-prompt em {
+  padding: 3px 6px;
+  border-radius: 6px;
+  font-style: normal;
+  background: linear-gradient(var(--potato) 0 0) 0 / 0% 100% no-repeat;
+  transition: background-size 0.5s, color 0.3s 0.1s;
+}
+.slide:not([data-current-step='0']) .kit-prompt .p1,
+.slide:not([data-current-step='0'], [data-current-step='1']) .kit-prompt .p2,
+.slide:not([data-current-step='0'], [data-current-step='1'], [data-current-step='2']) .kit-prompt .p3,
+.slide:not([data-current-step='0'], [data-current-step='1'], [data-current-step='2'], [data-current-step='3']) .kit-prompt .p4,
+.slide:not([data-current-step='0'], [data-current-step='1'], [data-current-step='2'], [data-current-step='3'], [data-current-step='4']) .kit-prompt .p5 {
+  background-size: 100% 100%;
+  color: var(--ink);
+}
+.kit-parts {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+  margin-top: 22px;
+}
+.kit-parts > div {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--t-yellow);
+}
+.kit-parts b {
+  display: block;
+  font-size: 21px;
+}
+.kit-parts span {
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+/* ------------------------------------------------------------ binary search */
+.kit-pipe {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 10px;
+}
+.kit-pipe span {
+  display: grid;
+  place-items: center;
+  height: 92px;
+  border-radius: 12px;
+  background: var(--t-yellow);
+  font-size: 22px;
+  font-weight: 800;
+  transition: background-color 0.4s, opacity 0.4s, scale 0.4s;
+}
+.slide:not([data-current-step='0']) .kit-pipe .c1,
+.slide:is([data-current-step='2'], [data-current-step='3'], [data-current-step='4']) .kit-pipe .c2,
+.slide:is([data-current-step='3'], [data-current-step='4']) .kit-pipe .c3 {
+  background: var(--card);
+  opacity: 0.5;
+  scale: 0.9;
+}
+.slide:is([data-current-step='3'], [data-current-step='4']) .kit-pipe .hit {
+  background: var(--ketchup);
+  color: #fff;
+}
+.kit-tests {
+  display: grid;
+  gap: 10px;
+  margin-top: 24px;
+}
+.kit-tests > div {
+  display: grid;
+  grid-template-columns: 300px 190px 1fr;
+  gap: 18px;
+  align-items: center;
+  padding: 10px 20px;
+  border-radius: 12px;
+  background: var(--card);
+  font-size: 21px;
+}
+.slide .kit-tests code {
+  background: none;
+  font-size: 21px;
+  font-weight: 800;
+}
+
+/* -------------------------------------------------------------------- arena */
+.kit-arena {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.kit-lane {
+  position: relative;
+  box-sizing: border-box;
+  height: 300px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  outline: 5px solid transparent;
+  background: var(--card);
+  transition: opacity 0.5s, outline-color 0.4s;
+}
+.kit-lane > b {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 22px;
+}
+.slide .kit-lane > code {
+  display: block;
+  margin: 2px 0 10px;
+  padding: 0;
+  background: none;
+  font-size: 17px;
+}
+.slide .deck-page-body .kit-lane li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 48px;
+  margin-top: 7px;
+  box-sizing: border-box;
+  padding: 0 16px;
+  border-radius: 9px;
+  background: var(--milk);
+  font-size: 20px;
+  font-weight: 800;
+  transition: opacity 0.4s, translate 0.5s cubic-bezier(0.2, 0.8, 0.3, 1), background-color 0.4s;
+}
+.kit-lane li:nth-child(2) {
+  transition-delay: 0.15s;
+}
+.kit-lane li:nth-child(3) {
+  transition-delay: 0.3s;
+}
+.is-s0 .kit-lane li {
+  opacity: 0;
+  translate: 0 22px;
+}
+.kit-lane li :is(i, em) {
+  font-style: normal;
+  transition: opacity 0.4s;
+}
+.kit-lane li em {
+  color: #a82c1a;
+  font-size: 18px;
+}
+.kit-arena:is(.is-s0, .is-s1) li i {
+  opacity: 0;
+}
+.slide .deck-page-body .kit-lane .is-graft {
+  background: var(--t-red);
+  animation: kit-graft 0.7s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+.kit-lane .is-graft:nth-child(3) {
+  --graft-from: 340px;
+}
+@keyframes kit-graft {
+  from {
+    translate: var(--graft-from, -340px) 0;
+  }
+}
+.slide .deck-page-body .kit-lane .is-given {
+  background: var(--t-red);
+}
+.kit-lane.is-base {
+  z-index: 1;
+}
+.kit-arena:is(.is-s3, .is-s4, .is-s5) .is-base {
+  outline-color: var(--ketchup);
+  background: var(--t-yellow);
+}
+.kit-arena:is(.is-s4, .is-s5) .kit-lane:not(.is-base) {
+  opacity: 0.55;
+}
+.kit-seal {
+  position: absolute;
+  right: 14px;
+  top: 16px;
+  padding: 7px 14px;
+  border: 5px solid var(--ketchup);
+  border-radius: 10px;
+  background: var(--milk);
+  color: var(--ketchup);
+  font-size: 23px;
+  font-style: normal;
+  font-weight: 800;
+  rotate: -9deg;
+  opacity: 0;
+}
+.is-s5 .kit-seal {
+  opacity: 1;
+  animation: kit-stamp 0.35s 0.2s cubic-bezier(0.3, 0, 0.2, 1) backwards;
+}
+@keyframes kit-stamp {
+  from {
+    opacity: 0;
+    scale: 2.2;
+  }
+}
+
+/* -------------------------------------------------------------- interrogate */
+.kit-finds {
+  display: grid;
+  gap: 11px;
+}
+.kit-finds > div {
+  display: grid;
+  grid-template-columns: 1fr 380px 120px;
+  gap: 20px;
+  align-items: center;
+  padding: 13px 22px;
+  border-radius: 12px;
+  background: var(--card);
+  font-size: 21px;
+  transition: opacity 0.5s, transform 0.5s, background-color 0.4s;
+}
+.kit-finds em {
+  font-size: 19px;
+  font-style: normal;
+}
+.kit-finds i {
+  padding: 3px 0;
+  border-radius: 8px;
+  background: var(--ketchup);
+  color: #fff;
+  font-size: 19px;
+  font-style: normal;
+  font-weight: 800;
+  text-align: center;
+}
+.kit-finds i.is-no {
+  background: #77867f;
+}
+.kit-finds :is(em, i) {
+  transition: opacity 0.4s;
+}
+.slide[data-current-step='0'] .kit-finds :is(em, i) {
+  opacity: 0;
+}
+.slide:is([data-current-step='2'], [data-current-step='3']) .kit-finds .is-drop {
+  opacity: 0.38;
+  transform: translateX(18px);
+}
+.slide:is([data-current-step='2'], [data-current-step='3']) .kit-finds .is-keep {
+  background: var(--t-yellow);
+}
+
+/* -------------------------------------------------------------------- steps */
+.kit-stairs {
+  display: grid;
+  gap: 9px;
+}
+.kit-stairs > div {
+  display: grid;
+  grid-template-columns: 44px 300px 1fr;
+  align-items: center;
+  width: calc(64% + var(--i) * 9%);
+  box-sizing: border-box;
+  padding: 11px 20px;
+  border-radius: 12px;
+  background: color-mix(in oklab, #8fcfaa calc(var(--i) * 25%), var(--card));
+  font-size: 21px;
+}
+.kit-stairs b {
+  font-size: 23px;
+}
+
+/* -------------------------------------------------------------------- night */
+.kit-night {
+  display: grid;
+  grid-template-columns: 540px 1fr;
+  gap: 44px;
+  align-items: center;
+}
+.kit-ring {
+  position: relative;
+  height: 352px;
+}
+.kit-ring::before {
+  content: '';
+  position: absolute;
+  inset: 30px 90px;
+  border: 5px dashed #b3c2be;
+  border-radius: 50%;
+}
+.slide .deck-page-body .kit-ring span {
+  position: absolute;
+  padding: 9px 18px;
+  translate: -50% -50%;
+  border-radius: 12px;
+  background: var(--card);
+  font-size: 20px;
+  font-weight: 800;
+  white-space: nowrap;
+  transition: background-color 0.2s, scale 0.2s;
+}
+.slide .deck-page-body .kit-ring .is-now {
+  background: var(--potato);
+  scale: 1.1;
+}
+.kit-ring > div {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  justify-items: center;
+  translate: -50% -50%;
+}
+.kit-ring small {
+  font-size: 18px;
+}
+.kit-ring div b {
+  font-family: var(--display);
+  font-size: 64px;
+  font-weight: 400;
+  line-height: 1.15;
+}
+.kit-ring em {
+  color: var(--ketchup);
+  font-size: 19px;
+  font-style: normal;
+  font-weight: 800;
+}
+.kit-log {
+  display: grid;
+  gap: 7px;
+  align-content: start;
+  height: 352px;
+}
+.slide .deck-page-body .kit-log li {
+  display: flex;
+  gap: 18px;
+  height: 42px;
+  box-sizing: border-box;
+  padding: 4px 18px;
+  border-radius: 10px;
+  background: var(--t-green);
+  font-size: 20px;
+  font-weight: 800;
+  animation: deck-say 0.3s ease-out;
+}
+.slide .deck-page-body .kit-log .is-thrown {
+  background: var(--t-red);
+}
+.kit-log span {
+  color: var(--deck-muted);
+}
+
+/* -------------------------------------------------------------------- rules */
+.kit-rules {
+  display: grid;
+  gap: 11px;
+}
+.kit-rules-row {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  align-items: center;
+}
+.kit-rules-row > b {
+  font-size: 20px;
+}
+.kit-rules-row > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.kit-rules button {
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--t-yellow);
+  color: var(--ink);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: translate 0.2s;
+}
+.kit-rules button:hover {
+  translate: 0 -2px;
+}
+.kit-rules button[aria-pressed='true'] {
+  background: var(--ketchup);
+  color: #fff;
+}
+.slide .deck-page-body .kit-rules p {
+  margin-top: 5px;
+  padding: 13px 22px;
+  border-radius: 12px;
+  background: var(--t-green);
+  animation: deck-say 0.3s ease-out;
+}
+.kit-rules p b {
+  display: block;
+}
+
+/* who does the step */
+.kit-actor {
+  padding: 2px 10px;
+  border-radius: 7px;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 800;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.kit-actor.is-main {
+  background: var(--main);
+}
+.kit-actor.is-sub {
+  background: var(--sub);
+}
+.kit-work,
+.kit-open {
+  animation: deck-say 0.35s ease-out;
+}
+
+/* ------------------------------------------------------------ upright phone */
+@media screen and (max-width: 768px) and (orientation: portrait) {
+  .slide :is(.kit-recipe, .kit-router, .kit-night) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    height: auto;
+  }
+  .kit-arena {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .kit-lane {
+    height: auto;
+    padding-block: 12px;
+  }
+  .kit-lane .is-graft,
+  .kit-lane .is-graft:nth-child(3) {
+    --graft-from: 0;
+  }
+  .kit-finds > div {
+    grid-template-columns: minmax(0, 1fr) 110px;
+    gap: 4px 14px;
+  }
+  .slide .deck-page-body .kit-finds .is-drop {
+    transform: none;
+  }
+  .kit-finds em {
+    grid-row: 2;
+    grid-column: 1;
+  }
+  .kit-finds i {
+    grid-row: 1 / 3;
+    grid-column: 2;
+  }
+  .kit-stairs > div {
+    grid-template-columns: 34px 1fr;
+    width: calc(76% + var(--i) * 6%);
+  }
+  .kit-stairs span:last-child {
+    grid-column: 2;
+  }
+  .kit-tests > div {
+    grid-template-columns: 1fr auto;
+    gap: 2px 14px;
+  }
+  .kit-tests span {
+    grid-column: 1 / 3;
+  }
+  .kit-pipe {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .kit-parts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .kit-rules-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .kit-bars {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .kit-bars > span {
+    margin-bottom: 10px;
+  }
+  .kit-log {
+    height: auto;
+    min-height: 352px;
+  }
+}

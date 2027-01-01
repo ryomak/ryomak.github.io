@@ -1,0 +1,29 @@
+.deck-theme-sunset {
+  --deck-bg: #241a20;
+  --deck-ink: #fff1e8;
+  --deck-muted: #c6a8a1;
+  --deck-line: rgba(255, 241, 232, 0.2);
+  --deck-accent: #ff8f70;
+  --deck-warm: #76e4d4;
+  --deck-panel: rgba(39, 27, 32, 0.88);
+  --deck-code-bg: #31232a;
+  --deck-strong: #ffffff;
+  --deck-shadow: rgba(0, 0, 0, 0.36);
+  --deck-wash-1: rgba(255, 143, 112, 0.13);
+  --deck-wash-2: rgba(118, 228, 212, 0.07);
+}
+.deck-theme-sunset .slide {
+  background:
+    radial-gradient(circle at 80% 22%, rgba(255, 143, 112, 0.2), transparent 24%),
+    radial-gradient(circle at 15% 80%, rgba(118, 228, 212, 0.12), transparent 30%),
+    linear-gradient(155deg, rgba(255, 241, 232, 0.06), transparent 46%);
+}
+.deck-theme-sunset .slide h1,
+.deck-theme-sunset .slide h2 {
+  color: var(--deck-strong);
+}
+.deck-theme-sunset .slide .metric,
+.deck-theme-sunset .slide .card,
+.deck-theme-sunset .slide .node {
+  border-radius: 18px;
+}

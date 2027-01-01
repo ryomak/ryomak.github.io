@@ -1,0 +1,749 @@
+/* What every deck made of <Page> and the other parts shares. A theme sets the
+   custom properties below and adds its own decoration in its theme.css.
+   Coordinates are those of the 1280x720 stage. */
+
+.deck-body {
+  /* colors */
+  --ink: var(--deck-ink);
+  --page-bg: transparent;
+  --rule: var(--deck-line);
+  --card: var(--deck-panel);
+  --code-bg: var(--deck-code-bg);
+  --key-bg: var(--deck-accent);
+  --key-ink: var(--deck-bg);
+  --now: var(--deck-accent);
+  --t-yellow: color-mix(in oklab, #f4c44e 26%, var(--paper, var(--deck-bg)));
+  --t-green: color-mix(in oklab, #58b98a 26%, var(--paper, var(--deck-bg)));
+  --t-red: color-mix(in oklab, #e8705a 26%, var(--paper, var(--deck-bg)));
+  --t-blue: color-mix(in oklab, #5aa5d6 26%, var(--paper, var(--deck-bg)));
+  --t-gray: color-mix(in oklab, #8f97a8 26%, var(--paper, var(--deck-bg)));
+  /* who does the work */
+  --main: #f5927d;
+  --sub: #82d0a3;
+  --main-bg: color-mix(in oklab, var(--main) 22%, var(--paper, var(--deck-bg)));
+  --sub-bg: color-mix(in oklab, var(--sub) 22%, var(--paper, var(--deck-bg)));
+  /* type */
+  --display: inherit;
+  --bold: 700;
+  --title-weight: 400;
+  --code: 18px;
+  /* shape */
+  --page-inset: 88px 36px 52px;
+  --phone-inset: 130px 24px 132px;
+  --page-radius: 0;
+  --body-inset: 98px 40px 26px;
+  --title: 34px;
+  --title-top: 28px;
+  --radius: 12px;
+  --gap: 24px;
+  --node-radius: 14px;
+}
+
+/* ------------------------------------------------- a theme with its scenery */
+.has-scenery .deck-stage {
+  background: none;
+}
+/* deck.ts sets the scale inline; until then the stage would flash at full size */
+@media screen and (scripting: enabled) {
+  .has-scenery .deck-stage:not([style]) {
+    opacity: 0;
+  }
+}
+.deck-slides {
+  position: absolute;
+  inset: 0;
+}
+.has-scenery .deck-ui {
+  --deck-muted: #fff;
+  --deck-ink: #fff;
+  opacity: 1;
+}
+.has-scenery .deck-title {
+  visibility: hidden;
+}
+.has-scenery :is(.deck-tool, .deck-nav) {
+  border-color: transparent;
+  background: var(--ui);
+  box-shadow: none;
+  color: #fff;
+}
+.has-scenery .deck-nav {
+  background: var(--ui-nav, var(--ui));
+}
+.has-scenery :is(.deck-clock, .deck-count, .deck-home) {
+  padding: 0.4rem 0.7rem;
+  border-radius: 6px;
+  background: var(--ui);
+  color: #fff;
+  white-space: nowrap;
+}
+.has-scenery .deck-progress {
+  background: none;
+}
+.has-scenery .slide {
+  padding: 0;
+  background: none;
+  transform: none;
+  transition: opacity 0.22s, visibility 0.22s;
+}
+.has-scenery .slide.is-current {
+  transition: opacity 0.1s 0.1s, visibility 0s 0.1s;
+}
+.has-scenery .slide::after {
+  content: none;
+}
+
+/* ------------------------------------------------------------ track, actors */
+.deck-track {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 16px;
+  display: flex;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  translate: -50% 0;
+  transition: opacity 0.3s;
+}
+.is-cover .deck-track {
+  opacity: 0;
+}
+.deck-track li {
+  box-sizing: border-box;
+  padding: 3px 14px;
+  border-radius: 8px;
+  color: var(--deck-muted);
+  font-size: 17px;
+  line-height: 26px;
+  white-space: nowrap;
+}
+.deck-track .is-lit {
+  background: var(--now);
+  color: var(--deck-bg);
+  font-weight: var(--bold);
+}
+/* tabs on the page: the main agent or a subagent, whichever works now */
+.deck-actors {
+  position: absolute;
+  z-index: 3;
+  left: 36px;
+  top: 50px;
+  display: none;
+  gap: 4px;
+}
+.deck-stage:is([data-acting='main'], [data-acting='sub'], [data-acting='main,sub']) .deck-actors {
+  display: flex;
+}
+.deck-actors span {
+  box-sizing: border-box;
+  height: 38px;
+  padding: 0 10px;
+  border-radius: 9px 9px 0 0;
+  background: #b9cbc4;
+  color: #20302b;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 38px;
+  white-space: nowrap;
+  opacity: 0.45;
+  transition: opacity 0.3s, background-color 0.3s;
+}
+.deck-actors .is-acting {
+  opacity: 1;
+}
+.deck-actors .is-acting[data-actor='main'] {
+  background: var(--main);
+}
+.deck-actors .is-acting[data-actor='sub'] {
+  background: var(--sub);
+}
+
+/* --------------------------------------------------------------------- page */
+.slide :is(.deck-page, .deck-cover) :is(h1, h2, h3, p, li, ul, ol, dl, dd, figure, pre) {
+  margin: 0;
+  padding: 0;
+  letter-spacing: 0;
+}
+.slide :is(.deck-page, .deck-cover) :is(ul, ol) {
+  list-style: none;
+}
+.slide :is(.deck-page, .deck-cover) :is(b, strong) {
+  color: inherit;
+  font-weight: var(--bold);
+}
+.deck-sheet {
+  position: absolute;
+  inset: var(--page-inset);
+  border-radius: var(--page-radius);
+  background: var(--page-bg);
+  color: var(--ink);
+}
+.slide .deck-sheet > h2 {
+  position: absolute;
+  left: 40px;
+  top: var(--title-top);
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: var(--title);
+  font-weight: var(--title-weight);
+  line-height: 1.35;
+}
+.deck-tag {
+  margin-right: 16px;
+  padding: 4px 14px;
+  border-radius: 10px;
+  background: var(--now);
+  color: #fff;
+  font-size: 20px;
+  vertical-align: 4px;
+}
+.deck-page .deck-sec {
+  position: absolute;
+  right: 40px;
+  top: 38px;
+  color: var(--deck-muted);
+  font-size: 16px;
+}
+.deck-page a.deck-sec {
+  font-family: 'JetBrains Mono Variable', monospace;
+  font-size: 15px;
+}
+.deck-page-body {
+  position: absolute;
+  inset: var(--body-inset);
+}
+.deck-fit {
+  height: 100%;
+}
+.slide .deck-page-body :is(p, li, td, th) {
+  font-size: 22px;
+  line-height: 1.55;
+}
+.slide .deck-fit > p + p {
+  margin-top: 10px;
+}
+.slide .deck-page-body h3 {
+  margin-bottom: 6px;
+  color: var(--ink);
+  font-size: 24px;
+  font-weight: var(--bold);
+  line-height: 1.4;
+}
+.slide .deck-page-body li {
+  position: relative;
+  padding-left: 26px;
+}
+.slide .deck-page-body li + li {
+  margin-top: 10px;
+}
+/* the mark of a list; a theme gives it its shape */
+.deck-page-body ul > li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.5em;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--now);
+}
+.slide .deck-page-body .note {
+  margin-top: 14px;
+  color: var(--deck-muted);
+  font-size: 18px;
+}
+.slide .deck-page-body .key {
+  margin-top: 20px;
+  padding: 12px 22px;
+  border-radius: var(--radius);
+  background: var(--key-bg);
+  color: var(--key-ink);
+  font-weight: var(--bold);
+}
+.deck-page-body code {
+  background: var(--deck-code-bg);
+  color: inherit;
+}
+.deck-page-body :is(.key, pre) code {
+  background: none;
+}
+.slide .deck-page-body pre {
+  max-height: none !important;
+  padding: 16px 22px !important;
+  border: 0 !important;
+  border-radius: var(--radius) !important;
+  background: var(--code-bg) !important;
+  box-shadow: none !important;
+  font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
+  font-size: var(--code) !important;
+  line-height: 1.6 !important;
+}
+.slide .deck-page-body pre + pre {
+  margin-top: 10px;
+}
+
+/* text beside code, a little smaller, with a bold first line */
+.slide .deck-page-body .notes li {
+  font-size: 20px;
+  line-height: 1.5;
+}
+.notes b {
+  display: block;
+}
+/* for a slide with a lot on it */
+.slide .deck-page-body .small :is(p, li) {
+  font-size: 20px;
+}
+.tight {
+  --cell: 6px 14px;
+}
+.slide .deck-page-body .tight td {
+  font-size: 19px;
+}
+.slide .deck-page-body .dense pre {
+  font-size: 17px !important;
+  line-height: 1.42 !important;
+}
+.slide .deck-page-body .wrap pre,
+.slide .deck-page-body .wrap pre code {
+  white-space: pre-wrap !important;
+}
+
+/* ----------------------------------------------------------- columns, cards */
+.deck-cols {
+  display: grid;
+  grid-template-columns: var(--cols);
+  gap: var(--gap);
+}
+.deck-card {
+  padding: 18px 24px 20px;
+  border-radius: var(--radius);
+  background: var(--card);
+  font-size: 22px;
+  line-height: 1.55;
+}
+.is-yellow {
+  --tone: var(--t-yellow);
+}
+.is-green {
+  --tone: var(--t-green);
+}
+.is-red {
+  --tone: var(--t-red);
+}
+.is-blue {
+  --tone: var(--t-blue);
+}
+.is-gray {
+  --tone: var(--t-gray);
+}
+:is(.deck-card, .deck-zone, .deck-node):is(.is-yellow, .is-green, .is-red, .is-blue, .is-gray) {
+  background: var(--tone);
+}
+
+/* ------------------------------------------------------------------- tables */
+.slide .deck-page-body table {
+  display: table;
+  width: 100%;
+  margin: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  border-collapse: collapse;
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+}
+.slide .deck-page-body thead {
+  background: none;
+}
+.slide .deck-page-body :is(th, td) {
+  padding: var(--cell, 9px 14px);
+  border: 0;
+  border-bottom: 2px solid var(--rule);
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  vertical-align: middle;
+}
+.slide .deck-page-body th {
+  color: var(--deck-muted);
+  font-size: 18px;
+  font-weight: var(--bold);
+}
+.slide .deck-page-body td:first-child {
+  font-weight: var(--bold);
+  white-space: nowrap;
+}
+.slide.is-current .deck-page-body tr[data-step]:not(.is-off) td {
+  animation: deck-lit 1.1s ease-out;
+}
+@keyframes deck-lit {
+  from {
+    background-color: var(--t-yellow);
+  }
+}
+
+/* -------------------------------------------------- cover and chapter slides */
+.slide .deck-cover :is(h1, h2) {
+  position: absolute;
+  left: 84px;
+  top: 150px;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 74px;
+  font-weight: 400;
+  line-height: 1.28;
+}
+.slide .deck-cover p {
+  position: absolute;
+  left: 88px;
+  top: var(--top, 372px);
+  font-size: 27px;
+  font-weight: var(--bold);
+  line-height: 1.6;
+}
+.slide .deck-cover .date {
+  top: 96px;
+  font-size: 22px;
+}
+.slide .deck-cover .links {
+  position: absolute;
+  left: 88px;
+  top: var(--top, 390px);
+  display: grid;
+  gap: 10px;
+}
+.links a {
+  padding: 10px 22px;
+  border-radius: var(--radius);
+  background: var(--key-bg);
+  color: var(--key-ink) !important;
+  font-size: 21px;
+  font-weight: var(--bold);
+  text-decoration: none !important;
+}
+.slide.is-current .deck-cover :is(h1, h2, p, .links) {
+  animation: deck-in 0.6s calc(0.1s + var(--i, 0) * 0.12s) cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+}
+@keyframes deck-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+/* --------------------------------------------------------------------- flow */
+.deck-board {
+  position: relative;
+}
+.deck-board > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.deck-board > svg path {
+  fill: none;
+  stroke-linecap: round;
+}
+.deck-link {
+  stroke: var(--rule);
+  stroke-width: 4;
+}
+/* the way the packet came; a theme may draw it */
+.deck-trail {
+  display: none;
+}
+.deck-zone {
+  position: absolute;
+  box-sizing: border-box;
+  padding: 8px 16px;
+  border-radius: var(--node-radius);
+}
+.deck-zone b {
+  font-size: 18px;
+}
+.deck-zone:is(.is-main, .is-sub) {
+  border: 3px solid var(--main);
+  background: var(--main-bg);
+}
+.deck-zone.is-sub {
+  border-color: var(--sub);
+  background: var(--sub-bg);
+}
+.deck-node {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  border: 3px solid transparent;
+  border-radius: var(--node-radius);
+  background: var(--card);
+  text-align: center;
+  transition: border-color 0.3s, outline-color 0.3s, opacity 0.35s, scale 0.35s;
+}
+.deck-node b {
+  display: block;
+  font-size: 22px;
+  line-height: 1.3;
+}
+.deck-node.is-mono b {
+  font-family: 'JetBrains Mono Variable', monospace;
+  font-size: 19px;
+}
+.deck-node small {
+  display: block;
+  font-size: 17px;
+  line-height: 1.35;
+}
+.deck-node.is-now {
+  border-color: var(--now);
+  scale: 1.04;
+}
+.deck-node.is-later {
+  opacity: 0;
+  scale: 0.85;
+}
+.deck-node.is-out {
+  opacity: 0.5;
+}
+.deck-node.is-out b {
+  text-decoration: line-through 4px var(--now);
+}
+.deck-packet {
+  position: absolute;
+  z-index: 2;
+}
+.deck-packet span {
+  position: absolute;
+  padding: 4px 16px;
+  translate: -50% -50%;
+  border-radius: 8px;
+  background: var(--now);
+  color: #fff;
+  font-size: 18px;
+  font-weight: var(--bold);
+  line-height: 1.45;
+  white-space: nowrap;
+}
+.slide .deck-say {
+  display: grid;
+  grid-template-columns: 58px 1fr max-content;
+  align-items: start;
+  margin-top: 26px;
+}
+.deck-say i {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--now);
+  color: #fff;
+  font-family: var(--display);
+  font-size: 22px;
+  font-style: normal;
+}
+.deck-say b {
+  display: block;
+  font-size: 27px;
+  line-height: 1.55;
+}
+.slide .deck-say span {
+  font-size: 22px;
+}
+.deck-say small {
+  color: var(--deck-muted);
+  font-size: 18px;
+  line-height: 44px;
+}
+.slide.is-current .deck-say p {
+  animation: deck-say 0.35s ease-out;
+}
+@keyframes deck-say {
+  from {
+    opacity: 0;
+    translate: 14px 0;
+  }
+}
+
+/* ----------------------------------------------- overview, print, less motion */
+.deck.is-overview :is(.deck-scenery, .deck-track, .deck-actors) {
+  display: none;
+}
+.deck.is-overview .deck-slides {
+  display: contents;
+}
+.has-scenery .deck.is-overview .slide {
+  border: 0;
+  background: var(--deck-bg);
+  transform: scale(0.25);
+  transition: none;
+}
+
+/* An upright phone gets a stage of its own: 720 wide, and as tall as the
+   screen. Columns become one, diagrams turn (Flow.tsx), and stage.ts makes the
+   text as large as the page allows. */
+@media screen and (max-width: 768px) and (orientation: portrait) {
+  .has-scenery.deck-body {
+    background: var(--deck-bg);
+  }
+  .deck-body:has(.deck-page) .deck-stage {
+    --deck-w: 720px;
+    --deck-h: calc(720px * max(var(--deck-tall, 1.9), 1.6));
+  }
+  .deck-body:has(.deck-page) .deck.is-overview .slide {
+    transform: scale(0.23);
+    margin: 0 calc(var(--deck-w) * -0.77) calc(var(--deck-h) * -0.77) 0;
+  }
+  .has-scenery .deck-ui {
+    gap: 0.3rem;
+    padding-inline: 0.5rem;
+  }
+  .has-scenery .deck-nav {
+    flex: 0 0 2.15rem;
+  }
+  .has-scenery .deck-count {
+    padding-inline: 0.4rem;
+  }
+  .deck-track {
+    gap: 8px;
+  }
+  .deck-actors {
+    left: 24px;
+    top: 92px;
+  }
+  .deck-actors span {
+    padding-inline: 16px;
+    font-size: 20px;
+  }
+  .deck-sheet {
+    inset: var(--phone-inset);
+    display: flex;
+    flex-direction: column;
+  }
+  .slide .deck-sheet > h2 {
+    position: static;
+    padding: 30px 28px 0;
+    font-size: 36px;
+    text-wrap: balance;
+  }
+  .deck-page :is(.deck-sec, a.deck-sec) {
+    position: static;
+    padding: 4px 28px 0;
+    font-size: 20px;
+  }
+  .deck-page-body {
+    position: relative;
+    inset: auto;
+    flex: 1;
+    min-height: 0;
+    margin: 20px 16px 30px;
+  }
+  .deck-fit {
+    height: auto;
+  }
+  /* break lines between phrases, where the browser can */
+  .deck-page :is(h2, h3, p, li, td) {
+    word-break: auto-phrase;
+  }
+  .deck-cols {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px !important;
+  }
+  .slide .deck-page-body :is(td, td:first-child) {
+    white-space: normal;
+  }
+  .slide .deck-page-body :is(th, td) {
+    padding-inline: 8px;
+  }
+  .deck-page-body td code {
+    overflow-wrap: break-word;
+    font-size: 17px;
+    white-space: normal;
+  }
+  .slide .deck-page-body pre,
+  .slide .deck-page-body pre code {
+    white-space: pre-wrap !important;
+  }
+  /* three columns become two lines */
+  .stack thead {
+    display: none !important;
+  }
+  .stack tr {
+    display: grid;
+    grid-template-columns: 1fr max-content;
+    align-items: center;
+    padding: 7px 0;
+    border-bottom: 2px solid var(--rule);
+  }
+  .slide .deck-page-body .stack td {
+    padding-block: 1px;
+    border: 0;
+  }
+  .stack td:last-child {
+    grid-column: 1 / 3;
+  }
+  .deck-board.is-upright {
+    margin-inline: auto;
+  }
+  .is-upright .deck-node {
+    padding-inline: 4px;
+  }
+  .is-upright .deck-node b {
+    font-size: 20px;
+  }
+  .is-upright .deck-node small {
+    line-height: 1.2;
+  }
+  .slide .deck-cover :is(h1, h2) {
+    left: 48px;
+  }
+  .slide .deck-cover :is(p, .links) {
+    left: 52px;
+  }
+}
+/* On its side, a phone has room beside the stage: keep the controls off the slide. */
+@media screen and (max-height: 500px) and (min-aspect-ratio: 2 / 1) {
+  .has-scenery .deck-ui {
+    inset: 0 0 0 auto;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: 5px;
+    padding: 0 8px;
+  }
+  .has-scenery :is(.deck-clock, .deck-tool[data-deck-help-toggle]) {
+    display: none;
+  }
+}
+@media print {
+  .deck-scenery,
+  .deck-stage :is(.deck-track, .deck-actors) {
+    display: none !important;
+  }
+  .deck-slides {
+    position: static;
+  }
+  .has-scenery .slide {
+    background: var(--deck-bg) !important;
+    transition: none;
+  }
+  .has-scenery .slide,
+  .has-scenery .slide * {
+    animation: none !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .has-scenery *,
+  .has-scenery *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}

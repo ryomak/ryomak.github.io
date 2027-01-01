@@ -1,0 +1,30 @@
+.deck-theme-studio {
+  --deck-bg: #111318;
+  --deck-ink: #f0f3f6;
+  --deck-muted: #9aa3ad;
+  --deck-line: rgba(240, 243, 246, 0.2);
+  --deck-accent: #ff4d8d;
+  --deck-warm: #6ee7b7;
+  --deck-panel: rgba(19, 22, 29, 0.88);
+  --deck-code-bg: #1c2028;
+  --deck-strong: #ffffff;
+  --deck-shadow: rgba(0, 0, 0, 0.38);
+  --deck-wash-1: rgba(255, 77, 141, 0.14);
+  --deck-wash-2: rgba(110, 231, 183, 0.08);
+}
+.deck-theme-studio .slide {
+  background:
+    linear-gradient(90deg, var(--deck-accent) 0 12px, transparent 12px),
+    radial-gradient(circle at 80% 20%, var(--deck-wash-1), transparent 28%),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.06), transparent 48%);
+}
+.deck-theme-studio .slide h1,
+.deck-theme-studio .slide h2 {
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.deck-theme-studio .slide .metric,
+.deck-theme-studio .slide .card,
+.deck-theme-studio .slide .node {
+  border-left: 8px solid var(--deck-accent);
+}

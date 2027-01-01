@@ -1,0 +1,16 @@
+---
+/** Columns. On an upright phone they become one. */
+interface Props {
+  /** how many, when not 2 */
+  n?: number
+  /** their widths instead, such as "1fr 440px" */
+  widths?: string
+  step?: number | string
+  class?: string
+  style?: string
+}
+const { n = 2, widths, step, class: className, style } = Astro.props
+const columns = widths ?? `repeat(${n}, minmax(0, 1fr))`
+---
+
+<div class:list={['deck-cols', className]} style={`--cols:${columns};${style ?? ''}`} data-step={step}><slot /></div>

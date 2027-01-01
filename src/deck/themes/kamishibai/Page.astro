@@ -1,0 +1,28 @@
+---
+/** A cut-paper band with the title, and a calm sheet to write on. `dark` is a night sheet, for diagrams. */
+import type { ComponentProps } from 'astro/types'
+import Base from '../../parts/Page.astro'
+import { edge, forest, hill } from './cut'
+
+interface Props extends ComponentProps<typeof Base> {
+  /** color of the band */
+  tone?: 'green' | 'navy' | 'red' | 'brown'
+}
+const { title, dark } = Astro.props
+
+const seed = title.length * 7
+const band = edge(146, 4, seed)
+let lip = 'M-20 -20H1300'
+for (let x = 1300; x >= -20; x -= 20) lip += `L${x} ${band(x).toFixed(1)}`
+const back = edge(644, 9, seed + 1)
+const [far, near] = dark ? ['#26405a', '#1a2e40'] : ['#e4d5b6', '#d6c49f']
+---
+
+<Base {...Astro.props}>
+  <div class="kami-scene" slot="back" aria-hidden="true">
+    <svg class="kami-sheet kami-rise-up" style="--i:0" viewBox="0 0 1280 720"><path d={hill(644, 9, seed + 1) + forest(back, 17, 64, seed)} fill={far} /></svg>
+    <svg class="kami-sheet kami-rise-up" style="--i:1" viewBox="0 0 1280 720"><path d={hill(660, 6, seed + 3)} fill={near} /></svg>
+    <svg class="kami-sheet kami-band" viewBox="0 0 1280 720"><path d={`${lip}Z`} /></svg>
+  </div>
+  <slot />
+</Base>

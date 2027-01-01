@@ -1,0 +1,29 @@
+---
+/** A swimlane: one box per row, joined in order by a thread. `at` is the click it appears on. */
+interface Props {
+  lanes: string[]
+  steps: { lane: number; text: string; at?: number }[]
+}
+const { lanes, steps } = Astro.props
+const W = 1024
+const TOP = 58
+const row = (452 - TOP) / steps.length
+const lane = W / lanes.length
+const x = (i: number) => lane * (i + 0.5)
+const y = (i: number) => TOP + row * (i + 0.5)
+---
+
+<div class="kami-lanes">
+  <svg viewBox={`0 0 ${W} 452`} aria-hidden="true">
+    {lanes.map((_, i) => <path d={`M${x(i)} 44V452`} stroke="#5d7a92" stroke-width="2" stroke-dasharray="3 9" />)}
+  </svg>
+  {steps.slice(1).map((step, i) => (
+    <svg class="kami-thread" data-step={step.at || undefined} viewBox={`0 0 ${W} 452`} aria-hidden="true">
+      <path d={`M${x(steps[i].lane)} ${y(i)}C${x(steps[i].lane)} ${y(i + 1)} ${x(steps[i].lane)} ${y(i + 1)} ${x(step.lane)} ${y(i + 1)}`} pathLength="1" />
+    </svg>
+  ))}
+  {lanes.map((name, i) => <b class="kami-lane" style={`left:${lane * i + 6}px;width:${lane - 12}px`}>{name}</b>)}
+  {steps.map((step, i) => (
+    <p class="kami-step" data-step={step.at || undefined} data-lane={lanes[step.lane]} style={`--lane:${step.lane};left:${x(step.lane)}px;top:${y(i)}px`}><i>{i + 1}</i>{step.text}</p>
+  ))}
+</div>

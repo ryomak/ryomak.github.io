@@ -6,23 +6,21 @@ description: カード決済をエージェントに任せるしくみを、EMVC
 theme: kamishibai
 slides: true
 ---
-import Scene from '@components/deck/kamishibai/Scene.astro'
-import Sheet from '@components/deck/kamishibai/Sheet.astro'
-import Lanes from '@components/deck/kamishibai/Lanes.astro'
-import Phone from '@components/deck/kamishibai/Phone.astro'
-import ConstraintLab from '@components/deck/kamishibai/ConstraintLab.tsx'
+import ConstraintLab from '@components/decks/emv-agentic-commerce/ConstraintLab.tsx'
+import Lanes from '@components/decks/emv-agentic-commerce/Lanes.astro'
+import Phone from '@components/decks/emv-agentic-commerce/Phone.astro'
 
-<Full class="kami-cover">
+<Cover>
   <Scene moon={[640, 318, 252]} />
   <h1>EMV<br />Agentic<br />Payments</h1>
   <p class="kami-foot">EMVCo の発表と、公開仕様 Verifiable Intent を読む<small>2026.12.25</small></p>
-</Full>
+</Cover>
 
 ---
 
-<Sheet title="先に、言葉をそろえる">
+<Page title="先に、言葉をそろえる">
 
-<div class="kami-tight">
+<div class="tight">
 
 | 言葉 | 意味 |
 | --- | --- |
@@ -37,11 +35,11 @@ import ConstraintLab from '@components/deck/kamishibai/ConstraintLab.tsx'
 
 </div>
 
-</Sheet>
+</Page>
 
 ---
 
-<Sheet title="この資料の読み方">
+<Page title="この資料の読み方">
 
 | | EMVCo の枠組み | Verifiable Intent（VI） |
 | --- | --- | --- |
@@ -51,13 +49,13 @@ import ConstraintLab from '@components/deck/kamishibai/ConstraintLab.tsx'
 | この資料の出典 | EMVCo の発表、解説記事 | GitHub の公開仕様 |
 | 成熟度 | ドラフト。500 件超の意見を検討中 | ドラフト。2026.2.18 付 |
 
-<p class="key">EMVCo のドラフト本文は引用していません。細かいデータ構造は、すべて VI の公開仕様の話です。</p>
+<Key>EMVCo のドラフト本文は引用していません。細かいデータ構造は、すべて VI の公開仕様の話です。</Key>
 
-</Sheet>
+</Page>
 
 ---
 
-<Sheet title="ここまでの経過" sec="EMVCo / FIDO">
+<Page title="ここまでの経過" sec="EMVCo / FIDO">
 
 | 日付 | できごと |
 | --- | --- |
@@ -68,48 +66,48 @@ import ConstraintLab from '@components/deck/kamishibai/ConstraintLab.tsx'
 | 2026.11.10 | 数百件の意見を受け、専門の作業部会（Task Force）が対応すると報告 |
 | 2026.12.16 | 意見は 500 件を超え、まだ検討中。次は技術面の枠組み（Technical Framework）を **2027 年前半**に出す目標 |
 
-<p class="note">意見の主な論点は、エージェントの識別、Intent と支払いの結びつけ、支払い後に要る証拠の 3 つでした。</p>
+<Note>意見の主な論点は、エージェントの識別、Intent と支払いの結びつけ、支払い後に要る証拠の 3 つでした。</Note>
 
-</Sheet>
+</Page>
 
 ---
 
-<Sheet title="エージェントが買うと、何が変わるか" sec="EMVCo 2026.9.1" tone="navy">
-  <div class="kami-cols" style="--n: 3">
-    <div class="kami-paper"><h3>本人がいない</h3><p>支払いの瞬間に、本人が画面の前にいるとは限りません。その場の確認を、承認の証拠にできなくなります。</p></div>
-    <div class="kami-paper" style="--i: 1"><h3>承認が長く続く</h3><p>くり返しの購入や累計の予算では、1 度の委任が、時間をまたいで何度も使われます。</p></div>
-    <div class="kami-paper" style="--i: 2"><h3>方式が分かれる</h3><p>エージェント向けのプロトコルが次々に出ています。読み方がそろわないと、参加者の間で話が通じません。</p></div>
-  </div>
+<Page title="エージェントが買うと、何が変わるか" sec="EMVCo 2026.9.1" tone="navy">
+  <Cols n={3}>
+    <Card title="本人がいない"><p>支払いの瞬間に、本人が画面の前にいるとは限りません。その場の確認を、承認の証拠にできなくなります。</p></Card>
+    <Card title="承認が長く続く" style="--i: 1"><p>くり返しの購入や累計の予算では、1 度の委任が、時間をまたいで何度も使われます。</p></Card>
+    <Card title="方式が分かれる" style="--i: 2"><p>エージェント向けのプロトコルが次々に出ています。読み方がそろわないと、参加者の間で話が通じません。</p></Card>
+  </Cols>
   <Frame at={1}>
-    <p class="key">だから、取引の情報に加えて「本人が何を任せたか」を、参加者の間で共有できる必要がある。</p>
+    <Key>だから、取引の情報に加えて「本人が何を任せたか」を、参加者の間で共有できる必要がある。</Key>
   </Frame>
-</Sheet>
+</Page>
 
 ---
 
-<Sheet title="体験 1：今の通販と、3DS" sec="EMV 3-D Secure" tone="navy">
+<Page title="体験 1：今の通販と、3DS" sec="EMV 3-D Secure" tone="navy">
   <Phone screens={[
     { title: '店の画面でカードを入れる', text: '品物も金額も、本人が目の前で見ている。', app: 'お店', head: 'お支払い', rows: [['ランプ', '¥4,800'], ['カード', '•••• 1234']], act: { label: '支払う' } },
     { title: '銀行が、静かに危険度を見る', text: 'いつもの端末や買い方なら、本人には何も出ない。', app: 'お店', head: '確認しています…', rows: [['端末', 'いつもの'], ['金額', 'いつもの']] },
     { title: '気になるときだけ、3DS の画面が出る', text: 'コードの入力や、銀行アプリでの承認を求める。', app: '銀行', tone: 'bank', head: '本人確認', rows: [['支払い先', 'お店'], ['金額', '¥4,800']], code: '294817', act: { label: '送信' } },
     { title: 'その場で買い物が終わる', text: '本人の確認は、支払う瞬間に、銀行の画面で済む。', app: 'お店', head: 'ご注文ありがとうございます', act: { done: true, label: '購入しました' } },
   ]} />
-</Sheet>
+</Page>
 
 ---
 
-<Sheet title="体験 2：その場で、エージェントに買わせる" sec="Visa / AP2 / Stripe" tone="brown">
+<Page title="体験 2：その場で、エージェントに買わせる" sec="Visa / AP2 / Stripe" tone="brown">
   <Phone screens={[
     { title: '最初に 1 度だけ、パスキーを作る', text: 'カードを登録し、発行会社の本人確認を通して、端末と結ぶ。', app: 'パスキー', tone: 'key', head: 'このカードを、この端末で使う', rows: [['カード', '•••• 1234'], ['発行会社', '確認済み']], act: { finger: true, label: '指紋を登録' } },
     { title: '話して選ぶ', text: 'エージェントが店を回り、カートまで用意する。', app: 'エージェント', tone: 'agent', head: '買い物の相談', chat: [{ me: true, text: '5,000 円以内で、読書用のランプ' }, { text: '¥4,800 のランプがあります。買いますか？' }, { me: true, text: 'お願い' }] },
     { title: '中身を見て、指紋か顔で承認する', text: 'AP2 では、エージェントとは別の、信頼できる画面が出す。', app: 'お支払いの承認', tone: 'key', head: 'ランプを買います', rows: [['店', 'Merchant A'], ['金額', '¥4,800']], act: { finger: true, label: '指紋で承認' } },
     { title: 'コードの入力なしで終わる', text: 'ただし、銀行が 3DS を求めれば、本人の画面に出る。', app: 'エージェント', tone: 'agent', head: '注文できました', act: { done: true, label: '明日届きます' } },
   ]} />
-</Sheet>
+</Page>
 
 ---
 
-<Sheet title="体験 3：条件を決めて、後で買わせる" sec="Visa Intelligent Commerce / AP2" tone="brown">
+<Page title="体験 3：条件を決めて、後で買わせる" sec="Visa Intelligent Commerce / AP2" tone="brown">
   <Phone screens={[
     { title: '条件を先に承認する', text: '店、上限、期限を見て、指紋か顔で承認する。', app: 'お支払いの承認', tone: 'key', head: '下がったら買います', rows: [['店', 'Merchant A'], ['上限', '¥5,000'], ['期限', '1/8 まで']], act: { finger: true, label: '指紋で承認' } },
     { title: '本人は離れ、エージェントが見張る', text: '承認した条件が、エージェントにできることの上限になる。', head: '14:20', push: { app: 'エージェント', text: '見張っています。今は ¥6,200 です。' } },
@@ -117,24 +115,24 @@ import ConstraintLab from '@components/deck/kamishibai/ConstraintLab.tsx'
     { title: '確かめて、もう 1 度承認する', text: '条件に収まらないときも、AP2 では本人に戻して承認を取り直せる。', app: 'お支払いの承認', tone: 'key', head: 'ランプを買います', rows: [['店', 'Merchant A'], ['金額', '¥4,800'], ['上限', '¥5,000']], act: { finger: true, label: '指紋で承認' } },
     { title: '買い物が終わる', text: '定期の購入なら、Visa では毎回の再認証は要らない。', app: 'エージェント', tone: 'agent', head: '注文できました', act: { done: true, label: '¥4,800 で買いました' } },
   ]} />
-</Sheet>
+</Page>
 
 ---
 
-<Sheet title="体験 4：本人がいないと、3DS で止まる" sec="Mastercard Developers" tone="navy">
+<Page title="体験 4：本人がいないと、3DS で止まる" sec="Mastercard Developers" tone="navy">
   <Phone screens={[
     { title: 'エージェントが買おうとする', text: '本人は別のことをしていて、画面を見ていない。', app: 'エージェント', tone: 'agent', head: '購入しています', rows: [['店', 'Merchant A'], ['金額', '¥4,800']] },
     { title: '銀行が 3DS の確認を求める', text: 'エージェントは、本人の代わりに答えられない。ここで止まる。', app: '銀行', tone: 'bank', head: '本人確認', rows: [['コード', '未入力']], act: { stop: true, label: '本人がいません' } },
     { title: '銀行アプリに通知を送る', text: '買い物と切り離す方式（decoupled）なら、後から答えられる。', head: '12:41', push: { app: '銀行アプリ', text: 'Merchant A で ¥4,800 のお支払い。承認しますか？' } },
     { title: '本人が、銀行アプリで承認する', text: '使えるかどうかは、銀行の対応しだい。', app: '銀行アプリ', tone: 'bank', head: 'お支払いの承認', rows: [['店', 'Merchant A'], ['金額', '¥4,800']], act: { finger: true, label: '承認する' } },
   ]} />
-</Sheet>
+</Page>
 
 ---
 
-<Sheet title="体験は、どこまで来ているか" sec="2026.12 時点" tone="navy">
+<Page title="体験は、どこまで来ているか" sec="2026.12 時点" tone="navy">
 
-<div class="kami-tight">
+<div class="tight">
 
 | | 分かっていること |
 | --- | --- |
@@ -146,17 +144,16 @@ import ConstraintLab from '@components/deck/kamishibai/ConstraintLab.tsx'
 
 </div>
 
-<p class="key">確認の場所は「支払う瞬間の、銀行の画面」から「任せるときの、自分の端末」へ移っていく。</p>
-<p class="note">筆者の見立て：当面は、任せるときと買う直前の 2 回の承認が多く、仕様がそろうと後者が減ります。</p>
+<Key>確認の場所は「支払う瞬間の、銀行の画面」から「任せるときの、自分の端末」へ移っていく。</Key>
+<Note>筆者の見立て：当面は、任せるときと買う直前の 2 回の承認が多く、仕様がそろうと後者が減ります。</Note>
 
-</Sheet>
+</Page>
 
 ---
 
-<Sheet title="枠組みが示すもの、残すもの" sec="EMVCo 2026.9.1 / PYMNTS">
-  <div class="kami-cols">
-    <div class="kami-paper">
-      <h3>示すもの</h3>
+<Page title="枠組みが示すもの、残すもの" sec="EMVCo 2026.9.1 / PYMNTS">
+  <Cols>
+    <Card title="示すもの">
       <ul>
         <li>エコシステムの参加者と、その役割</li>
         <li>Intent を登録するためのデータ項目</li>
@@ -164,29 +161,28 @@ import ConstraintLab from '@components/deck/kamishibai/ConstraintLab.tsx'
         <li>権限のある参加者による、Intent の取得</li>
         <li>既存の EMV 仕様を強化するための材料</li>
       </ul>
-    </div>
-    <div class="kami-paper" style="--i: 1">
-      <h3>残すもの</h3>
+    </Card>
+    <Card title="残すもの" style="--i: 1">
       <ul>
         <li>取引を承認するかどうかの判断</li>
         <li>決済網や発行会社ごとの商用ルール</li>
         <li>最終的な規則。今は仕様の開発に向けた議論の土台</li>
         <li>新しい仕様が要るか、既存の仕様の改訂で足りるか</li>
       </ul>
-    </div>
-  </div>
-  <p class="key">EMVCo がそろえるのは共通の理解で、承認と商売の決まりは、これまでどおり各社に残る。</p>
-</Sheet>
+    </Card>
+  </Cols>
+  <Key>EMVCo がそろえるのは共通の理解で、承認と商売の決まりは、これまでどおり各社に残る。</Key>
+</Page>
 
 ---
 
-<Sheet title="Intent Services" sec="EMVCo 2026.9.1" tone="brown">
-  <div class="kami-cols" style="--n: 4; margin-bottom: 16px">
-    <div class="kami-paper"><h3>登録</h3><p>register</p></div>
-    <div class="kami-paper" style="--i: 1"><h3>参照</h3><p>reference</p></div>
-    <div class="kami-paper" style="--i: 2"><h3>取得</h3><p>retrieve</p></div>
-    <div class="kami-paper" style="--i: 3"><h3>管理</h3><p>manage</p></div>
-  </div>
+<Page title="Intent Services" sec="EMVCo 2026.9.1" tone="brown">
+  <Cols n={4} style="margin-bottom: 16px">
+    <Card title="登録"><p>register</p></Card>
+    <Card title="参照" style="--i: 1"><p>reference</p></Card>
+    <Card title="取得" style="--i: 2"><p>retrieve</p></Card>
+    <Card title="管理" style="--i: 3"><p>manage</p></Card>
+  </Cols>
   <p style="margin-bottom: 16px">本人が承認した Intent を扱う、相互運用できる共通の層として提案されています。取引の前、途中、後のどこからでも使う想定です。</p>
   <Frame at={1}>
 
@@ -197,11 +193,11 @@ import ConstraintLab from '@components/deck/kamishibai/ConstraintLab.tsx'
 | 取引の後 | 紛争などで、当時の Intent を取り出す |
 
   </Frame>
-</Sheet>
+</Page>
 
 ---
 
-<Sheet title="参加者が答えたい 3 つの問い" sec="Finovate 2026.9.3" tone="brown">
+<Page title="参加者が答えたい 3 つの問い" sec="Finovate 2026.9.3" tone="brown">
   <div class="kami-chain">
     <p>何を<br />任されたか</p><p>まだ<br />有効か</p><p>どれだけ<br />使ったか</p>
   </div>
@@ -216,13 +212,13 @@ import ConstraintLab from '@components/deck/kamishibai/ConstraintLab.tsx'
   <Frame at={2}>
     <h3>消費は、署名のどこにも書かれていない</h3>
     <p>累計の予算をどれだけ使ったかは、他の取引を知らないと答えられません。参加者をまたいで残る、共有の「状態」が要ります。</p>
-    <p class="key">EMVCo が Intent を「ライフサイクルとして管理し続ける」ものと見る理由は、ここにある。</p>
+    <Key>EMVCo が Intent を「ライフサイクルとして管理し続ける」ものと見る理由は、ここにある。</Key>
   </Frame>
-</Sheet>
+</Page>
 
 ---
 
-<Sheet title="VI と Intent Services の分担" sec="EMVCo / Finovate" tone="brown">
+<Page title="VI と Intent Services の分担" sec="EMVCo / Finovate" tone="brown">
 
 | | Verifiable Intent | Intent Services |
 | --- | --- | --- |
@@ -232,15 +228,15 @@ import ConstraintLab from '@components/deck/kamishibai/ConstraintLab.tsx'
 | 時間 | 署名した時点の事実を固定する | 時間とともに変わる状態を追う |
 | 関係 | 証明を提供する | 証明を置き換えず、補う |
 
-<p class="key">VI が「証拠」、Intent Services が「台帳」。ここからは、証拠の側を VI の公開仕様で見ていく。</p>
+<Key>VI が「証拠」、Intent Services が「台帳」。ここからは、証拠の側を VI の公開仕様で見ていく。</Key>
 
-</Sheet>
+</Page>
 
 ---
 
-<Sheet title="VI は、どこから来たか" sec="FIDO 2026.5.26" tone="red">
-  <div class="kami-cols">
-    <div class="kami-paper">
+<Page title="VI は、どこから来たか" sec="FIDO 2026.5.26" tone="red">
+  <Cols>
+    <Card>
       <h3>AP2 <small>Google</small></h3>
       <ul>
         <li>エージェント決済のためのプロトコル</li>
@@ -248,37 +244,37 @@ import ConstraintLab from '@components/deck/kamishibai/ConstraintLab.tsx'
         <li>条件だけを書いた open と、中身が決まった closed がある</li>
         <li>本人が居る場面と、居ない場面の両方を扱う</li>
       </ul>
-    </div>
-    <div class="kami-paper" style="--i: 1">
+    </Card>
+    <Card style="--i: 1">
       <h3>Verifiable Intent <small>Mastercard、Google と共同</small></h3>
       <ul>
         <li>本人確認、Intent、実行を 1 本の証拠につなぐ形式</li>
         <li>必要な相手に、必要な部分だけを開示する</li>
         <li>特定のプロトコルに依存しない</li>
       </ul>
-    </div>
-  </div>
-  <p class="key">どちらも FIDO Alliance に提供され、標準化の土台になっている。</p>
-</Sheet>
+    </Card>
+  </Cols>
+  <Key>どちらも FIDO Alliance に提供され、標準化の土台になっている。</Key>
+</Page>
 
 ---
 
-<Sheet title="L1、L2、L3 は、3 枚の証明書" sec="VI Overview §2–3" tone="red">
+<Page title="L1、L2、L3 は、3 枚の証明書" sec="VI Overview §2–3" tone="red">
   <p style="margin-bottom: 14px">L は Layer（層）の頭文字です。VI は、署名した人の違う 3 枚の証明書を、順につないで使います。</p>
-  <div class="kami-cols" style="--n: 3">
-    <div class="kami-paper"><h3>L1 <small>カードの証明</small></h3><p><b>署名</b>：カードの発行会社など</p><p><b>言うこと</b>：このカードは、この鍵を持つ人のもの</p><p><b>たとえ</b>：身分証</p></div>
-    <div class="kami-paper" style="--i: 1" data-step="1"><h3>L2 <small>本人の承認</small></h3><p><b>署名</b>：買う人</p><p><b>言うこと</b>：この店で 5,000 円まで、このエージェントに任せる</p><p><b>たとえ</b>：委任状</p></div>
-    <div class="kami-paper" style="--i: 2" data-step="2"><h3>L3 <small>エージェントの実行</small></h3><p><b>署名</b>：エージェント</p><p><b>言うこと</b>：任された範囲で、4,800 円のランプを買う</p><p><b>たとえ</b>：注文書</p></div>
-  </div>
-  <p class="key" data-step="3">L3 だけは 2 通作る。支払いを書いた L3a は決済網へ、買い物を書いた L3b は店へ渡す。</p>
-  <p class="note" data-step="3">本人がその場で確定した値を承認するときは、L2 で終わり、L3 は作りません。</p>
-</Sheet>
+  <Cols n={3}>
+    <Card><h3>L1 <small>カードの証明</small></h3><p><b>署名</b>：カードの発行会社など</p><p><b>言うこと</b>：このカードは、この鍵を持つ人のもの</p><p><b>たとえ</b>：身分証</p></Card>
+    <Card step={1} style="--i: 1"><h3>L2 <small>本人の承認</small></h3><p><b>署名</b>：買う人</p><p><b>言うこと</b>：この店で 5,000 円まで、このエージェントに任せる</p><p><b>たとえ</b>：委任状</p></Card>
+    <Card step={2} style="--i: 2"><h3>L3 <small>エージェントの実行</small></h3><p><b>署名</b>：エージェント</p><p><b>言うこと</b>：任された範囲で、4,800 円のランプを買う</p><p><b>たとえ</b>：注文書</p></Card>
+  </Cols>
+  <Key step={3}>L3 だけは 2 通作る。支払いを書いた L3a は決済網へ、買い物を書いた L3b は店へ渡す。</Key>
+  <Note step={3}>本人がその場で確定した値を承認するときは、L2 で終わり、L3 は作りません。</Note>
+</Page>
 
 ---
 
-<Sheet title="VI の登場人物" sec="VI Overview §2, §5" tone="red">
+<Page title="VI の登場人物" sec="VI Overview §2, §5" tone="red">
 
-<div class="kami-tight">
+<div class="tight">
 
 | 役割 | 担うこと | 立場 |
 | --- | --- | --- |
@@ -291,13 +287,13 @@ import ConstraintLab from '@components/deck/kamishibai/ConstraintLab.tsx'
 
 </div>
 
-<p class="note">Payment Network の検証は、承認の前段です。取引を承認する最終判断は、カードを発行した金融機関に残ります。</p>
+<Note>Payment Network の検証は、承認の前段です。取引を承認する最終判断は、カードを発行した金融機関に残ります。</Note>
 
-</Sheet>
+</Page>
 
 ---
 
-<Sheet title="2 つの実行モード" sec="VI Overview §3.3" tone="navy">
+<Page title="2 つの実行モード" sec="VI Overview §3.3" tone="navy">
 
 | | Immediate（その場で承認） | Autonomous（任せて後で） |
 | --- | --- | --- |
@@ -308,27 +304,27 @@ import ConstraintLab from '@components/deck/kamishibai/ConstraintLab.tsx'
 | エージェントの仕事 | カートを組み、証明書を運ぶ | 品物を選び、L3 を作って署名する |
 | 制約の検証 | 値が確定しているので不要 | L3 の値を、開示された L2 の制約と比べる |
 
-<p class="note">L2 の中の指示書（Mandate）が、条件だけの open か、確定済みかを見れば、モードが分かります。</p>
+<Note>L2 の中の指示書（Mandate）が、条件だけの open か、確定済みかを見れば、モードが分かります。</Note>
 
-</Sheet>
-
----
-
-<Sheet title="読むための道具：鍵、署名、ハッシュ" tone="navy">
-  <div class="kami-cols">
-    <div class="kami-paper"><h3>秘密鍵と公開鍵</h3><p>2 つで 1 組の鍵です。秘密鍵は本人だけが持ち、公開鍵は相手に渡します。</p></div>
-    <div class="kami-paper" style="--i: 1"><h3>署名</h3><p>秘密鍵で付ける印です。公開鍵があれば、だれが書き、途中で変わっていないかを確かめられます。</p></div>
-    <div class="kami-paper" style="--i: 2"><h3>ハッシュ</h3><p>データから計算する、短い指紋のような値です。中身が 1 文字でも変わると、値も変わります。</p></div>
-    <div class="kami-paper" style="--i: 3"><h3>JWT と SD-JWT</h3><p>JWT は、署名を付けたデータの形式です。SD-JWT は、その一部だけを選んで見せられるようにしたものです。</p></div>
-  </div>
-  <p class="key">次の証明書に署名する人の公開鍵を、前の証明書に入れておく。これで 3 枚が 1 本の鎖になる。</p>
-</Sheet>
+</Page>
 
 ---
 
-<Sheet title="3 枚の証明書を比べる" sec="VI Credential Format §2" tone="red">
+<Page title="読むための道具：鍵、署名、ハッシュ" tone="navy">
+  <Cols>
+    <Card title="秘密鍵と公開鍵"><p>2 つで 1 組の鍵です。秘密鍵は本人だけが持ち、公開鍵は相手に渡します。</p></Card>
+    <Card title="署名" style="--i: 1"><p>秘密鍵で付ける印です。公開鍵があれば、だれが書き、途中で変わっていないかを確かめられます。</p></Card>
+    <Card title="ハッシュ" style="--i: 2"><p>データから計算する、短い指紋のような値です。中身が 1 文字でも変わると、値も変わります。</p></Card>
+    <Card title="JWT と SD-JWT" style="--i: 3"><p>JWT は、署名を付けたデータの形式です。SD-JWT は、その一部だけを選んで見せられるようにしたものです。</p></Card>
+  </Cols>
+  <Key>次の証明書に署名する人の公開鍵を、前の証明書に入れておく。これで 3 枚が 1 本の鎖になる。</Key>
+</Page>
 
-<div class="kami-tight">
+---
+
+<Page title="3 枚の証明書を比べる" sec="VI Credential Format §2" tone="red">
+
+<div class="tight">
 
 | | L1 カードの証明 | L2 本人の承認 | L3 実行の記録 |
 | --- | --- | --- | --- |
@@ -340,15 +336,15 @@ import ConstraintLab from '@components/deck/kamishibai/ConstraintLab.tsx'
 
 </div>
 
-<p class="note">形式の kb は、前の証明書の鍵と結んだ印です。署名の方式は、ES256 の 1 つだけに決まっています。</p>
+<Note>形式の kb は、前の証明書の鍵と結んだ印です。署名の方式は、ES256 の 1 つだけに決まっています。</Note>
 
-</Sheet>
+</Page>
 
 ---
 
-<Sheet title="項目名の早見表" sec="VI Credential Format" tone="navy">
+<Page title="項目名の早見表" sec="VI Credential Format" tone="navy">
 
-<div class="kami-tight">
+<div class="tight">
 
 | 項目名 | 意味 |
 | --- | --- |
@@ -364,11 +360,11 @@ import ConstraintLab from '@components/deck/kamishibai/ConstraintLab.tsx'
 
 </div>
 
-</Sheet>
+</Page>
 
 ---
 
-<Sheet title="鍵とハッシュで、層をつなぐ" sec="VI Credential Format §3–6" tone="red" dark>
+<Page title="鍵とハッシュで、層をつなぐ" sec="VI Credential Format §3–6" tone="red" dark>
   <div class="kami-keys">
     <svg viewBox="0 0 1024 400" aria-hidden="true">
       <g data-step="1"><path d="M282 150H376" /><path d="M362 141L378 150L362 159" /><text x="330" y="136">鍵で許可</text></g>
@@ -376,20 +372,20 @@ import ConstraintLab from '@components/deck/kamishibai/ConstraintLab.tsx'
       <g data-step="2"><path d="M654 150C700 150 694 92 742 92" /><path d="M728 83L744 92L728 101" /><path d="M654 150C700 150 694 300 742 300" /><path d="M728 291L744 300L728 309" /></g>
       <g data-step="3"><path class="is-hash" d="M742 128C700 128 706 218 656 218M742 336C700 336 706 226 656 226" /><path d="M670 212L654 222L670 232" style="stroke: #e58d74" /></g>
     </svg>
-    <div class="kami-paper" style="left: 0; top: 74px; width: 282px"><h3>L1 カードの証明</h3><p>署名：Issuer の鍵</p><p><code>cnf.jwk</code>：本人の公開鍵</p><p>確かめる鍵は、公開の一覧（JWKS）にある</p></div>
-    <div class="kami-paper" style="left: 378px; top: 74px; width: 276px" data-step="1"><h3>L2 本人の承認</h3><p>署名：本人の秘密鍵</p><p><code>cnf.jwk</code>：エージェントの公開鍵</p><p><code>sd_hash</code>：L1 のハッシュ</p></div>
-    <div class="kami-paper" style="left: 744px; top: 10px; width: 280px" data-step="2"><h3>L3a 決済網あて</h3><p>署名：エージェントの鍵</p><p><code>sd_hash</code>：L2 の支払い分</p></div>
-    <div class="kami-paper" style="left: 744px; top: 218px; width: 280px" data-step="2"><h3>L3b 店あて</h3><p>署名：エージェントの鍵</p><p><code>sd_hash</code>：L2 の買い物分</p></div>
+    <Card title="L1 カードの証明" style="left: 0; top: 74px; width: 282px"><p>署名：Issuer の鍵</p><p><code>cnf.jwk</code>：本人の公開鍵</p><p>確かめる鍵は、公開の一覧（JWKS）にある</p></Card>
+    <Card title="L2 本人の承認" step={1} style="left: 378px; top: 74px; width: 276px"><p>署名：本人の秘密鍵</p><p><code>cnf.jwk</code>：エージェントの公開鍵</p><p><code>sd_hash</code>：L1 のハッシュ</p></Card>
+    <Card title="L3a 決済網あて" step={2} style="left: 744px; top: 10px; width: 280px"><p>署名：エージェントの鍵</p><p><code>sd_hash</code>：L2 の支払い分</p></Card>
+    <Card title="L3b 店あて" step={2} style="left: 744px; top: 218px; width: 280px"><p>署名：エージェントの鍵</p><p><code>sd_hash</code>：L2 の買い物分</p></Card>
   </div>
   <Frame at={0}><p>L1 が、カードと本人の公開鍵を結びます。ここが鎖の根元なので、<code>sd_hash</code> はありません。</p></Frame>
   <Frame at={1}><p>L1 にある鍵の持ち主だけが、L2 に署名できます。受け取った L1 が変わると、ハッシュが合わなくなります。</p></Frame>
   <Frame at={2}><p>L3 には鍵の名前（<code>kid</code>）だけを書き、鍵は L2 から引きます。次の鍵は入れられないので、また貸しはできません。</p></Frame>
   <Frame at={3}><p>L3 の 2 通は、L2 の別々の見え方に結ばれます。決済網は、買い物の開示を受け取らずに検証できます。</p></Frame>
-</Sheet>
+</Page>
 
 ---
 
-<Sheet title="2 種類の Mandate" sec="VI Credential Format §4–5" tone="red">
+<Page title="2 種類の Mandate" sec="VI Credential Format §4–5" tone="red">
 
 | | Checkout Mandate（買い物の指示書） | Payment Mandate（支払いの指示書） |
 | --- | --- | --- |
@@ -399,14 +395,14 @@ import ConstraintLab from '@components/deck/kamishibai/ConstraintLab.tsx'
 | 見せる相手 | 店 | 決済網 |
 | 結び目 | `checkout_hash` | `transaction_id` |
 
-<p class="key">2 つは必ず対になる。片方だけの Mandate や、重複した対があれば、検証者は L2 ごと拒否する。</p>
+<Key>2 つは必ず対になる。片方だけの Mandate や、重複した対があれば、検証者は L2 ごと拒否する。</Key>
 
-</Sheet>
+</Page>
 
 ---
 
-<Sheet title="L2 の中の、支払いの指示書を見る" sec="VI Credential Format §4.5" tone="red">
-<div class="kami-cols">
+<Page title="L2 の中の、支払いの指示書を見る" sec="VI Credential Format §4.5" tone="red">
+<Cols>
 
 ```json
 {
@@ -435,16 +431,16 @@ import ConstraintLab from '@components/deck/kamishibai/ConstraintLab.tsx'
   </ul>
 </div>
 
-</div>
+</Cols>
 
-<p class="note">項目名は公開仕様のもので、値は筆者が作った例です。</p>
-</Sheet>
+<Note>項目名は公開仕様のもので、値は筆者が作った例です。</Note>
+</Page>
 
 ---
 
-<Sheet title="登録された 8 種類の制約" sec="VI Constraints §4" tone="red">
+<Page title="登録された 8 種類の制約" sec="VI Constraints §4" tone="red">
 
-<div class="kami-tight">
+<div class="tight">
 
 | 制約 | 意味 | 判定に要るもの |
 | --- | --- | --- |
@@ -459,13 +455,13 @@ import ConstraintLab from '@components/deck/kamishibai/ConstraintLab.tsx'
 
 </div>
 
-<p class="note">実際の型名は、先頭に <code>mandate.</code> が付きます。</p>
+<Note>実際の型名は、先頭に <code>mandate.</code> が付きます。</Note>
 
-</Sheet>
+</Page>
 
 ---
 
-<Sheet title="くり返しには、2 種類ある" sec="VI Constraints §4.6–4.7" tone="red">
+<Page title="くり返しには、2 種類ある" sec="VI Constraints §4.6–4.7" tone="red">
 
 | | `recurrence`（定期払い） | `agent_recurrence`（くり返し購入） |
 | --- | --- | --- |
@@ -476,51 +472,51 @@ import ConstraintLab from '@components/deck/kamishibai/ConstraintLab.tsx'
 | 回数の上限 | 推奨 | 推奨 |
 | 一緒に要る制約 | なし | `amount_range` と `budget` の両方 |
 
-<p class="key">定期払いの 2 回目からは、VI の鎖の外で進む。エージェントの購入は、毎回を鎖で検証する。</p>
+<Key>定期払いの 2 回目からは、VI の鎖の外で進む。エージェントの購入は、毎回を鎖で検証する。</Key>
 
-</Sheet>
+</Page>
 
 ---
 
-<Sheet title="試す：累計は、だれが数えるか" sec="VI Constraints §4 / Security §4.2" tone="red">
+<Page title="試す：累計は、だれが数えるか" sec="VI Constraints §4 / Security §4.2" tone="red">
   <ConstraintLab client:load />
-  <p class="note">説明用のモデルです。VI では、決済網が累計と回数を記録し、上限を超えた実行（L3）を拒否します。</p>
-</Sheet>
+  <Note>説明用のモデルです。VI では、決済網が累計と回数を記録し、上限を超えた実行（L3）を拒否します。</Note>
+</Page>
 
 ---
 
-<Sheet title="知らない制約に出会ったら" sec="VI Constraints §5" tone="red">
-  <div class="kami-cols">
-    <div class="kami-paper">
+<Page title="知らない制約に出会ったら" sec="VI Constraints §5" tone="red">
+  <Cols>
+    <Card>
       <h3>PERMISSIVE <small>ゆるい判定。既定</small></h3>
       <ul>
         <li>知らない型は読み飛ばし、記録に残す</li>
         <li>知っている型がすべて通れば、合格にする</li>
         <li>新しい制約が増えても、動き続けられる</li>
       </ul>
-    </div>
-    <div class="kami-paper" style="--i: 1">
+    </Card>
+    <Card style="--i: 1">
       <h3>STRICT <small>きびしい判定</small></h3>
       <ul>
         <li>知らない型が 1 つでもあれば、違反にする</li>
         <li>安全を優先する環境に推奨</li>
         <li>エージェント取引を扱う決済網にも推奨</li>
       </ul>
-    </div>
-  </div>
+    </Card>
+  </Cols>
   <Frame at={1}>
-    <p class="key">条件だけの指示書（open）では、どちらでも必ず拒否する。読めない制約は、歯止めにならない。</p>
+    <Key>条件だけの指示書（open）では、どちらでも必ず拒否する。読めない制約は、歯止めにならない。</Key>
     <ul>
       <li>空の許可リストは「制限なし」ではなく、「満たせない」と読む</li>
       <li>違反が 1 つ見つかっても止めず、すべての制約を調べて記録する</li>
     </ul>
   </Frame>
-</Sheet>
+</Page>
 
 ---
 
-<Sheet title="だれに何が見えるか" sec="VI Overview §4" tone="red">
-  <div class="kami-cols" style="grid-template-columns: 1.15fr 1fr">
+<Page title="だれに何が見えるか" sec="VI Overview §4" tone="red">
+  <Cols widths="1.15fr 1fr">
 <div>
 
 | 情報 | 店 | 決済網 |
@@ -542,13 +538,13 @@ import ConstraintLab from '@components/deck/kamishibai/ConstraintLab.tsx'
         <li>隠した指示書は、ハッシュの数で分かる</li>
       </ul>
     </div>
-  </div>
-  <p class="key">ふだんは役割ごとに分けて見せる。すべての層を開示するのは、紛争を調べるときの例外。</p>
-</Sheet>
+  </Cols>
+  <Key>ふだんは役割ごとに分けて見せる。すべての層を開示するのは、紛争を調べるときの例外。</Key>
+</Page>
 
 ---
 
-<Sheet title="カートと支払いを結ぶ、2 つのハッシュ" sec="VI Credential Format §4.5, §6.2" tone="red">
+<Page title="カートと支払いを結ぶ、2 つのハッシュ" sec="VI Credential Format §4.5, §6.2" tone="red">
 
 | | 委任のとき | 実行のとき |
 | --- | --- | --- |
@@ -558,13 +554,13 @@ import ConstraintLab from '@components/deck/kamishibai/ConstraintLab.tsx'
 | 結ぶもの | 買い物の制約と、支払いの制約 | 店あての L3b と、決済網あての L3a |
 | 防ぐこと | 支払いの権限を、別の買い物に付け替える | 高い支払いに、別のカートを組み合わせる |
 
-<p class="key">委任の時点では、まだカートがない。だから、結び目は 2 回に分けて作られる。</p>
+<Key>委任の時点では、まだカートがない。だから、結び目は 2 回に分けて作られる。</Key>
 
-</Sheet>
+</Page>
 
 ---
 
-<Sheet title="処理の流れ：Immediate（その場で）" sec="VI Overview §7" tone="navy" dark>
+<Page title="処理の流れ：Immediate（その場で）" sec="VI Overview §7" tone="navy" dark>
   <Lanes lanes={['User', 'Agent', 'Merchant', 'Payment Network']} steps={[
     { lane: 1, text: '品物を選び、カートを組む' },
     { lane: 1, text: 'カートをデータにまとめる' },
@@ -573,11 +569,11 @@ import ConstraintLab from '@components/deck/kamishibai/ConstraintLab.tsx'
     { lane: 2, text: '自社の記録とカートを照合する', at: 3 },
     { lane: 3, text: '鎖と支払いの値を検証する', at: 3 },
   ]} />
-</Sheet>
+</Page>
 
 ---
 
-<Sheet title="処理の流れ：Autonomous（任せて後で）1" sec="VI Overview §7" tone="navy" dark>
+<Page title="処理の流れ：Autonomous（任せて後で）1" sec="VI Overview §7" tone="navy" dark>
   <Lanes lanes={['User', 'Issuer / Wallet', 'Agent', 'Merchant', 'Payment Network']} steps={[
     { lane: 0, text: '公開鍵を登録する' },
     { lane: 1, text: 'L1（証明）を発行する' },
@@ -585,11 +581,11 @@ import ConstraintLab from '@components/deck/kamishibai/ConstraintLab.tsx'
     { lane: 0, text: '鍵を入れて署名する', at: 2 },
     { lane: 2, text: 'L2（承認）を受け取る', at: 3 },
   ]} />
-</Sheet>
+</Page>
 
 ---
 
-<Sheet title="処理の流れ：Autonomous（任せて後で）2" sec="VI Overview §7" tone="navy" dark>
+<Page title="処理の流れ：Autonomous（任せて後で）2" sec="VI Overview §7" tone="navy" dark>
   <Lanes lanes={['User', 'Issuer / Wallet', 'Agent', 'Merchant', 'Payment Network']} steps={[
     { lane: 2, text: '制約に合う品物を選ぶ' },
     { lane: 3, text: 'チェックアウトに署名する' },
@@ -598,14 +594,13 @@ import ConstraintLab from '@components/deck/kamishibai/ConstraintLab.tsx'
     { lane: 4, text: 'L3a で支払いを確かめる', at: 3 },
     { lane: 4, text: '累計を調べ、承認へ', at: 3 },
   ]} />
-</Sheet>
+</Page>
 
 ---
 
-<Sheet title="検証すること（Autonomous、任せて後で）" sec="VI Overview §5.3" tone="red">
-  <div class="kami-cols">
-    <div class="kami-paper">
-      <h3>店も決済網も行う</h3>
+<Page title="検証すること（Autonomous、任せて後で）" sec="VI Overview §5.3" tone="red">
+  <Cols>
+    <Card title="店も決済網も行う">
       <ul>
         <li>公開された鍵の一覧（JWKS）で、L1 の署名を見る</li>
         <li>L1 に入っている本人の鍵で、L2 の署名を見る</li>
@@ -613,25 +608,24 @@ import ConstraintLab from '@components/deck/kamishibai/ConstraintLab.tsx'
         <li>前の証明書のハッシュ（<code>sd_hash</code>）を比べる</li>
         <li>形式（<code>typ</code>）と期限（<code>exp</code>）を見る</li>
       </ul>
-    </div>
-    <div class="kami-paper" style="--i: 1">
-      <h3>役割ごとに行う</h3>
+    </Card>
+    <Card title="役割ごとに行う" style="--i: 1">
       <ul>
         <li><b>店</b>：買い物の指示書と、実際の会計を比べる</li>
         <li><b>決済網</b>：L3a の値が、L2 の支払いの制約に収まるかを見る</li>
         <li><b>決済網</b>：使用済みの組と、累計を調べる</li>
         <li><b>両方を見られる者</b>：<code>transaction_id</code> と <code>checkout_hash</code> の一致を見る</li>
       </ul>
-    </div>
-  </div>
-  <p class="note">店が検証を決済代行会社などに任せる場合は、任された側がこの要件を負います。</p>
-</Sheet>
+    </Card>
+  </Cols>
+  <Note>店が検証を決済代行会社などに任せる場合は、任された側がこの要件を負います。</Note>
+</Page>
 
 ---
 
-<Sheet title="攻撃と、その防ぎ方" sec="VI Security Model §4" tone="red">
+<Page title="攻撃と、その防ぎ方" sec="VI Security Model §4" tone="red">
 
-<div class="kami-tight">
+<div class="tight">
 
 | 攻撃 | 防ぎ方 |
 | --- | --- |
@@ -644,13 +638,13 @@ import ConstraintLab from '@components/deck/kamishibai/ConstraintLab.tsx'
 
 </div>
 
-<p class="key">2 行目を止めるには、取引をまたぐ記録が要る。EMVCo が共有の状態を挙げるのも、ここ。</p>
+<Key>2 行目を止めるには、取引をまたぐ記録が要る。EMVCo が共有の状態を挙げるのも、ここ。</Key>
 
-</Sheet>
+</Page>
 
 ---
 
-<Sheet title="VI v0.1 がまだ決めていないこと" sec="VI Security Model §6" tone="red">
+<Page title="VI v0.1 がまだ決めていないこと" sec="VI Security Model §6" tone="red">
 
 | 論点 | 公開仕様の現状 |
 | --- | --- |
@@ -660,40 +654,38 @@ import ConstraintLab from '@components/deck/kamishibai/ConstraintLab.tsx'
 | エージェントの行動 | 制約を守りつつ情報を漏らす相手は、見つけられない |
 | 紛争の手続き | 証拠は出せるが、責任の分担や進め方は決済網の領分 |
 
-<p class="note">失効の候補には、有効かどうかを載せた一覧の公開、短い寿命と更新、証明書の失効確認の流用が挙がっています。</p>
+<Note>失効の候補には、有効かどうかを載せた一覧の公開、短い寿命と更新、証明書の失効確認の流用が挙がっています。</Note>
 
-</Sheet>
+</Page>
 
 ---
 
-<Sheet title="KYA と、取引インジケーター" sec="EMVCo / PYMNTS 2026.10.2" tone="brown">
-  <div class="kami-cols">
-    <div class="kami-paper">
-      <h3>Know Your Agent（KYA）</h3>
+<Page title="KYA と、取引インジケーター" sec="EMVCo / PYMNTS 2026.10.2" tone="brown">
+  <Cols>
+    <Card title="Know Your Agent（KYA）">
       <ul>
         <li>エージェントを、安定した相互運用できるメタデータと結ぶ</li>
         <li>処理、説明責任、リスク評価、監査に使う</li>
         <li>仕様、プロファイル、運用の枠組みなど、実現の形はまだ選べる</li>
       </ul>
-    </div>
-    <div class="kami-paper" style="--i: 1">
-      <h3>Agentic Transaction Indicators</h3>
+    </Card>
+    <Card title="Agentic Transaction Indicators" style="--i: 1">
       <ul>
         <li>エージェントが動いた取引だと、参加者に知らせる印</li>
         <li>エージェントの属性を伝える</li>
         <li>リスク、不正対策、紛争、報告に使う</li>
       </ul>
-    </div>
-  </div>
-  <p class="key">Intent は「何を任されたか」、KYA は「だれに任せたか」、インジケーターは「任せた取引だ」という印。</p>
-  <p class="note">2026 年 11 月の会合では、今後の優先課題として KYA が挙がり、インジケーターも議論されました。</p>
-</Sheet>
+    </Card>
+  </Cols>
+  <Key>Intent は「何を任されたか」、KYA は「だれに任せたか」、インジケーターは「任せた取引だ」という印。</Key>
+  <Note>2026 年 11 月の会合では、今後の優先課題として KYA が挙がり、インジケーターも議論されました。</Note>
+</Page>
 
 ---
 
-<Sheet title="既存の仕様、団体とのつながり" sec="EMVCo 2026.9.1 / 12.16" tone="brown">
+<Page title="既存の仕様、団体とのつながり" sec="EMVCo 2026.9.1 / 12.16" tone="brown">
 
-<div class="kami-tight">
+<div class="tight">
 
 | 相手 | 関わりと、今の状況 |
 | --- | --- |
@@ -706,13 +698,13 @@ import ConstraintLab from '@components/deck/kamishibai/ConstraintLab.tsx'
 
 </div>
 
-<p class="key">EMVCo の考え方は、カード決済に新しいプロトコルを求めず、今あるプロトコルの中で動かすこと。</p>
+<Key>EMVCo の考え方は、カード決済に新しいプロトコルを求めず、今あるプロトコルの中で動かすこと。</Key>
 
-</Sheet>
+</Page>
 
 ---
 
-<Sheet title="実装の前に、確かめたいところ" tone="brown">
+<Page title="実装の前に、確かめたいところ" tone="brown">
 
 | 論点 | 考えたいこと |
 | --- | --- |
@@ -722,13 +714,13 @@ import ConstraintLab from '@components/deck/kamishibai/ConstraintLab.tsx'
 | きびしく判定するか | 知らない制約を読み飛ばすのが既定。支払いでは、最初から拒否する側を選びたい |
 | 仕様の変化 | どちらもドラフト。型名や項目名を、アプリの奥まで広げない |
 
-<p class="note">公開情報を読んだ筆者の考えで、EMVCo や VI の見解ではありません。</p>
+<Note>公開情報を読んだ筆者の考えで、EMVCo や VI の見解ではありません。</Note>
 
-</Sheet>
+</Page>
 
 ---
 
-<Sheet title="参考資料：仕様">
+<Page title="参考資料：仕様">
   <h3>EMVCo</h3>
   <ul>
     <li><a href="https://www.emvco.com/news-publications/emvco-requests-feedback-on-framework-for-secure-interoperable-and-scalable-card-based-agentic-payments/">意見募集の発表（2026.9.1）</a>、<a href="https://www.emvco.com/knowledge-hub/how-emvco-is-working-to-enable-secure-interoperable-and-scalable-card-based-agentic-payments/">Task Force 議長の解説（2026.9.1）</a></li>
@@ -739,12 +731,12 @@ import ConstraintLab from '@components/deck/kamishibai/ConstraintLab.tsx'
     <li><a href="https://github.com/agent-intent/verifiable-intent">公開仕様</a>（Overview、Credential Format、Constraints、Security Model）</li>
     <li><a href="https://fidoalliance.org/building-the-trust-layer-for-agentic-payments-with-ap2-and-verifiable-intent/">FIDO Alliance の解説（2026.5.26）</a></li>
   </ul>
-  <p class="note">2026 年 12 月 25 日までの公開情報です。和訳、要約、図は筆者によります。EMV は EMVCo, LLC の登録商標または商標です。</p>
-</Sheet>
+  <Note>2026 年 12 月 25 日までの公開情報です。和訳、要約、図は筆者によります。EMV は EMVCo, LLC の登録商標または商標です。</Note>
+</Page>
 
 ---
 
-<Sheet title="参考資料：体験と解説">
+<Page title="参考資料：体験と解説">
   <h3>買い物の体験</h3>
   <ul>
     <li><a href="https://developer.visa.com/docs/visa-intelligent-commerce/vic-agent-apis-and-workflows">Visa Intelligent Commerce</a>、<a href="https://developer.mastercard.com/merchant-cloud/documentation/tutorials-and-guides/agentic-commerce-guide/21/">Mastercard の実装ガイド</a>、<a href="https://ap2-protocol.org/ap2/flows/">AP2 の流れ</a>、<a href="https://docs.stripe.com/agentic-commerce/agents/embedded">Stripe</a></li>
@@ -755,5 +747,5 @@ import ConstraintLab from '@components/deck/kamishibai/ConstraintLab.tsx'
   <ul>
     <li><a href="https://www.pymnts.com/?p=4269674">PYMNTS（2026.10.2）</a>、<a href="https://finovate.com/emvco-releases-framework-for-card-based-agentic-payments/">Finovate（2026.9.3）</a>、<a href="https://www.digitaltransactions.net/emvcos-effort-to-reinforce-trust-in-card-based-agentic-commerce/">Digital Transactions（2026.9.1）</a></li>
   </ul>
-  <p class="note">スマホの画面は、流れを説明するために筆者が描いた例です。実際の画面とは違います。</p>
-</Sheet>
+  <Note>スマホの画面は、流れを説明するために筆者が描いた例です。実際の画面とは違います。</Note>
+</Page>

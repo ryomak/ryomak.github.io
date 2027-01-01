@@ -1,0 +1,399 @@
+/* The kitchen theme: a small potato restaurant seen from the cook's side. */
+
+.deck-theme-kitchen {
+  --tile: #1d5a4b;
+  --grout: #184c40;
+  --potato: #f4c44e;
+  --ketchup: #d8402b;
+  --milk: #fdfffc;
+  --deck-bg: var(--tile);
+  --deck-ink: #20302b;
+  --deck-muted: #566860;
+  --deck-line: #d5dfdb;
+  --deck-accent: var(--ketchup);
+  --deck-warm: var(--potato);
+  --deck-panel: var(--milk);
+  --deck-code-bg: #e6edec;
+  --deck-strong: var(--ink);
+  --t-yellow: #fdebb5;
+  --t-green: #d3e9db;
+  --t-red: #fbd6cd;
+  --t-blue: #d5e6f0;
+  --t-gray: #bccbc7;
+  --main-bg: #fdeae5;
+  --sub-bg: #e0f4e8;
+  --card: #e6edec;
+  --page-bg: var(--milk);
+  --code-bg: var(--ink);
+  --key-bg: var(--tile);
+  --key-ink: #fff;
+  --ui: var(--ink);
+  --ui-nav: var(--ketchup);
+  --page-inset: 88px 36px 40px;
+  --body-inset: 94px 40px 30px;
+  --title: 33px;
+  --title-top: 26px;
+  --gap: 22px;
+  --bold: 800;
+  --display: 'Mochiy Pop One', 'Hiragino Maru Gothic ProN', sans-serif;
+  background: var(--tile);
+  font-family: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', sans-serif;
+  font-weight: 500;
+}
+.deck-theme-kitchen.is-dark-page {
+  --tile: #1c2b4a;
+  --grout: #15223c;
+}
+.deck-html:has(.deck-theme-kitchen) {
+  background: #1d5a4b;
+}
+
+/* --------------------------------------------------------------------- room */
+.kit-room {
+  position: absolute;
+  inset: 0;
+  width: 1280px;
+  height: 720px;
+  overflow: visible;
+}
+.kit-tile {
+  fill: var(--tile);
+  transition: fill 0.8s;
+}
+.kit-grout {
+  fill: var(--grout);
+  transition: fill 0.8s;
+}
+.kit-tool {
+  animation: kit-swing 4.5s ease-in-out infinite alternate;
+}
+@keyframes kit-swing {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+
+/* --------------------------------------------------------- track and actors */
+/* slips on the rail; the ones that the slide is about are pulled down */
+.deck-theme-kitchen .deck-track {
+  top: 27px;
+}
+.deck-theme-kitchen .deck-track li {
+  min-width: 112px;
+  height: 36px;
+  padding: 7px 10px 0;
+  border-radius: 0 0 8px 8px;
+  background: #b9cbc4;
+  color: var(--ink);
+  font-weight: 800;
+  line-height: 24px;
+  text-align: center;
+  transition: height 0.35s cubic-bezier(0.3, 1.6, 0.5, 1), padding 0.35s, background-color 0.3s;
+}
+.deck-theme-kitchen .deck-track .is-lit {
+  height: 48px;
+  padding-top: 16px;
+  background: var(--potato);
+}
+.deck-theme-kitchen .deck-sheet::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 9px;
+  transition: background-color 0.3s;
+}
+[data-acting='main'] .deck-sheet::before {
+  background: var(--main);
+}
+[data-acting='sub'] .deck-sheet::before {
+  background: var(--sub);
+}
+[data-acting='main,sub'] .deck-sheet::before {
+  background: linear-gradient(90deg, var(--main) 50%, var(--sub) 50%);
+}
+
+/* --------------------------------------------------------------------- page */
+.deck-theme-kitchen .deck-sheet {
+  transform-origin: 50% 0;
+  /* torn off the pad: a zigzag along the lower edge */
+  mask: linear-gradient(#000 0 0) top / 100% calc(100% - 11px) no-repeat,
+    conic-gradient(from -45deg at bottom, #000 90deg, #0000 0) bottom / 22px 11px
+    repeat-x;
+}
+/* the slip is clipped to the rail and settles */
+.deck-theme-kitchen .slide.is-current .deck-sheet {
+  animation: kit-hang 0.7s 0.08s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+@keyframes kit-hang {
+  0% {
+    transform: translateY(-46px) rotate(-1.6deg);
+  }
+  45% {
+    transform: translateY(4px) rotate(0.8deg);
+  }
+  72% {
+    transform: rotate(-0.3deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+.deck-theme-kitchen .deck-page :is(p, li, td, th) {
+  text-wrap: pretty;
+  word-break: auto-phrase;
+}
+:where(.deck-theme-kitchen) .slide .deck-page-body li {
+  padding-left: 28px;
+}
+:where(.deck-theme-kitchen) .slide .deck-page-body li + li {
+  margin-top: 12px;
+}
+.deck-theme-kitchen .deck-page-body ul > li::before {
+  top: 0.42em;
+  width: 9px;
+  height: 19px;
+  border-radius: 3px;
+  background: var(--potato);
+  rotate: 24deg;
+}
+.deck-theme-kitchen .deck-page-body pre {
+  color: #eef5f1;
+}
+.deck-theme-kitchen .deck-page-body td code {
+  white-space: nowrap;
+}
+.deck-theme-kitchen .deck-card {
+  border-radius: 14px;
+}
+.deck-theme-kitchen .deck-page-body a {
+  color: #17604e;
+  font-weight: 800;
+}
+
+/* -------------------------------------------------- cover and chapter slides */
+.deck-theme-kitchen .slide .deck-cover :is(h1, h2, p) {
+  color: #fff;
+}
+.deck-theme-kitchen .slide .deck-cover p {
+  top: var(--top, 284px);
+  line-height: 1.65;
+}
+.deck-theme-kitchen .slide .deck-cover .date {
+  top: 96px;
+  color: var(--potato);
+}
+.deck-theme-kitchen .links a {
+  border-radius: 10px;
+  background: var(--milk);
+  color: var(--ink) !important;
+}
+.deck-theme-kitchen .links a:first-child {
+  background: var(--potato);
+}
+/* the chef stands behind the counter */
+.deck-cover .kit-chef {
+  position: absolute;
+  right: 20px;
+  bottom: 44px;
+  width: 560px;
+  overflow: visible;
+}
+.kit-chef-body {
+  transform-origin: 170px 410px;
+  animation: kit-breathe 2.4s ease-in-out infinite alternate;
+}
+@keyframes kit-breathe {
+  from {
+    transform: scale(1, 1);
+  }
+  to {
+    transform: scale(1.014, 0.982);
+  }
+}
+.kit-eyes {
+  transform-origin: 160px 232px;
+  animation: kit-blink 4.6s infinite;
+}
+@keyframes kit-blink {
+  0%,
+  94%,
+  100% {
+    transform: none;
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+.kit-pan {
+  transform-origin: 266px 318px;
+  animation: kit-pan 1.5s ease-in-out infinite;
+}
+@keyframes kit-pan {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  14% {
+    transform: rotate(6deg);
+  }
+  28% {
+    transform: rotate(-13deg) translateY(-6px);
+  }
+}
+.kit-fry {
+  animation: kit-toss 1.5s infinite;
+}
+@keyframes kit-toss {
+  0%,
+  18%,
+  80%,
+  100% {
+    transform: none;
+  }
+  24% {
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.5, 1);
+    transform: translateY(-8px);
+  }
+  50% {
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.3);
+    transform: translateY(-148px) rotate(190deg);
+  }
+  74% {
+    transform: translateY(0) rotate(360deg);
+  }
+  80.1% {
+    transform: none;
+  }
+}
+.kit-sway {
+  transform-origin: 284px 328px;
+  animation: kit-sway 2.6s ease-in-out infinite alternate;
+}
+@keyframes kit-sway {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+
+/* --------------------------------------------------------------------- flow */
+/* a dish goes from hand to hand */
+.kit-icon {
+  flex: none;
+  width: 48px;
+  height: 48px;
+}
+.deck-theme-kitchen .deck-board {
+  border-radius: 14px;
+  background: var(--card);
+}
+.deck-theme-kitchen .deck-link {
+  stroke: #b3c2be;
+  stroke-width: 5;
+  stroke-dasharray: 12 10;
+  stroke-linecap: butt;
+}
+.deck-theme-kitchen .deck-link.is-seen {
+  stroke: var(--ketchup);
+  animation: kit-run 1s linear infinite;
+}
+@keyframes kit-run {
+  to {
+    stroke-dashoffset: -22;
+  }
+}
+.deck-theme-kitchen .deck-zone b {
+  display: block;
+  font-size: 19px;
+  line-height: 1.4;
+}
+.deck-theme-kitchen .deck-node {
+  padding: 6px 14px;
+  border: 0;
+  outline: 4px solid transparent;
+  background: var(--tone, var(--t-gray));
+  text-align: left;
+}
+.deck-theme-kitchen .deck-node.is-green {
+  background: #b5dcc4;
+}
+.deck-theme-kitchen .deck-node.is-now {
+  outline-color: var(--ketchup);
+}
+.deck-theme-kitchen .deck-node.is-unseen {
+  background: #dbe4e2;
+}
+.deck-theme-kitchen .deck-node.is-unseen > * {
+  opacity: 0.4;
+}
+.deck-theme-kitchen .deck-packet span {
+  padding: 4px 18px 5px;
+  border-radius: 6px 6px 18px 18px;
+  outline: 3px solid var(--milk);
+}
+.deck-theme-kitchen .slide .deck-say {
+  grid-template-columns: 1fr 90px;
+  margin-top: 20px;
+}
+.deck-theme-kitchen .deck-say i {
+  display: none;
+}
+.deck-theme-kitchen .deck-say b {
+  line-height: 1.5;
+}
+.deck-theme-kitchen .deck-say small {
+  margin-top: 10px;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.5;
+  text-align: right;
+}
+
+/* ------------------------------------------------------------ upright phone */
+@media screen and (max-width: 768px) and (orientation: portrait) {
+  .deck-theme-kitchen .deck-track li {
+    min-width: 104px;
+  }
+  .kit-room {
+    left: -280px;
+  }
+  /* what comes with the next clicks shows faintly, so the slip isn't bare */
+  .deck-theme-kitchen .slide [data-step].is-off {
+    visibility: visible;
+    opacity: 0.16;
+  }
+  .deck-theme-kitchen .deck-page-body td code {
+    white-space: normal;
+    overflow-wrap: normal;
+  }
+  .is-upright .kit-icon {
+    display: none;
+  }
+  .deck-theme-kitchen .is-upright .deck-node {
+    padding-inline: 4px;
+    text-align: center;
+  }
+  .deck-theme-kitchen .slide .deck-say {
+    grid-template-columns: 1fr;
+  }
+  .deck-cover .kit-chef {
+    right: 60px;
+    bottom: 130px;
+    width: 600px;
+  }
+  /* the steel counter keeps the chef's feet, just above the buttons */
+  .kit-room .kit-counter {
+    display: none;
+  }
+}
+@media print {
+  .deck-theme-kitchen {
+    --tile: #1d5a4b;
+  }
+}

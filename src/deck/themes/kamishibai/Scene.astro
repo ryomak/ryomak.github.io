@@ -1,0 +1,52 @@
+---
+/** A snowy night in layered paper, for the cover. Each layer is its own sheet, so it can rise by itself. */
+import { edge, forest, hill, rand, star } from './cut'
+
+interface Props {
+  /** a big moon: its centre and radius */
+  moon?: [number, number, number]
+  /** y of the snow in front */
+  ground?: number
+}
+const { moon, ground = 578 } = Astro.props
+
+const [sky, far, mid, near] = ['#1f3247', '#34506a', '#2a4a56', '#1f3d40']
+const seed = 65 + ground
+const midEdge = edge(ground - 62, 18, seed + 2)
+const nearEdge = edge(ground - 22, 10, seed + 4)
+const layers = [
+  { d: hill(ground - 118, 26, seed), fill: far },
+  {
+    d: hill(ground - 62, 18, seed + 2) + forest(midEdge, 15, 120, seed),
+    fill: mid,
+  },
+  {
+    d: hill(ground - 22, 10, seed + 4) + forest(nearEdge, 9, 96, seed + 9),
+    fill: near,
+  },
+  { d: hill(ground, 7, seed + 6), fill: '#f7f0e1' },
+]
+const stars = Array.from({ length: 26 }, (_, i) =>
+  star(
+    60 + rand(i + seed) * 1160,
+    60 + rand(i + seed + 40) * 330,
+    3 + rand(i + seed + 80) * 6,
+    4,
+    0.3,
+  ),
+).join('')
+---
+
+<div class="kami-scene" style={`background:${sky}`} aria-hidden="true">
+  {moon && (
+    <svg class="kami-sheet kami-bigmoon" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMax slice">
+      <circle cx={moon[0]} cy={moon[1]} r={moon[2] * 1.34} fill="#2a4259" />
+      <circle cx={moon[0]} cy={moon[1]} r={moon[2] * 1.16} fill="#3d5a73" />
+      <circle cx={moon[0]} cy={moon[1]} r={moon[2]} fill="#f3e6c8" />
+    </svg>
+  )}
+  <svg class="kami-stars" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMax slice"><path d={stars} fill="#e9cf93" /></svg>
+  {layers.map(({ d, fill }, i) => (
+    <svg class="kami-sheet kami-rise-up" style={`--i:${i}`} viewBox="0 0 1280 720" preserveAspectRatio="xMidYMax slice"><path d={d} fill={fill} /></svg>
+  ))}
+</div>

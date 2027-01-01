@@ -1,0 +1,39 @@
+.deck-theme-paper {
+  --deck-bg: #f7f3ea;
+  --deck-ink: #1f2524;
+  --deck-muted: #64706c;
+  --deck-line: rgba(31, 37, 36, 0.18);
+  --deck-accent: #0f8b8d;
+  --deck-warm: #b45f1c;
+  --deck-panel: rgba(250, 247, 240, 0.9);
+  --deck-code-bg: #ece5d8;
+  --deck-strong: #0d1615;
+  --deck-shadow: rgba(37, 32, 22, 0.18);
+  --deck-wash-1: rgba(15, 139, 141, 0.12);
+  --deck-wash-2: rgba(180, 95, 28, 0.08);
+  font-family: Georgia, 'Times New Roman', serif;
+}
+.deck-theme-paper .deck-body,
+.deck-theme-paper {
+  font-family: Georgia, 'Times New Roman', serif;
+}
+.deck-theme-paper .slide {
+  background:
+    linear-gradient(90deg, rgba(31, 37, 36, 0.045) 1px, transparent 1px),
+    linear-gradient(rgba(31, 37, 36, 0.035) 1px, transparent 1px),
+    radial-gradient(circle at 86% 14%, var(--deck-wash-1), transparent 30%);
+  background-size: 44px 44px, 44px 44px, auto;
+}
+.deck-theme-paper .slide h1,
+.deck-theme-paper .slide h2 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 700;
+  color: var(--deck-strong);
+}
+.deck-theme-paper .slide .metric,
+.deck-theme-paper .slide .card,
+.deck-theme-paper .slide .node,
+.deck-theme-paper .slide .step {
+  border-radius: 2px;
+  box-shadow: none;
+}

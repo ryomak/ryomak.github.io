@@ -1,0 +1,26 @@
+---
+/**
+ * An old ramen shop. The track is the menu on the wall, and the bowl beside
+ * it fills up as the deck goes on.
+ */
+import '@fontsource/potta-one/400.css'
+import '@fontsource/zen-kaku-gothic-new/500.css'
+import '@fontsource/zen-kaku-gothic-new/700.css'
+import '@fontsource/zen-kaku-gothic-new/900.css'
+import Bowl from './Bowl.astro'
+
+---
+
+<div class="ramen-shop"><i class="ramen-counter"></i></div>
+<div class="ramen-rail"><Bowl /></div>
+
+<script>
+  import { onDeckState } from '../../client/stage'
+
+  const layers = Array.from(document.querySelectorAll('.ramen-rail [data-layer]'))
+  if (layers.length > 0)
+    onDeckState(({ index, total }) => {
+      const filled = Math.floor((index / (total - 1)) * layers.length + 0.001)
+      layers.forEach((l, i) => l.classList.toggle('is-in', i < filled))
+    })
+</script>

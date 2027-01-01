@@ -42,20 +42,13 @@ const slidesCollection = defineCollection({
     description: z.string().optional(),
     draft: z.boolean().optional(),
     event: z.string().optional(),
-    theme: z
-      .enum([
-        'midnight',
-        'paper',
-        'studio',
-        'terminal',
-        'sunset',
-        'kamishibai',
-        'shinshun',
-        'ramen',
-        'kitchen',
-      ])
-      .default('midnight'),
-    /** flips on the slide splitter in src/plugins/remark-slides.mjs */
+    /** a folder in src/deck/themes */
+    theme: z.string().default('midnight'),
+    /** stops along the top that a slide lights up with `at` */
+    track: z.array(z.string()).optional(),
+    /** address that the `src` of a slide is added to */
+    source: z.string().optional(),
+    /** flips on the slide splitter in src/deck/remark-slides.mjs */
     slides: z.literal(true).default(true),
   }),
 })

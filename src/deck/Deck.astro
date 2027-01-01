@@ -1,0 +1,110 @@
+---
+/**
+ * A whole slide deck as a page of its own. It knows nothing of the site around
+ * it: the page that uses it passes the content, and puts its own <head> tags in
+ * the `head` slot. remark-slides.mjs has already split the content into
+ * <section class="slide">; this adds the 1280x720 stage that is scaled to the
+ * window, the theme, and the controls. See docs/slides.md.
+ */
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js'
+import '@fontsource/roboto/400.css'
+import '@fontsource/roboto/700.css'
+import '@fontsource-variable/jetbrains-mono'
+import './styles/deck.css'
+import './styles/steps.css'
+import './styles/parts.css'
+// after the shared styles, so that a theme's rules win
+import { DEFAULT_THEME, loadTheme } from './themes'
+
+interface Props {
+  title: string
+  Content: AstroComponentFactory
+  theme?: string
+  /** names of the stops along the top, which slides light up with `at` */
+  track?: string[]
+  /** address that the `src` of a slide is added to */
+  source?: string
+  /** where the ← button goes */
+  home?: string
+}
+const { title, Content, theme = DEFAULT_THEME, track = [], source, home = '/' } = Astro.props
+const { Stage, Backdrop, parts } = loadTheme(theme)
+Astro.locals.deck = { source }
+---
+
+<!DOCTYPE html>
+<html lang="ja" class="deck-html">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <slot name="head" />
+  </head>
+  <body class:list={['deck-body', `deck-theme-${theme}`, Stage && 'has-scenery']}>
+    {Backdrop && <Backdrop />}
+    <main class="deck" data-deck aria-label={title}>
+      <div class="deck-stage" data-deck-stage>
+        {Stage && <div class="deck-scenery" aria-hidden="true"><Stage title={title} /></div>}
+        {track.length > 0 && <ol class="deck-track" aria-hidden="true">{track.map(name => <li>{name}</li>)}</ol>}
+        <div class="deck-actors" aria-hidden="true">
+          <span data-actor="main">メイン</span>
+          <span data-actor="sub">サブエージェント</span>
+        </div>
+        <div class="deck-slides"><Content components={parts} /></div>
+      </div>
+    </main>
+
+    <div class="deck-ui" data-deck-ui>
+      <a class="deck-home" href={home} aria-label="All decks" target="_top" data-no-swup>←</a>
+      <button class="deck-tool" data-deck-thumbs-toggle aria-label="Thumbnails" title="Thumbnails (T)">▦</button>
+      <button class="deck-tool" data-deck-overview aria-label="Overview" title="Overview (O)">□</button>
+      <span class="deck-title">{title}</span>
+      <span class="deck-clock" data-deck-clock>00:00</span>
+      <!-- touch devices have no keyboard and shouldn't have to guess at swiping -->
+      <button class="deck-nav" data-deck-prev aria-label="Previous slide">‹</button>
+      <span class="deck-count"><b data-deck-current>1</b> / <span data-deck-total>1</span></span>
+      <button class="deck-nav" data-deck-next aria-label="Next slide">›</button>
+      <button class="deck-tool" data-deck-fullscreen aria-label="Fullscreen" title="Fullscreen (F)">⛶</button>
+      <button class="deck-tool deck-tool-pdf" data-deck-print aria-label="Export PDF" title="Export PDF (P)">PDF</button>
+      <button class="deck-tool" data-deck-help-toggle aria-label="Shortcuts" title="Shortcuts (?)">?</button>
+    </div>
+    <div class="deck-progress" data-deck-progress aria-hidden="true"><i></i></div>
+
+    <aside class="deck-thumbs" data-deck-thumbs aria-label="Slide thumbnails" hidden>
+      <div class="deck-thumbs-head">
+        <span>Slides</span>
+        <button data-deck-thumbs-close aria-label="Close thumbnails">×</button>
+      </div>
+      <ol data-deck-thumbs-list></ol>
+    </aside>
+
+    <aside class="deck-presenter" data-deck-presenter aria-label="Presenter panel" hidden>
+      <div>
+        <span class="deck-presenter-kicker">current</span>
+        <strong data-deck-current-title></strong>
+      </div>
+      <div>
+        <span class="deck-presenter-kicker">next</span>
+        <strong data-deck-next-title></strong>
+      </div>
+    </aside>
+
+    <div class="deck-help" data-deck-help hidden>
+      <h2>Shortcuts</h2>
+      <dl>
+        <dt>→ / Space / J</dt><dd>next step / slide</dd>
+        <dt>← / K</dt><dd>previous step / slide</dd>
+        <dt>Home / End</dt><dd>first / last</dd>
+        <dt>O</dt><dd>overview</dd>
+        <dt>T</dt><dd>thumbnails</dd>
+        <dt>S</dt><dd>presenter panel</dd>
+        <dt>F</dt><dd>fullscreen / exit</dd>
+        <dt>Esc</dt><dd>exit fullscreen / close panel</dd>
+        <dt>P</dt><dd>export PDF</dd>
+        <dt>?</dt><dd>this panel</dd>
+      </dl>
+    </div>
+
+    <script src="./client/deck.ts"></script>
+  </body>
+</html>
