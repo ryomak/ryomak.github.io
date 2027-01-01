@@ -1,29 +1,29 @@
 export type IconName =
-  | 'slip'
-  | 'chef'
-  | 'recipe'
-  | 'tool'
-  | 'cook'
-  | 'taste'
+  | 'prompt'
+  | 'parent'
+  | 'playbook'
+  | 'skill'
+  | 'agent'
+  | 'check'
   | 'rule'
-  | 'plate'
-  | 'judge'
+  | 'pr'
 
 /** Small flat pictures for the boards; 48x48. */
 export default function Icon({ name }: { name: IconName }) {
   return (
     <svg className='kit-icon' viewBox='0 0 48 48' aria-hidden='true'>
-      {name === 'slip' && (
+      {name === 'prompt' && (
         <>
-          <path d='M10 4H38V44L31 39L24 44L17 39L10 44Z' fill='#fdfffc' />
+          <rect x='3' y='8' width='42' height='33' rx='5' fill='#20302b' />
           <path
-            d='M16 14H32M16 22H32M16 30H25'
-            stroke='#5d6f68'
+            d='M11 18L18 24L11 30M22 31H34'
+            fill='none'
+            stroke='#f4c44e'
             strokeWidth='4'
           />
         </>
       )}
-      {name === 'chef' && (
+      {name === 'parent' && (
         <>
           <ellipse cx='24' cy='32' rx='15' ry='14' fill='#e2ab4f' />
           <path
@@ -35,7 +35,7 @@ export default function Icon({ name }: { name: IconName }) {
           <path d='M12 40Q24 46 36 40L34 46H14Z' fill='#d8402b' />
         </>
       )}
-      {name === 'cook' && (
+      {name === 'agent' && (
         <>
           <ellipse cx='24' cy='31' rx='14' ry='14' fill='#e2ab4f' />
           <path
@@ -46,7 +46,7 @@ export default function Icon({ name }: { name: IconName }) {
           <circle cx='29' cy='31' r='2.4' fill='#20302b' />
         </>
       )}
-      {name === 'recipe' && (
+      {name === 'playbook' && (
         <>
           <rect x='8' y='5' width='32' height='38' rx='4' fill='#d8402b' />
           <rect x='14' y='5' width='26' height='38' rx='3' fill='#fdfffc' />
@@ -57,72 +57,45 @@ export default function Icon({ name }: { name: IconName }) {
           />
         </>
       )}
-      {name === 'tool' && (
+      {name === 'skill' && (
         <>
-          <path d='M7 20H37Q36 36 27 38H17Q8 36 7 20Z' fill='#33453f' />
+          <path d='M8 4H30L40 14V44H8Z' fill='#1d5a4b' />
           <path
-            d='M36 22L46 15'
-            stroke='#33453f'
-            strokeWidth='6'
-            strokeLinecap='round'
+            d='M20 20L14 27L20 34M28 20L34 27L28 34'
+            fill='none'
+            stroke='#fdfffc'
+            strokeWidth='4'
           />
-          <path d='M16 15V7M23 15V4M30 15V7' stroke='#f4c44e' strokeWidth='5' />
         </>
       )}
-      {name === 'taste' && (
+      {name === 'check' && (
         <>
+          <circle cx='24' cy='24' r='20' fill='#23785f' />
           <path
-            d='M8 42L27 21'
-            stroke='#8fa0a2'
-            strokeWidth='6'
-            strokeLinecap='round'
-          />
-          <ellipse
-            cx='32'
-            cy='15'
-            rx='9'
-            ry='13'
-            fill='#8fa0a2'
-            transform='rotate(42 32 15)'
-          />
-          <ellipse
-            cx='32'
-            cy='15'
-            rx='5.5'
-            ry='9'
-            fill='#d8402b'
-            transform='rotate(42 32 15)'
+            d='M14 25L21 32L34 17'
+            fill='none'
+            stroke='#fdfffc'
+            strokeWidth='5'
           />
         </>
       )}
       {name === 'rule' && (
         <>
-          <path d='M12 9L24 2L36 9V46H12Z' fill='#e2ab4f' />
-          <path
-            d='M24 15V38M17 22H31M19 31H29'
-            stroke='#20302b'
-            strokeWidth='4'
-          />
+          <path d='M11 4H37V45L24 36L11 45Z' fill='#b5301e' />
+          <path d='M18 14H30M18 23H30' stroke='#fdfffc' strokeWidth='4' />
         </>
       )}
-      {name === 'plate' && (
+      {name === 'pr' && (
         <>
-          <ellipse cx='24' cy='36' rx='22' ry='8' fill='#8fa0a2' />
-          <path d='M7 33A17 20 0 0 1 41 33Z' fill='#c8d2d2' />
-          <circle cx='24' cy='11' r='4' fill='#d8402b' />
-        </>
-      )}
-      {name === 'judge' && (
-        <>
-          <rect x='9' y='7' width='30' height='37' rx='4' fill='#1d5a4b' />
-          <rect x='14' y='13' width='20' height='26' fill='#fdfffc' />
-          <rect x='17' y='3' width='14' height='8' rx='3' fill='#8fa0a2' />
           <path
-            d='M18 26L23 31L31 20'
+            d='M13 14V34M35 34V24Q35 14 24 14'
             fill='none'
-            stroke='#d8402b'
-            strokeWidth='4'
+            stroke='#20302b'
+            strokeWidth='5'
           />
+          <circle cx='13' cy='10' r='6' fill='#d8402b' />
+          <circle cx='13' cy='38' r='6' fill='#d8402b' />
+          <circle cx='35' cy='38' r='6' fill='#23785f' />
         </>
       )}
     </svg>

@@ -1,8 +1,8 @@
 ---
-title: pstack は、AI の厨房をどう回すか
+title: pstack のしくみと設計を、コードから読む
 emoji: '🥔'
 published: 2027-01-01
-description: AI エージェントに、調べてから作らせ、証拠を出させるスキル集 pstack のしくみを、ポテトの洋食屋の厨房にたとえて、実物のコードから読み解く
+description: AI エージェントに、調べてから作らせ、証拠を出させるスキル集 pstack。入口のスキルから playbook、サブエージェント、検証までを、実際のファイルで追う
 theme: kitchen
 slides: true
 ---
@@ -16,9 +16,9 @@ import Rules from '@components/deck/kitchen/Rules.tsx'
 import Slip from '@components/deck/kitchen/Slip.astro'
 
 <Full class="kit-open-slide">
-  <p class="kit-date">ポテトの洋食屋　厨房見学</p>
-  <h1 style="--i: 1">pstack は、<br />AI の厨房を<br />どう回すか</h1>
-  <p style="--i: 2; top: 458px">実物のコードから読む、しくみと考え方<br />pstack v0.15.51（2026 年 12 月 31 日時点）</p>
+  <p class="kit-date">AI コーディングエージェントのスキル設計</p>
+  <h1 style="--i: 1">pstack の<br />しくみと設計を<br />コードから読む</h1>
+  <p style="--i: 2; top: 458px">スキル、playbook、サブエージェント、検証<br />pstack v0.15.51（2026 年 12 月 31 日時点）</p>
   <Chef hold="pan" />
 </Full>
 
@@ -33,9 +33,9 @@ import Slip from '@components/deck/kitchen/Slip.astro'
       <li>Cursor 向けに作られ、Claude Code でも使えます。</li>
     </ul>
     <div class="kit-card is-potato" data-step="1">
-      <h3>この資料のたとえ</h3>
-      <p>potato（じゃがいも）と poteto。名前にちなんで、pstack を **ポテトの洋食屋の厨房** として見ていきます。</p>
-      <p style="margin-top: 12px">あなたは注文するお客さん、AI は厨房で働く人たちです。</p>
+      <h3>先に、3 つの用語</h3>
+      <p>**スキル**：AI に読ませる手順書。1 つが 1 つの `SKILL.md`。</p>
+      <p style="margin-top: 8px">**playbook**：バグ修正など、作業の種類ごとの手順。</p><p style="margin-top: 8px">**サブエージェント**：元の AI が、作業を任せるために起動する別の AI。</p>
     </div>
   </div>
   <p class="key" data-step="2">pstack が変えるのは、AI の賢さではなく、仕事の進め方。</p>
@@ -46,17 +46,17 @@ import Slip from '@components/deck/kitchen/Slip.astro'
 <Slip title="任せきりにすると、何が困るか" at={[0, 3, 5]}>
   <Pass client:load height={280}
     nodes={[
-      { id: 'you', x: 20, y: 86, w: 236, icon: 'slip', title: 'あなた', text: '「直して」と頼む', tone: 'potato' },
-      { id: 'ai', x: 304, y: 86, w: 236, icon: 'cook', title: 'AI', text: '思いつきで書く', tone: 'leaf' },
-      { id: 'done', x: 588, y: 86, w: 236, icon: 'plate', title: 'できました', text: 'ビルドは通った' },
-      { id: 'review', x: 872, y: 86, w: 236, icon: 'taste', title: 'あなた', text: '動かして確認', tone: 'tomato' },
+      { id: 'you', x: 20, y: 86, w: 236, icon: 'prompt', title: 'あなた', text: '「直して」と頼む', tone: 'potato' },
+      { id: 'ai', x: 304, y: 86, w: 236, icon: 'agent', title: 'AI', text: '思いつきで書く', tone: 'leaf' },
+      { id: 'done', x: 588, y: 86, w: 236, icon: 'pr', title: 'できました', text: 'ビルドは通った' },
+      { id: 'review', x: 872, y: 86, w: 236, icon: 'check', title: 'あなた', text: '動かして確認', tone: 'tomato' },
     ]}
     links={[['you', 'ai'], ['ai', 'done'], ['done', 'review']]}
     steps={[
-      { to: 'you', station: 0, dish: '注文', title: '頼むのは、一言で済む', text: 'ここまでは楽です。' },
+      { to: 'you', station: 0, dish: 'prompt', title: '頼むのは、一言で済む', text: 'ここまでは楽です。' },
       { to: 'ai', station: 3, dish: '最初の案', title: '原因を確かめる前に、手が動き出す', text: 'AI は書くのが速いので、最初に思いついた案のまま進みがちです。' },
-      { to: 'done', station: 5, dish: '大量の差分', title: '「動くはず」のまま、料理が出てくる', text: 'コンパイルが通ったことと、直ったことは別です。' },
-      { to: 'review', station: 4, dish: '味見', title: '味見をするのは、結局あなた', text: 'AI を 10 人に増やすと、確かめていない料理が 10 皿並ぶだけです。' },
+      { to: 'done', station: 5, dish: '大量の差分', title: '「動くはず」のまま、差分が返ってくる', text: 'コンパイルが通ったことと、直ったことは別です。' },
+      { to: 'review', station: 4, dish: '検証', title: '検証するのは、結局あなた', text: 'AI を 10 並列にすると、確かめていない差分が 10 本たまるだけです。' },
     ]} />
 </Slip>
 
@@ -69,36 +69,36 @@ import Slip from '@components/deck/kitchen/Slip.astro'
   </div>
   <div class="kit-cols" style="--n: 3; margin-top: 22px">
     <div class="kit-card is-leaf" data-step="1"><h3>1. 深く</h3><p>調べてから作り、本物を動かした証拠まで出させる。</p></div>
-    <div class="kit-card is-potato" data-step="2"><h3>2. 信頼できる</h3><p>証拠つきで返ってくるなら、1 人の AI に任せられる。</p></div>
-    <div class="kit-card is-tomato" data-step="3"><h3>3. 並べられる</h3><p>1 人を信頼できて初めて、何人も同時に走らせられる。</p></div>
+    <div class="kit-card is-potato" data-step="2"><h3>2. 信頼できる</h3><p>証拠つきで返ってくるなら、1 つの AI に任せられる。</p></div>
+    <div class="kit-card is-tomato" data-step="3"><h3>3. 並べられる</h3><p>1 つを信頼できて初めて、いくつも同時に走らせられる。</p></div>
   </div>
   <p class="key" data-step="4">目標は、コードの量を増やすことではない。少なく、質の高いコードを書くこと。</p>
 </Slip>
 
 ---
 
-<Slip title="厨房の全体図" at={[0, 1, 2, 3, 4, 5]}>
+<Slip title="pstack の全体構造" at={[0, 1, 2, 3, 4, 5]}>
   <Pass client:load height={312}
     nodes={[
-      { id: 'order', x: 24, y: 108, w: 176, icon: 'slip', title: '注文', text: 'あなた', tone: 'potato' },
-      { id: 'chef', x: 262, y: 108, w: 236, icon: 'chef', title: '料理長', text: '/poteto-mode', tone: 'tomato' },
-      { id: 'recipe', x: 262, y: 12, w: 236, h: 76, icon: 'recipe', title: 'レシピ 22', text: 'playbook' },
-      { id: 'rule', x: 262, y: 224, w: 236, h: 76, icon: 'rule', title: '心得 24', text: 'principle' },
-      { id: 'tool', x: 566, y: 12, w: 236, h: 76, icon: 'tool', title: '道具 35', text: 'skill' },
-      { id: 'cook', x: 566, y: 108, w: 236, icon: 'cook', title: '料理人 2 種', text: 'subagent', tone: 'leaf' },
-      { id: 'taste', x: 566, y: 224, w: 236, h: 76, icon: 'taste', title: '味見', text: '動かした証拠' },
-      { id: 'plate', x: 880, y: 108, w: 222, icon: 'plate', title: '配膳', text: 'PR と報告', tone: 'potato' },
+      { id: 'order', x: 24, y: 108, w: 176, icon: 'prompt', title: 'prompt', text: 'あなた', tone: 'potato' },
+      { id: 'chef', x: 262, y: 108, w: 236, icon: 'parent', title: '親 agent', text: '/poteto-mode', tone: 'tomato' },
+      { id: 'recipe', x: 262, y: 12, w: 236, h: 76, icon: 'playbook', title: 'playbook', text: '22 個' },
+      { id: 'rule', x: 262, y: 224, w: 236, h: 76, icon: 'rule', title: 'principle', text: '原則 24 個' },
+      { id: 'tool', x: 566, y: 12, w: 236, h: 76, icon: 'skill', title: 'skill', text: '35 個' },
+      { id: 'cook', x: 566, y: 108, w: 236, icon: 'agent', title: 'subagent', text: '2 種類', tone: 'leaf' },
+      { id: 'taste', x: 566, y: 224, w: 236, h: 76, icon: 'check', title: '検証', text: '実行した証拠' },
+      { id: 'plate', x: 880, y: 108, w: 222, icon: 'pr', title: 'PR', text: 'コミットと報告', tone: 'potato' },
     ]}
     links={[['order', 'chef'], ['chef', 'recipe'], ['chef', 'rule'], ['recipe', 'tool'], ['chef', 'cook'], ['tool', 'cook'], ['cook', 'taste'], ['cook', 'plate']]}
     steps={[
-      { to: 'order', station: 0, dish: '直して', title: '注文：ゴールと、終わりの条件を伝える', text: 'やり方は書きません。それは厨房の仕事です。' },
-      { to: 'chef', station: 0, dish: '注文票', title: '料理長：注文を受けて、進め方を決める', text: 'あなたが話していた AI 自身が、この役になります。入口はここ 1 つです。' },
-      { to: 'recipe', station: 1, dish: 'bug-fix.md', title: 'レシピ：仕事の種類ごとに決まった手順', text: 'バグ修正、機能追加、性能改善など 22 種類。1 つ選んで、手順を TODO に写します。' },
-      { to: 'rule', station: 1, dish: '札', title: '心得：迷ったときの判断基準', text: '「最小の変更で済ませる」「動かして確かめる」など 24 枚。' },
-      { to: 'tool', station: 2, dish: 'architect', title: '道具：手順の途中で使う、専門の技', text: '設計を比べる、別の AI に壊させる、文章を直すなど。単体でも呼べます。' },
-      { to: 'cook', station: 3, dish: '下ごしらえ', title: '料理人：手を動かす、別の AI', text: '調査や実装を任されます。料理長は、段取りと確認に集中します。' },
-      { to: 'taste', station: 4, dish: '証拠', title: '味見：本物を動かして、証拠を残す', text: '確かめられなかったら「わからない」と報告します。合格とは言いません。' },
-      { to: 'plate', station: 5, dish: 'PR', title: '配膳：小さなコミットと、短い説明', text: 'PR は、変更を取り込んでもらうための依頼です。読む人が 1 分でつかめる説明を付けます。' },
+      { to: 'order', station: 0, dish: '直して', title: 'prompt：ゴールと、完了条件を伝える', text: 'やり方は書きません。手順は playbook が決めます。' },
+      { to: 'chef', station: 0, dish: 'SKILL.md', title: '親エージェント：依頼を分類し、進め方を決める', text: '/poteto-mode を受け取ったチャットの AI が、そのまま親になります。入口はここ 1 つです。' },
+      { to: 'recipe', station: 1, dish: 'bug-fix.md', title: 'playbook：作業の種類ごとに決まった手順', text: 'バグ修正、機能追加、性能改善など 22 種類。1 つ選んで、手順を TODO に写します。' },
+      { to: 'rule', station: 1, dish: 'principle-*', title: 'principle：迷ったときの判断基準', text: '「最小の変更で済ませる」「動かして確かめる」など 24 個の原則です。' },
+      { to: 'tool', station: 2, dish: 'architect', title: 'skill：手順の途中で呼び出す、専門の手順書', text: '設計を比べる、別の AI に壊させる、文章を直すなど。単体でも呼べます。' },
+      { to: 'cook', station: 3, dish: 'Task', title: 'subagent：調査や実装を任される、別の AI', text: '自分専用のコンテキスト（AI が一度に扱える記憶）で動きます。親は、計画とレビューに集中します。' },
+      { to: 'taste', station: 4, dish: '証拠', title: '検証：本物を動かして、証拠を残す', text: '確かめられなかったら「わからない」と報告します。合格とは言いません。' },
+      { to: 'plate', station: 5, dish: 'PR', title: 'PR：小さなコミットと、短い説明', text: 'PR は、変更を取り込んでもらうための依頼です。レビューする人が 1 分でつかめる説明を付けます。' },
     ]} />
 </Slip>
 
@@ -128,11 +128,11 @@ pstack/
 </div>
 <div class="kit-small">
   <ul class="kit-list">
-    <li data-step="1">**料理長** は `poteto-mode/SKILL.md`。この 1 枚が入口です。</li>
-    <li data-step="2">**レシピ** は、その中の `playbooks/`。</li>
-    <li data-step="3">**道具** は、1 つずつフォルダに分かれた `SKILL.md`。スキルとは、AI に読ませる手順書のことです。料理長も含めて 36 個。</li>
-    <li data-step="4">**心得** も、形はスキルです。名前が `principle-` で始まります。</li>
-    <li data-step="5">**料理人** は `agents/`。別の AI を起動するときの、役の設定です。</li>
+    <li data-step="1">**入口** は `poteto-mode/SKILL.md`。</li>
+    <li data-step="2">**playbook** は、その中の `playbooks/`。</li>
+    <li data-step="3">**スキル** は、1 フォルダに 1 つの `SKILL.md`。入口の poteto-mode も含めて 36 個です。</li>
+    <li data-step="4">**原則** も、形はスキルです。名前が `principle-` で始まります。</li>
+    <li data-step="5">**サブエージェント** は `agents/`。使うモデルと役割を書いた、定義ファイルです。</li>
   </ul>
 </div>
 </div>
@@ -143,13 +143,13 @@ pstack/
 
 <Full class="kit-open-slide">
   <h2>しくみ</h2>
-  <p style="--i: 1">料理長は、何を読み、<br />どうやってレシピを選ぶのか。</p>
+  <p style="--i: 1">poteto-mode は、何を読ませ、<br />どうやって playbook を選ぶのか。</p>
   <Chef hold="recipe" />
 </Full>
 
 ---
 
-<Slip title="料理長の指示書は、名札から始まる" at={0} sec="skills/poteto-mode/SKILL.md（一部を省略）">
+<Slip title="入口のスキルは、手で呼ばないと動かない" at={0} sec="skills/poteto-mode/SKILL.md（一部を省略）">
 <div class="kit-cols kit-wrap" style="grid-template-columns: 590px 1fr; gap: 32px">
 <div>
 
@@ -166,88 +166,88 @@ disable-model-invocation: true
 
 </div>
 <ul class="kit-list">
-<li>先頭の `---` で囲まれた部分は、スキルの名札です。</li>
+<li>先頭の `---` で囲まれた部分は、スキルの設定（frontmatter）です。</li>
 <li data-step="1">`disable-model-invocation: true` は、**AI が自分の判断では開かない** という設定です。</li>
-<li data-step="2">つまり、入れただけでは何も起きません。あなたが `/poteto-mode` と打って、初めて厨房が動きます。</li>
+<li data-step="2">つまり、入れただけでは何も起きません。あなたが `/poteto-mode` と打って、初めて読み込まれます。</li>
 </ul>
 </div>
 <p class="key" data-step="3">60 個のスキルのうち、59 個がこの設定。例外は、初期設定をする setup-pstack だけ。</p>
-<p class="note" data-step="3">60 個は、道具など 36 個と、心得 24 個の合計です。</p>
+<p class="note" data-step="3">60 個は、スキル 36 個と、原則 24 個の合計です。</p>
 </Slip>
 
 ---
 
-<Slip title="指示書には、何が書いてあるか" at={[0, 1]} sec="SKILL.md の見出し順">
+<Slip title="poteto-mode の SKILL.md に書いてあること" at={[0, 1]} sec="SKILL.md の見出し順">
   <table class="kit-tight">
-    <thead><tr><th>見出し</th><th>書いてあること</th><th>厨房でいうと</th></tr></thead>
+    <thead><tr><th>見出し</th><th>書いてあること</th><th>役割</th></tr></thead>
     <tbody>
-      <tr><td>Non-negotiables</td><td>必ず守る決まり。最初に、ゴールと「それを満たす最小の変更」を言い直す</td><td>注文の復唱</td></tr>
-      <tr data-step="1"><td>Principles</td><td>24 の心得の見出しと、それぞれを使う場面</td><td>壁の札</td></tr>
-      <tr data-step="2"><td>Autonomy</td><td>聞かずに進めてよいことと、必ず止まること</td><td>店長に聞く基準</td></tr>
-      <tr data-step="3"><td>Subagents</td><td>別の AI の起動のしかたと、役ごとのモデル</td><td>人の配置</td></tr>
-      <tr data-step="4"><td>Writing the reply</td><td>短い文で書く。主張には、証拠か「推測」などの札を付ける</td><td>料理の説明</td></tr>
-      <tr data-step="5"><td>Playbooks</td><td>仕事をレシピに当てはめ、その手順を最初に TODO へ写す</td><td>レシピ棚</td></tr>
+      <tr><td>Non-negotiables</td><td>必ず守る決まり。最初に、ゴールと「それを満たす最小の変更」を言い直す</td><td>常に効くルール</td></tr>
+      <tr data-step="1"><td>Principles</td><td>24 の原則の索引と、それぞれを使う場面</td><td>判断基準の索引</td></tr>
+      <tr data-step="2"><td>Autonomy</td><td>聞かずに進めてよいことと、必ず止まること</td><td>権限の境界</td></tr>
+      <tr data-step="3"><td>Subagents</td><td>別の AI の起動のしかたと、役ごとのモデル</td><td>委譲のルール</td></tr>
+      <tr data-step="4"><td>Writing the reply</td><td>短い文で書く。主張には、証拠か「推測」などの区別を付ける</td><td>出力の形式</td></tr>
+      <tr data-step="5"><td>Playbooks</td><td>依頼を playbook に当てはめ、その手順を最初に TODO へ写す</td><td>ルーティング</td></tr>
     </tbody>
   </table>
-  <p class="key" data-step="6">全部で約 1,700 語。くわしい中身は書かず、「どこを開くか」だけを教える案内板になっている。</p>
+  <p class="key" data-step="6">全部で約 1,700 語。くわしい中身は書かず、「いつ、どのファイルを開くか」を教える索引になっている。</p>
 </Slip>
 
 ---
 
-<Slip title="全部は読まない。使う分だけ開く" at={1} sec="英単語の数（wc -w で計測）">
+<Slip title="コンテキストの節約：使うファイルだけ読む" at={1} sec="英単語の数（wc -w で計測）">
   <div class="kit-bars">
-    <b>料理長の指示書</b><span class="is-read"><i style="--v: 0.209"></i>1,700</span>
-    <b>バグ修正のレシピ</b><span class="is-read"><i style="--v: 0.045"></i>367</span>
-    <b>PR を出すレシピ</b><span class="is-read"><i style="--v: 0.0166"></i>135</span>
-    <b>レシピ 22 個の全部</b><span><i style="--v: 1"></i>8,141</span>
-    <b>心得 24 枚の全部</b><span><i style="--v: 0.408"></i>3,325</span>
+    <b>poteto-mode の SKILL.md</b><span class="is-read"><i style="--v: 0.209"></i>1,700</span>
+    <b>bug-fix.md</b><span class="is-read"><i style="--v: 0.045"></i>367</span>
+    <b>opening-a-pr.md</b><span class="is-read"><i style="--v: 0.0166"></i>135</span>
+    <b>playbook 22 個の合計</b><span><i style="--v: 1"></i>8,141</span>
+    <b>原則 24 個の合計</b><span><i style="--v: 0.408"></i>3,325</span>
   </div>
-  <p class="note">赤は、バグ修正で必ず開くもの。灰色は、置いてある量です。心得や道具は、使うものだけを追加で開きます。</p>
-  <p class="key" data-step="1">AI が一度に覚えておける量（コンテキスト）には限りがある。棚に置いておき、要るときだけ取り出す。</p>
-  <p data-step="2" style="margin-top: 14px">心得にもルールがあります。**この仕事で本文を開いた心得しか、返答で引用してはいけません。** 名前だけ借りた「読んだふり」を防ぐためです。</p>
+  <p class="note">赤は、バグ修正で必ず開くもの。灰色は、全部の量です。原則やほかのスキルは、使うものだけを追加で開きます。</p>
+  <p class="key" data-step="1">AI が一度に扱える量（コンテキスト）には限りがある。最初は索引だけを読み、本文は要るときに開く。</p>
+  <p data-step="2" style="margin-top: 14px">原則の引用にも、決まりがあります。**このセッションで本文を開いた原則しか、返答で引用してはいけません。**</p>
 </Slip>
 
 ---
 
-<Slip title="注文を押すと、レシピが決まる" at={[0, 1]} sec="playbooks/*.md を要約">
+<Slip title="依頼を押すと、選ばれる playbook がわかる" at={[0, 1]} sec="playbooks/*.md を要約">
   <Router client:load orders={[
     { order: '再試行のあと、通知が 2 通届く。まず再現して', playbook: 'Bug fix', file: 'playbooks/bug-fix.md', why: '壊れているものを直す', steps: ['自分で再現する', '原因を半分ずつ絞り込む', '直し方を決めて、実装を任せる', '同じ場所で確かめる', '失敗するテスト、修正の順にコミット', 'PR を出す'] },
     { order: 'キャンセル処理は、どう動いている？', playbook: 'Investigation', file: 'playbooks/investigation.md', why: '読むだけ。コードは変えない', steps: ['関係するコードをたどる', '理由を聞かれたら why スキルも使う', '出典つきの説明か、おすすめを書く', '文章を unslop で整える'] },
     { order: 'この機能を、設定で切り替えられる形で足して', playbook: 'Feature', file: 'playbooks/feature.md', why: '新しいふるまいを作る', steps: ['影響する部分をたどる', 'architect で形を決める', '並べられる仕事と、先にやる仕事を分ける', '実装を任せる', '本物で確かめ、小さなコミットに並べる', '設計に異論があれば interrogate、最後に PR'] },
     { order: '一覧の表示に 2 秒かかる。計測して', playbook: 'Perf issue', file: 'playbooks/perf-issue.md', why: '測れる遅さを直す', steps: ['直す前の記録を取る', 'その数字を benchmark-checklist で疑う', '「やめる」から順に、安い直し方を試す', '前後を同じ方法で比べる'] },
     { order: '動きは変えずに、この部分を整理して', playbook: 'Refactoring', file: 'playbooks/refactoring.md', why: '構造だけを変える', steps: ['今の動きを、テストなどで固定する', '足りない構造に名前を付ける', '足す前に、要らないものを消す', '小さく動かし、そのつど確かめる', '読みやすくならなければ、元に戻す'] },
-    { order: '全パッケージを、新しい仕組みに移して', playbook: 'figure-it-out（スキル）', file: 'skills/figure-it-out/SKILL.md', why: '大きすぎる、または合うレシピがない', steps: ['完了条件と規模を決める', '確かめる道具を、作業より先に作る', '1 単位ずつ、試して、測って、残すか戻す', '判断を記録する', '本物の製品で、完了条件を確かめる'] },
+    { order: '全パッケージを、新しい仕組みに移して', playbook: 'figure-it-out（スキル）', file: 'skills/figure-it-out/SKILL.md', why: '大きすぎる、または合う playbook がない', steps: ['完了条件と規模を決める', '検証用のスクリプトを、作業より先に作る', '1 単位ずつ、試して、測って、残すか戻す', '判断を記録する', '本物の製品で、完了条件を確かめる'] },
   ]} />
 </Slip>
 
 ---
 
-<Slip title="「こうなったら、これを使う」も決めてある" at={2} sec="SKILL.md の Non-negotiables">
+<Slip title="スキルを呼ぶ条件も、決めてある" at={2} sec="SKILL.md の Non-negotiables">
   <table>
     <thead><tr><th>こうなったら</th><th>使うもの</th><th>やること</th></tr></thead>
     <tbody>
       <tr><td>試せばわかる分かれ道</td><td>`prototype`</td><td>人に聞かず、捨てる前提の試作品を作って決める</td></tr>
       <tr data-step="1"><td>関数の境界をまたぐコード</td><td>`architect`</td><td>書く前に、型と分担の案を 2 つ比べる</td></tr>
-      <tr data-step="2"><td>手分けしたい</td><td>`swarm`</td><td>範囲を分けて、いっせいに進める</td></tr>
-      <tr data-step="3"><td>案を競わせたい</td><td>`arena`</td><td>同じ課題を何人かに解かせ、よい所を集める</td></tr>
-      <tr data-step="4"><td>設計に異論がある</td><td>`interrogate`</td><td>別の AI に、本気で壊させる</td></tr>
+      <tr data-step="2"><td>並列に分担したい</td><td>`swarm`</td><td>範囲を分けて、いっせいに進める</td></tr>
+      <tr data-step="3"><td>案を競わせたい</td><td>`arena`</td><td>複数のモデルに解かせ、よい部分を統合する</td></tr>
+      <tr data-step="4"><td>設計に異論がある</td><td>`interrogate`</td><td>別のモデルに、実行つきで壊させる</td></tr>
       <tr data-step="5"><td>数字を測った</td><td>`benchmark-checklist`</td><td>その数字が本物か、7 つの質問で疑う</td></tr>
     </tbody>
   </table>
-  <p class="key" data-step="6" style="margin-top: 14px">だから、道具の名前を並べて頼まなくていい。順番は、レシピのほうがよく知っている。</p>
+  <p class="key" data-step="6" style="margin-top: 14px">だから、prompt にスキル名を並べなくていい。呼ぶ順番は、playbook に書いてある。</p>
 </Slip>
 
 ---
 
 <Full class="kit-open-slide">
-  <h2>注文 1 件</h2>
+  <h2>1 件の流れ</h2>
   <p style="--i: 1">「CSV の最後の 1 行が消える」<br />というバグが直るまでを、追いかける。</p>
   <Chef hold="pan" />
 </Full>
 
 ---
 
-<Slip title="よい注文には、5 つの材料がある" at={0} sec="docs/guide/02-poteto-mode.md の例文">
+<Slip title="よい prompt に入っている、5 つの要素" at={0} sec="docs/guide/02-poteto-mode.md の例文">
   <div class="kit-prompt">/poteto-mode <em class="p1">the csv export drops its last row</em> <em class="p4">since yesterday's deploy. failing job id is 4812.</em> <em class="p5">repro first, then fix.</em> <em class="p2">done means the 60k-row fixture exports every row.</em> <em class="p3">show me the row counts before and after.</em></div>
   <div class="kit-parts">
     <div data-step="1"><b>ゴール</b><span>CSV の最後の 1 行が消える</span></div>
@@ -261,15 +261,15 @@ disable-model-invocation: true
 
 ---
 
-<Slip title="バグ修正のレシピで、1 皿できるまで" at={0} sec="playbooks/bug-fix.md。右の出力は説明用の例">
+<Slip title="playbook を 1 手順ずつ：バグ修正" at={0} sec="playbooks/bug-fix.md。右の出力は説明用の例">
   <Recipe client:load name="bug-fix.md" steps={[
-    { station: 0, who: [{ icon: 'chef', name: '料理長' }], title: '注文を復唱し、手順を TODO に写す', text: 'まずゴールと、それを満たす最小の変更を言い直します。次に、レシピの手順をそのまま左の TODO に写します。', label: '返答の 1 行目', proof: 'ゴール：6 万行の CSV が、1 行も欠けずに出ること。\n最小の変更：行が消える 1 か所だけを直す。' },
-    { todo: '自分で再現する', station: 2, who: [{ icon: 'chef', name: '料理長' }], title: '直す前に、壊れる所を自分で見る', text: '「再現してください」と人に頼むのは、自分で限界まで試して、届かない理由を言えるときだけです。', label: '実行した結果', proof: '$ export --fixture 60k\nexpected 60000   got 59999' },
-    { todo: '原因を半分ずつ絞る', station: 2, who: [{ icon: 'cook', name: '料理人（調査）' }], title: '候補を挙げ、証拠で消していく', text: '残りをいちばん大きく減らせる所から測ります。予想が外れたら、その予想のために足したコードも戻します。', label: '最後に残った原因', proof: '残った行が 1,000 行に満たないと、\nファイルに書き出す前に処理が終わっていた' },
-    { todo: '直し方を決めて、任せる', station: 3, who: [{ icon: 'chef', name: '料理長' }, { icon: 'cook', name: '料理人（実装）' }], title: '設計は料理長、実装は料理人', text: '直しが関数の境界をまたぐなら、先に architect で形を決めます。料理人には、範囲と成功条件を渡します。', label: '渡す指示の 1 行目（決まり文句）', proof: 'Read <path>/worker.md before anything else.' },
-    { todo: '同じ場所で確かめる', station: 4, who: [{ icon: 'chef', name: '料理長' }], title: '最初に壊れた、同じ操作をもう一度', text: '別の場所での成功や「たぶん大丈夫」は、合格にしません。単体テストの成功だけでも、足りません。', label: '実行した結果', proof: '$ export --fixture 60k\nexpected 60000   got 60000', ok: true },
-    { todo: '失敗するテスト、修正の順に積む', station: 5, who: [{ icon: 'cook', name: '料理人（実装）' }], title: '履歴だけで、直ったことがわかるように', text: '先にテストだけを入れると落ちる。次に修正を入れると通る。レビューする人も、同じ順でたどれます。', label: 'git log（下が先）', proof: 'b7e2  fix(export): flush the last partial chunk\na41c  test(export): reproduce the missing last row', ok: true },
-    { todo: 'PR を出す', station: 5, who: [{ icon: 'chef', name: '料理長' }], title: '1 分で読める説明を付けて、配膳', text: '本文は 40 行未満で、見出しの順番も決まっています。最後に、失敗から成功に変わった出力をそのまま報告します。', label: 'PR の見出し', proof: 'Why / What changed / Scope /\nTradeoffs / Blast Radius / Verification', ok: true },
+    { station: 0, who: [{ icon: 'parent', name: '親エージェント' }], title: 'ゴールを言い直し、手順を TODO に写す', text: 'まずゴールと、それを満たす最小の変更を言い直します。次に、playbook の手順をそのまま左の TODO に写します。', label: '返答の 1 行目', proof: 'ゴール：6 万行の CSV が、1 行も欠けずに出ること。\n最小の変更：行が消える 1 か所だけを直す。' },
+    { todo: '自分で再現する', station: 2, who: [{ icon: 'parent', name: '親エージェント' }], title: '直す前に、壊れる所を自分で見る', text: '「再現してください」と人に頼むのは、自分で限界まで試して、届かない理由を言えるときだけです。', label: '実行した結果', proof: '$ export --fixture 60k\nexpected 60000   got 59999' },
+    { todo: '原因を半分ずつ絞る', station: 2, who: [{ icon: 'agent', name: 'サブエージェント（調査）' }], title: '候補を挙げ、証拠で消していく', text: '残りをいちばん大きく減らせる所から測ります。予想が外れたら、その予想のために足したコードも戻します。', label: '最後に残った原因', proof: '残った行が 1,000 行に満たないと、\nファイルに書き出す前に処理が終わっていた' },
+    { todo: '直し方を決めて、任せる', station: 3, who: [{ icon: 'parent', name: '親エージェント' }, { icon: 'agent', name: 'サブエージェント（実装）' }], title: '設計は親、実装はサブエージェント', text: '直しが関数の境界をまたぐなら、先に architect で形を決めます。サブエージェントには、範囲と成功条件を渡します。', label: '渡す指示の 1 行目（決まり文句）', proof: 'Read <path>/worker.md before anything else.' },
+    { todo: '同じ場所で確かめる', station: 4, who: [{ icon: 'parent', name: '親エージェント' }], title: '最初に壊れた、同じ操作をもう一度', text: '別の場所での成功や「たぶん大丈夫」は、合格にしません。単体テストの成功だけでも、足りません。', label: '実行した結果', proof: '$ export --fixture 60k\nexpected 60000   got 60000', ok: true },
+    { todo: '失敗するテスト、修正の順に積む', station: 5, who: [{ icon: 'agent', name: 'サブエージェント（実装）' }], title: '履歴だけで、直ったことがわかるように', text: '先にテストだけを入れると落ちる。次に修正を入れると通る。レビューする人も、同じ順でたどれます。', label: 'git log（下が先）', proof: 'b7e2  fix(export): flush the last partial chunk\na41c  test(export): reproduce the missing last row', ok: true },
+    { todo: 'PR を出す', station: 5, who: [{ icon: 'parent', name: '親エージェント' }], title: '1 分で読める説明を付けて、PR を開く', text: '本文は 40 行未満で、見出しの順番も決まっています。最後に、失敗から成功に変わった出力をそのまま報告します。', label: 'PR の見出し', proof: 'Why / What changed / Scope /\nTradeoffs / Blast Radius / Verification', ok: true },
   ]} />
 </Slip>
 
@@ -282,9 +282,9 @@ disable-model-invocation: true
     <span class="c3">ためる</span><span class="hit">書き出し</span><span class="c2">圧縮</span><span class="c2">送信</span>
   </div>
   <div class="kit-tests">
-    <div data-step="1"><b>「分割」のあとで数える</b><code>60000</code><span>前半の 4 つは無実。残りは 4 つ</span></div>
+    <div data-step="1"><b>「分割」のあとで数える</b><code>60000</code><span>前半の 4 つは正常。残りは 4 つ</span></div>
     <div data-step="2"><b>「書き出し」のあとで数える</b><code>59999</code><span>もう減っている。残りは 2 つ</span></div>
-    <div data-step="3"><b>「ためる」のあとで数える</b><code>60000</code><span>まだある。犯人は「書き出し」</span></div>
+    <div data-step="3"><b>「ためる」のあとで数える</b><code>60000</code><span>まだある。原因は「書き出し」</span></div>
   </div>
   <p class="key" data-step="4">3 回測れば、8 つから 1 つに絞れる。「念のため」の修正は、仮説なので出さない。</p>
 </Slip>
@@ -292,57 +292,87 @@ disable-model-invocation: true
 ---
 
 <Full class="kit-open-slide">
-  <h2>手分け</h2>
-  <p style="--i: 1">料理人を増やしても、<br />味がぶれないのはなぜか。</p>
+  <h2>並列と委譲</h2>
+  <p style="--i: 1">サブエージェントを増やしても、<br />質を落とさないためのしくみ。</p>
   <Chef hold="recipe" />
 </Full>
 
 ---
 
-<Slip title="料理長は、なぜ自分で作らないのか" at={3} sec="principle-guard-the-context-window">
+<Slip title="サブエージェントに任せて、コンテキストを守る" at={3} sec="principle-guard-the-context-window">
   <div class="kit-cols">
     <div class="kit-card is-tomato">
-      <h3>1 人で全部やると</h3>
-      <p>長いログ、大きなファイル、試行錯誤。ぜんぶが同じ頭の中にたまり、大事な注文が埋もれていきます。</p>
+      <h3>1 つのチャットで全部やると</h3>
+      <p>長いログ、大きなファイル、試行錯誤。すべてが同じコンテキストにたまり、最初の依頼や制約が埋もれていきます。</p>
     </div>
     <div class="kit-card is-leaf" data-step="1">
-      <h3>料理人に分けると</h3>
-      <p>かさばる作業は、別の AI の頭の中で済みます。料理長に戻ってくるのは、まとめだけです。</p>
+      <h3>サブエージェントに分けると</h3>
+      <p>量の多い読み書きは、別のコンテキストで済みます。親に戻ってくるのは、要約だけです。</p>
     </div>
   </div>
   <table class="kit-tight" style="margin-top: 18px" data-step="2">
     <tbody>
-      <tr><td>仕事ごとに、新しい料理人</td><td>やり直しも、元の注文と前の報告を渡して、新しい人に頼む。前の思い込みを持ち込まない</td></tr>
-      <tr><td>材料は、置き場所で渡す</td><td>中身を貼り付けず、ファイルの場所を伝える</td></tr>
-      <tr><td>責任は、料理長に残る</td><td>差分を自分で見て、報告は自分の言葉で書く</td></tr>
+      <tr><td>作業ごとに、新しく起動する</td><td>やり直しも、元の依頼、追加の指示、前の報告を渡して、新しく起動する</td></tr>
+      <tr><td>ファイルは、パスで渡す</td><td>中身を貼り付けず、読む場所だけを伝える</td></tr>
+      <tr><td>責任は、親に残る</td><td>親が差分をレビューし、要約も自分で書く</td></tr>
     </tbody>
   </table>
-  <p class="key" data-step="3">この役専用の料理人が poteto-agent。働く前に、料理長と同じ指示書を全部読む。</p>
-  <p class="note" data-step="3">もう 1 種の comment-sicko は、要らないコメントを見つける係です。コードは書き換えず、報告だけをします。</p>
+  <p class="key" data-step="3">作業は任せても、計画、レビュー、最後の判断は親が持つ。</p>
 </Slip>
 
 ---
 
-<Slip title="新しい料理人には、店の決まりが見えない" at={3} sec="skills/poteto-mode/worker.md">
+<Slip title="poteto-agent：委譲先の定義ファイル" at={3} sec="agents/poteto-agent.md（一部を省略）">
+<div class="kit-cols kit-wrap" style="grid-template-columns: 590px 1fr; gap: 32px">
+<div>
+
+```yaml
+---
+name: poteto-agent
+description: Delegate subagent for code-writing
+  and helper tasks spawned during a
+  `/poteto-mode` run. …
+is_background: true
+model: claude-opus-5-5-xhigh-fast
+---
+
+Read the `poteto-mode` skill's `SKILL.md`
+in full before doing any work, …
+```
+
+</div>
+<ul class="kit-list">
+<li data-step="1">`is_background: true`：裏で動くので、親は待たずに次へ進めます。</li>
+<li data-step="2">`model`：使うモデルと、考える深さ（xhigh）を固定します。</li>
+<li data-step="3">本文：作業の前に、親と同じ `SKILL.md` を全部読ませます。汎用のサブエージェントで代用すると、この読み込みが抜けます。</li>
+</ul>
+</div>
+<p class="key" data-step="4">起動する側ではなく、起動される側の定義に「最初に読むもの」を書いておく。</p>
+<p class="note" data-step="4">もう 1 種の comment-sicko は、要らないコメントを見つける係です。コードは書き換えず、報告だけをします。</p>
+</Slip>
+
+---
+
+<Slip title="サブエージェントには、ルールが自動では伝わらない" at={3} sec="skills/poteto-mode/worker.md">
   <Pass client:load height={222}
     nodes={[
-      { id: 'you', x: 30, y: 62, w: 220, icon: 'slip', title: 'あなた', text: '/poteto-mode', tone: 'potato' },
-      { id: 'chef', x: 315, y: 62, w: 220, icon: 'chef', title: '料理長', text: '指示書を読んだ', tone: 'tomato' },
-      { id: 'cook', x: 600, y: 62, w: 220, icon: 'cook', title: '料理人', text: '指示だけが届く', tone: 'leaf' },
-      { id: 'sub', x: 885, y: 62, w: 215, icon: 'cook', title: 'その部下', text: '料理人が起動', tone: 'leaf' },
+      { id: 'you', x: 30, y: 62, w: 220, icon: 'prompt', title: 'あなた', text: '/poteto-mode', tone: 'potato' },
+      { id: 'chef', x: 315, y: 62, w: 220, icon: 'parent', title: '親 agent', text: 'ルールを知る', tone: 'tomato' },
+      { id: 'cook', x: 600, y: 62, w: 220, icon: 'agent', title: 'subagent', text: '指示だけが届く', tone: 'leaf' },
+      { id: 'sub', x: 885, y: 62, w: 215, icon: 'agent', title: '孫 agent', text: '次に起動した AI', tone: 'leaf' },
     ]}
     links={[['you', 'chef'], ['chef', 'cook'], ['cook', 'sub']]}
     steps={[
       { to: 'you', dish: '/poteto-mode', title: 'スキルは、打ち込まれた相手にしか効かない', text: '自動では開かない設定なので、あとから起動した AI は、決まりがあることも知りません。' },
       { to: 'chef', dish: 'worker.md を読んで', title: 'だから、指示の 1 行目を決めてある', text: '「Read <path>/worker.md before anything else.」と、必ず先頭に書きます。' },
-      { to: 'cook', dish: 'worker.md', title: 'worker.md は、約 250 語の「店の決まり」', text: '勝手に検査を増やさない。戻せることは自分で決める。PR は下書きにしない、など。' },
-      { to: 'sub', dish: 'worker.md を読んで', title: '部下にも、同じ 1 行を渡す', text: '「誰かを起動するなら、1 行目はこれ」という決まりが worker.md にもあるので、何段でも伝わります。' },
+      { to: 'cook', dish: 'worker.md', title: 'worker.md は、約 250 語の共通ルール', text: '勝手に検査を増やさない。戻せることは自分で決める。PR は下書きにしない、など。' },
+      { to: 'sub', dish: 'worker.md を読んで', title: 'さらに起動する相手にも、同じ 1 行を渡す', text: '「誰かを起動するなら、1 行目はこれ」という決まりが worker.md にもあるので、何段でも伝わります。' },
     ]} />
 </Slip>
 
 ---
 
-<Slip title="arena：同じ注文を 3 人に作らせて、よい所を集める" at={3} sec="skills/arena/SKILL.md。採点は例">
+<Slip title="arena：3 モデルに同じ課題を解かせ、統合する" at={3} sec="skills/arena/SKILL.md。採点は例">
   <Arena client:load />
 </Slip>
 
@@ -350,21 +380,21 @@ disable-model-invocation: true
 
 <Slip title="arena と swarm は、分け方が逆" at={3}>
   <table>
-    <thead><tr><th></th><th>arena（品評会）</th><th>swarm（大量の仕込み）</th></tr></thead>
+    <thead><tr><th></th><th>arena</th><th>swarm</th></tr></thead>
     <tbody>
-      <tr><td>渡す仕事</td><td>全員に **同じ** 課題</td><td>1 人ずつ **別の** 範囲（同じ課題の競走もできる）</td></tr>
+      <tr><td>渡す仕事</td><td>全員に **同じ** 課題</td><td>1 つずつ **別の** 範囲（同じ課題の競走もできる）</td></tr>
       <tr data-step="1"><td>ほしいもの</td><td>いちばんよい 1 つ</td><td>漏れのない全部</td></tr>
       <tr data-step="2"><td>まとめ方</td><td>土台を選び、ほかのよい所を移す</td><td>合格、問題あり、進めない、を 1 つの表にする</td></tr>
       <tr data-step="3"><td>向く場面</td><td>あとで変えにくい設計、名前、形式</td><td>全パッケージの検査、画面ごとの動作確認</td></tr>
-      <tr data-step="4"><td>確かめ方</td><td>別の会社の AI が採点し、料理長も全部読む</td><td>1 人ずつ、自分の範囲を証拠つきで報告する</td></tr>
+      <tr data-step="4"><td>確かめ方</td><td>別の会社のモデルが採点し、親も全部読む</td><td>それぞれが、担当範囲を証拠つきで報告する</td></tr>
     </tbody>
   </table>
-  <p class="key" data-step="5">どちらも、作業場所は 1 人に 1 つ。同じファイルに、同時に書かせない。</p>
+  <p class="key" data-step="5">どちらも、書き込む場所は 1 つずつ分ける。同じファイルに、同時に書かせない。</p>
 </Slip>
 
 ---
 
-<Slip title="interrogate：壊しに来る人を、わざと呼ぶ" at={4} sec="skills/interrogate/SKILL.md。指摘は例">
+<Slip title="interrogate：敵対的レビューを、実行で裏づける" at={4} sec="skills/interrogate/SKILL.md。指摘は例">
   <p style="margin-bottom: 14px">別々の会社の AI に「この変更を壊して。動かした証拠つきで」と頼みます。</p>
   <div class="kit-finds">
     <div class="is-keep"><b>0 行のデータで、処理が止まる</b><em>失敗するテストを実行して確認</em><i>再現した</i></div>
@@ -372,27 +402,27 @@ disable-model-invocation: true
     <div class="is-drop"><b>将来 100 万行になると、遅いかも</b><em>今の変更では起きない</em><i class="is-no">証拠なし</i></div>
     <div class="is-keep"><b>2 つ同時に出すと、行が混ざる</b><em>再現スクリプトを実行して確認</em><i>再現した</i></div>
   </div>
-  <p data-step="2" class="key" style="margin-top: 16px">料理長がコマンドをもう一度実行し、再現した指摘だけを残す。もっともらしい心配事は落ちる。</p>
-  <p data-step="3" class="note">直すのは、この道具の仕事ではありません。報告だけをします。落とした指摘も数と理由が残るので、あなたが拾い直せます。</p>
+  <p data-step="2" class="key" style="margin-top: 16px">親がコマンドをもう一度実行し、再現した指摘だけを残す。もっともらしい心配事は落ちる。</p>
+  <p data-step="3" class="note">interrogate は修正をしません。報告だけをします。落とした指摘も数と理由が残るので、あなたが拾い直せます。</p>
   <span data-step="1"></span>
 </Slip>
 
 ---
 
-<Slip title="道具は、ほかの道具を使い回す" at={3} sec="各 SKILL.md の参照関係">
+<Slip title="スキルは、ほかのスキルを参照する" at={3} sec="各 SKILL.md の参照関係">
   <Pass client:load height={276}
     nodes={[
       { id: 'inter', x: 30, y: 24, w: 250, title: 'interrogate', text: '壊しに行く', mono: true, tone: 'tomato' },
       { id: 'arch', x: 30, y: 152, w: 250, title: 'architect', text: '形を決める', mono: true, tone: 'tomato' },
       { id: 'arena', x: 430, y: 88, w: 250, title: 'arena', text: '競わせて集める', mono: true, tone: 'potato' },
-      { id: 'sep', x: 810, y: 24, w: 290, title: 'separate-before-…', text: '作業場所を分ける心得', mono: true, tone: 'leaf' },
-      { id: 'prove', x: 810, y: 152, w: 290, title: 'prove-it-works', text: '動かして確かめる心得', mono: true, tone: 'leaf' },
+      { id: 'sep', x: 810, y: 24, w: 290, title: 'separate-before-…', text: '書き込む場所を分ける原則', mono: true, tone: 'leaf' },
+      { id: 'prove', x: 810, y: 152, w: 290, title: 'prove-it-works', text: '動かして確かめる原則', mono: true, tone: 'leaf' },
     ]}
     links={[['inter', 'arena'], ['arch', 'arena'], ['arena', 'sep'], ['arena', 'prove']]}
     steps={[
       { to: 'arch', dish: '意見が割れそう', title: 'architect の本文は、たった数行', text: '案を 2 つ書いて選ぶ。大きな設計や異論のある設計なら「arena を使え」と書いてあるだけです。' },
-      { to: 'inter', dish: 'arena の手順 A・B', title: 'interrogate は、arena の前半を借りる', text: '人の集め方と場所の分け方は「arena と同じ。ただし 4 か所だけ変える」と書いてあります。' },
-      { to: ['arena', 'sep', 'prove'], dish: '心得を引用', title: 'arena も、くわしい理由は心得に任せる', text: '同じ説明を二度書かないので、直すときは 1 か所で済みます。' },
+      { to: 'inter', dish: 'arena の手順 A・B', title: 'interrogate は、arena の前半を借りる', text: '起動のしかたと、場所の分け方は「arena と同じ。ただし 4 か所だけ変える」と書いてあります。' },
+      { to: ['arena', 'sep', 'prove'], dish: '原則を参照', title: 'arena も、くわしい説明は原則に任せる', text: '同じ説明を二度書かないので、直すときは 1 か所で済みます。' },
     ]} />
   <p class="note">プログラムの部品と同じ考え方を、文章の手順書に当てはめています。</p>
 </Slip>
@@ -404,21 +434,46 @@ disable-model-invocation: true
     <thead><tr><th>役</th><th>既定のモデル</th><th>理由</th></tr></thead>
     <tbody>
       <tr><td>実装、文章、判断</td><td>Opus 5.5（深く考える設定 xhigh）</td><td>いちばん頭を使う仕事</td></tr>
-      <tr data-step="1"><td>手分けした作業と確認</td><td>Opus 5.5（1 段軽い high）</td><td>数が多く、範囲が決まっている</td></tr>
+      <tr data-step="1"><td>並列作業と検証（swarm）</td><td>Opus 5.5（1 段軽い high）</td><td>数が多く、範囲が決まっている</td></tr>
       <tr data-step="2"><td>案を競わせる、壊しに行く</td><td>Fable 5.2、Opus 5.5、Gemini 4 Neon</td><td>別の会社のモデルは、違う間違いに気づく</td></tr>
-      <tr data-step="3"><td>奥の手</td><td>Fable 5.2</td><td>同じ仕事で Opus が 2 回失敗したとき、または指名されたとき</td></tr>
+      <tr data-step="3"><td>エスカレーション</td><td>Fable 5.2</td><td>同じ仕事で Opus が 2 回失敗したとき、または指名されたとき</td></tr>
     </tbody>
   </table>
   <div class="kit-cols kit-small" style="margin-top: 20px" data-step="4">
     <div class="kit-card is-potato"><h3>/setup-pstack で変えられる</h3><p>予算を large、medium、small から選ぶと、考える深さが 1 段ずつ下がります。</p></div>
-    <div class="kit-card"><h3>Claude Code では</h3><p>Gemini は使えないので、今使っているモデルが代わりを務めます。別の会社の目は、なくなります。</p></div>
+    <div class="kit-card"><h3>Claude Code では</h3><p>Gemini は使えないので、今使っているモデルが代わりを務めます。別の会社のモデルによる確認は、なくなります。</p></div>
   </div>
 </Slip>
 
 ---
 
+<Slip title="モデルの割り当ては、1 枚の設定ファイル" at={3} sec="skills/setup-pstack/SKILL.md の既定値">
+<div class="kit-dense kit-wrap">
+
+```yaml
+# defaults: 3
+# budget: large (xhigh)
+feature, refactoring: claude-opus-5-5-xhigh-fast
+bug-fix: claude-opus-5-5-xhigh-fast
+judgment and prose: claude-opus-5-5-xhigh-fast
+arena runners: claude-fable-5-2-high, claude-opus-5-5-high-fast, gemini-4-neon-xhigh
+arena cross-judge pool: claude-opus-5-5-high-fast, gemini-4-neon-xhigh
+swarm workers: claude-opus-5-5-high-fast
+```
+
+</div>
+<ul class="kit-list" style="margin-top: 20px">
+<li data-step="1">1 行が 1 つの役割です。行を消すと、スキルに書かれた既定値に戻ります。</li>
+<li data-step="2">`inherit-parent` と書くと、その役割は今のチャットと同じモデルで動きます。</li>
+<li data-step="3">カンマで並べた役割は、書いた数だけサブエージェントが起動します。減らせば、消費も減ります。</li>
+</ul>
+<p class="note" data-step="3">perf-issue、hillclimb、interrogate reviewers の 3 行は省略しています。置き場所は、Cursor が `~/.cursor/rules/pstack-models.mdc`、Claude Code が `~/.claude/rules/pstack-models.md` です。</p>
+</Slip>
+
+---
+
 <Full class="kit-open-slide">
-  <h2>味見</h2>
+  <h2>検証</h2>
   <p style="--i: 1">「できました」を、<br />どうすれば信じられるか。</p>
   <Chef hold="spoon" />
 </Full>
@@ -426,7 +481,7 @@ disable-model-invocation: true
 ---
 
 <Slip title="証拠には、5 つの段がある" at={4} sec="skills/blast-radius/SKILL.md">
-  <p style="margin-bottom: 14px">blast-radius は、変更がほかの何を壊すかを調べる道具。安全の根拠を、どの段まで確かめたか書きます。</p>
+  <p style="margin-bottom: 14px">blast-radius は、変更がほかの何を壊すかを調べるスキル。安全の根拠を、どの段まで確かめたか書きます。</p>
   <div class="kit-stairs">
     <div style="--i: 0"><span>1</span><b>言った</b><span>それだけでは、価値がない</span></div>
     <div style="--i: 1" data-step="1"><span>2</span><b>場所を示した</b><span>実在するファイルと行番号</span></div>
@@ -439,7 +494,7 @@ disable-model-invocation: true
 
 ---
 
-<Slip title="味見のしかたは、料理によって違う" at={4} sec="docs/guide/06-verify-and-ship.md">
+<Slip title="検証のしかたは、変更の種類で決まる" at={4} sec="docs/guide/06-verify-and-ship.md">
   <table>
     <thead><tr><th>変えたもの</th><th>これは証拠にならない</th><th>これが証拠になる</th></tr></thead>
     <tbody>
@@ -451,8 +506,8 @@ disable-model-invocation: true
     </tbody>
   </table>
   <div class="kit-card is-leaf kit-small" style="margin-top: 10px; padding-block: 12px" data-step="5">
-    <h3>アプリの動かし方も、スキルにする</h3>
-    <p>`/create-verification-skill` は、起動、操作、証拠の取り方をまとめた専用の手順書を作ります。以後、どの AI も同じやり方で味見できます。</p>
+    <h3>アプリの検証手順も、スキルにする</h3>
+    <p>`/create-verification-skill` は、起動、操作、証拠の取り方をまとめた専用の手順書を作ります。以後、どの AI も同じ手順で検証できます。</p>
   </div>
 </Slip>
 
@@ -466,11 +521,11 @@ disable-model-invocation: true
     </div>
     <div class="kit-card is-tomato" data-step="1">
       <h3>必ず止まる</h3>
-      <ul class="kit-list"><li>共有ブランチの履歴の上書き（force-push）</li><li>本番への公開、データの削除</li><li>お客さんへの連絡</li></ul>
+      <ul class="kit-list"><li>共有ブランチの履歴の上書き（force-push）</li><li>本番への公開、データの削除</li><li>顧客への連絡</li></ul>
     </div>
   </div>
   <div class="kit-cols" style="margin-top: 20px" data-step="2">
-    <div class="kit-card"><h3>「寝るね」は合言葉</h3><p>going to bed や don't stop と書くと、質問で止まらず、終わりまで進みます。</p></div>
+    <div class="kit-card"><h3>「寝るね」で、確認なしに切り替わる</h3><p>going to bed や don't stop と書くと、質問で止まらず、終わりまで進みます。</p></div>
     <div class="kit-card"><h3>「いいえ」も正しい返事</h3><p>「これ、やる価値ある？」と聞かれたら、本音で答える決まりです。同意を既定にしません。</p></div>
   </div>
   <p class="note" data-step="2">チャットへの投稿まで、聞かずに進む設定です。自分の職場に合わなければ、ここは書き換えてください。</p>
@@ -478,14 +533,14 @@ disable-model-invocation: true
 
 ---
 
-<Slip title="夜の営業：寝ている間に、移行を終わらせる" at={[3, 4]} night sec="docs/guide/07-overnight.md。数字は例">
+<Slip title="自律ループ：完了条件を満たすまで回す" at={[3, 4]} night sec="docs/guide/07-overnight.md。数字は例">
   <Night client:load />
   <p class="key" data-step="1" style="margin-top: 16px">1 周に、変更 1 つ、確認 1 回、記録 1 行。進まなかった変更は捨てる。完了条件は、ゆるめない。</p>
 </Slip>
 
 ---
 
-<Slip title="夜を任せる前の、注文の書き方" at={0} night sec="docs/guide/07-overnight.md の例文">
+<Slip title="無人で走らせるときの prompt" at={0} night sec="docs/guide/07-overnight.md の例文">
 <div class="kit-wrap">
 
 ```text
@@ -509,7 +564,7 @@ keep a decision log. don't ask me before committing.
 
 ---
 
-<Slip title="朝は、記録から読む" at={5} sec="skills/show-me-your-work/SKILL.md の例を要約">
+<Slip title="判断ログ（TSV）で、あとから監査する" at={5} sec="skills/show-me-your-work/SKILL.md の例を要約">
   <table class="kit-tight">
     <thead><tr><th>時刻</th><th>したこと</th><th>なぜ</th><th>証拠</th><th>結果</th></tr></thead>
     <tbody>
@@ -523,20 +578,20 @@ keep a decision log. don't ask me before committing.
     <div class="kit-card is-potato" data-step="2"><h3>証拠は、場所で示す</h3><p>文章ではなく、コミットやファイルを指します。</p></div>
     <div class="kit-card is-potato" data-step="3"><h3>別の会社の AI が読む</h3><p>作業した AI とは別のモデルが、記録と実際の会話を見比べます。</p></div>
   </div>
-  <p class="key" data-step="4">見張りが付けた「注意」から読み、気になる行だけ証拠を開く。夜の全部を読み直さなくていい。</p>
+  <p class="key" data-step="4">返答の最後の「Attention」から読み、気になる行だけ証拠を開く。全部の会話を読み直さなくていい。</p>
 </Slip>
 
 ---
 
 <Full class="kit-open-slide">
-  <h2>店の心得</h2>
-  <p style="--i: 1">レシピにない場面でも、<br />同じ判断ができるように。</p>
+  <h2>24 の原則</h2>
+  <p style="--i: 1">playbook にない場面でも、<br />同じ判断ができるように。</p>
   <Chef hold="recipe" />
 </Full>
 
 ---
 
-<Slip title="心得は 24 枚。押すと読めます" at={1} sec="skills/principle-*/SKILL.md">
+<Slip title="24 の原則。押すと読めます" at={1} sec="skills/principle-*/SKILL.md">
   <Rules client:load groups={[
     { name: '作る量', rules: [
       { name: 'Laziness Protocol', ja: '怠けの作法', text: 'まず消せないかを考え、問題が解ける最小の変更を選ぶ。' },
@@ -548,7 +603,7 @@ keep a decision log. don't ask me before committing.
       { name: 'Outcome-Oriented Execution', ja: 'ゴールへ直行', text: '計画した書き換えでは、捨てるだけの互換コードを作らず、目標の形へ進む。' },
       { name: 'Experience First', ja: '体験が先', text: '作りやすさより、使う人のうれしさを選ぶ。' },
       { name: 'Exhaust the Design Space', ja: '案を出し切る', text: '前例のない設計では、試作品を 2〜3 個作り、並べて比べてから決める。' },
-      { name: 'Build the Lever', ja: '道具を作る', text: '手作業ではなく、仕事をする、または確かめるスクリプトを作る。レビューする人も動かせる。' },
+      { name: 'Build the Lever', ja: 'スクリプトにする', text: '手作業ではなく、仕事をする、または確かめるスクリプトを作る。レビューする人も動かせる。' },
     ] },
     { name: '作り方', rules: [
       { name: 'Model the Domain', ja: '構造で表す', text: '散らばった条件分岐を、状態の図や表など 1 つの構造にまとめる。' },
@@ -577,17 +632,17 @@ keep a decision log. don't ask me before committing.
 
 ---
 
-<Slip title="心得の名前は、軌道修正の合言葉になる" at={[1, 3]} sec="docs/guide/08-principles.md の例文">
+<Slip title="原則の名前で、軌道修正する" at={[1, 3]} sec="docs/guide/08-principles.md の例文">
   <table>
     <thead><tr><th>AI がこうしていたら</th><th>こう言う</th></tr></thead>
     <tbody>
       <tr><td>古い部品を残したまま、新しい部品を足そうとする</td><td>`use subtract before you add.`<br />古いものを消してから、残りを設計して</td></tr>
       <tr data-step="1"><td>ビルドが通っただけで「できました」と言う</td><td>`apply prove it works.`<br />本物の取り込みを動かして、書かれた記録を見せて</td></tr>
-      <tr data-step="2"><td>2 人の AI が、同じブランチに書こうとする</td><td>`separate before serializing shared state.`<br />作業場所を 1 つずつ分けて。鍵は使わない</td></tr>
+      <tr data-step="2"><td>2 つの AI が、同じブランチに書こうとする</td><td>`separate before serializing shared state.`<br />作業場所を 1 つずつ分けて。鍵は使わない</td></tr>
     </tbody>
   </table>
   <p class="key" data-step="3">短く言って伝わるのは、名前の先に、AI が読める具体的なルールがあるから。</p>
-  <p class="note" data-step="4">AI の返答には「どの心得が、どの判断を変えたか」を書く決まりです。判断が書かれていなければ、名前を出しただけです。</p>
+  <p class="note" data-step="4">AI の返答には「どの原則が、どの判断を変えたか」を書く決まりです。判断が書かれていなければ、名前を出しただけです。</p>
 </Slip>
 
 ---
@@ -607,7 +662,7 @@ keep a decision log. don't ask me before committing.
 ---
 
 <Full class="kit-open-slide">
-  <h2>持ち帰る</h2>
+  <h2>導入する</h2>
   <p style="--i: 1">自分の開発に、<br />どこから取り入れるか。</p>
   <Chef hold="pan" />
 </Full>
@@ -642,7 +697,7 @@ keep a decision log. don't ask me before committing.
   <thead><tr><th>違い</th><th>Cursor</th><th>Claude Code</th></tr></thead>
   <tbody>
     <tr><td>呼び方</td><td>`/poteto-mode`</td><td>`/pstack:poteto-mode`</td></tr>
-    <tr><td>料理人の作業場所</td><td>クラウドの専用マシンも使える</td><td>手元の worktree</td></tr>
+    <tr><td>サブエージェントの作業場所</td><td>クラウドの専用マシンも使える</td><td>手元の worktree</td></tr>
     <tr><td>使えない機能</td><td>なし</td><td>Cursor だけの機能を使う手順は、1 行断って飛ばす</td></tr>
   </tbody>
 </table>
@@ -654,19 +709,19 @@ keep a decision log. don't ask me before committing.
 <Slip title="小さく始める順番" at={[0, 1, 2, 3, 4, 5]}>
   <div class="kit-cols kit-small" style="--n: 2; gap: 18px">
     <div class="kit-card is-potato"><h3>1. 小さな本物の仕事を 1 つ</h3><p>「JSON で出す設定を足して。今の出力は 1 文字も変えないで。両方確かめて」くらいがちょうどよい大きさです。</p></div>
-    <div class="kit-card is-leaf" data-step="1"><h3>2. 味見の手順書を作る</h3><p>`/create-verification-skill`。案内書が「いちばん元が取れる」と言っているのは、これです。</p></div>
-    <div class="kit-card" data-step="2"><h3>3. 効いた道具を、単体でも使う</h3><p>調べるなら `/how`、レビューなら `/interrogate`。普段の作業に 1 つずつ足します。</p></div>
-    <div class="kit-card is-tomato" data-step="3"><h3>4. 最後に、夜の営業</h3><p>自分で一度やった、道具がある、途中で止まれる、よくある失敗を直した。この 4 つがそろってからです。</p></div>
+    <div class="kit-card is-leaf" data-step="1"><h3>2. 検証用のスキルを作る</h3><p>`/create-verification-skill`。案内書が「いちばん元が取れる」と言っているのは、これです。</p></div>
+    <div class="kit-card" data-step="2"><h3>3. 効いたスキルを、単体でも使う</h3><p>調べるなら `/how`、レビューなら `/interrogate`。普段の作業に 1 つずつ足します。</p></div>
+    <div class="kit-card is-tomato" data-step="3"><h3>4. 最後に、無人の自律ループ</h3><p>手で一度やった、検証の手段がある、各段階で止まれる、よくある失敗を直した。この 4 つがそろってからです。</p></div>
   </div>
-  <p class="key" data-step="4">順番を逆にすると、確かめていない仕事が、寝ている間に増えるだけになる。</p>
+  <p class="key" data-step="4">順番を逆にすると、確かめていない仕事が、無人で増えるだけになる。</p>
 </Slip>
 
 ---
 
-<Slip title="向かないことと、値段" at={0}>
+<Slip title="コストと、向かない場面" at={0}>
   <div class="kit-cols">
-    <div class="kit-card is-tomato"><h3>AI の利用量が増える</h3><p>料理人も審査員も、1 人ずつ利用量を使います。減らすには、予算を small にするか、審査員の数を減らします。</p></div>
-    <div class="kit-card is-tomato"><h3>小さな修正には大げさ</h3><p>誤字を直すのに、料理長はいりません。案内書も「厳密さが要る仕事にとっておく」よう勧めています。</p></div>
+    <div class="kit-card is-tomato"><h3>トークンの消費が増える</h3><p>サブエージェントも審査役も、1 つずつトークンを使います。減らすには、予算を small にするか、審査役の数を減らします。</p></div>
+    <div class="kit-card is-tomato"><h3>小さな修正には大げさ</h3><p>誤字の修正に、poteto-mode はいりません。案内書も「厳密さが要る仕事にとっておく」よう勧めています。</p></div>
     <div class="kit-card" data-step="1"><h3>文章は、強制力ではない</h3><p>手順書を読んでも、AI が守らないことはあります。だから証拠と記録を残し、人が確かめられるようにしています。</p></div>
     <div class="kit-card" data-step="1"><h3>作者の好みが濃い</h3><p>コメントは削る、計画書は作らない、など。合わない所は、外してかまいません。</p></div>
   </div>
@@ -675,13 +730,13 @@ keep a decision log. don't ask me before committing.
 
 ---
 
-<Slip title="道具の一覧（36 個）" at={2} sec="README.md の表から">
+<Slip title="スキルの一覧（36 個）" at={2} sec="README.md の表から">
   <table class="kit-tight">
     <tbody>
       <tr><td>入口</td><td>`poteto-mode` `poteto-help` `setup-pstack`</td></tr>
       <tr><td>頼み方を磨く</td><td>`sharpen` `reframe` `in-your-own-words` `bro`</td></tr>
       <tr><td>理解する</td><td>`how`（しくみ） `why`（理由） `teach` `recall` `ketchup` `ketchup-video`</td></tr>
-      <tr><td>設計、手分け</td><td>`architect` `arena` `swarm` `interrogate` `figure-it-out`</td></tr>
+      <tr><td>設計、並列化</td><td>`architect` `arena` `swarm` `interrogate` `figure-it-out`</td></tr>
       <tr><td>書く、整える</td><td>`tdd` `unslop` `no-comments` `no-prose` `technical-writing` `typescript-best-practices`</td></tr>
       <tr><td>確かめる</td><td>`blast-radius` `benchmark-checklist` `statechart` `create-verification-skill` `maintain-verification-skill` `create-formal-verification-skill` `maintain-formal-verification-skill`</td></tr>
       <tr><td>記録と改善</td><td>`show-me-your-work` `reflect` `correct` `automate-me`</td></tr>
@@ -693,15 +748,15 @@ keep a decision log. don't ask me before committing.
 
 ---
 
-<Slip title="最後は、自分の店にする" at={[0, 1, 2, 3, 4, 5]} sec="docs/guide/09-make-it-yours.md">
+<Slip title="自分用の mode に作り替える" at={[0, 1, 2, 3, 4, 5]} sec="docs/guide/09-make-it-yours.md">
   <div class="kit-cols" style="grid-template-columns: 1fr 1fr">
     <ul class="kit-list">
       <li>poteto-mode は、作者 1 人の流儀です。README にも「fork it. improve it. make it yours.」とあります。</li>
-      <li data-step="1">`/automate-me` は、あなたの過去の会話から好みを拾い、あなた専用の「料理長」の下書きを作ります。</li>
-      <li data-step="2">レシピと道具は、pstack のものをそのまま使えます。</li>
+      <li data-step="1">`/automate-me` は、あなたの過去の会話から好みを拾い、あなた専用の `<名前>-mode` スキルの下書きを作ります。</li>
+      <li data-step="2">playbook とほかのスキルは、pstack のものをそのまま使えます。</li>
     </ul>
     <div class="kit-card is-leaf" data-step="3">
-      <h3>pstack を使わなくても、持ち帰れる 3 つ</h3>
+      <h3>pstack を使わなくても、まねできる 3 つ</h3>
       <ul class="kit-list">
         <li>完了条件は、合否を判定できる形で書く</li>
         <li>「できました」には、動かした出力を付けてもらう</li>
@@ -709,18 +764,18 @@ keep a decision log. don't ask me before committing.
       </ul>
     </div>
   </div>
-  <p class="key" data-step="4">良い厨房は、腕の良い料理人だけではできない。注文の受け方と、味見のしかたでできている。</p>
+  <p class="key" data-step="4">pstack の中心は、賢いモデル選びではなく、完了条件の書き方と検証のしくみ。</p>
 </Slip>
 
 ---
 
 <Full class="kit-open-slide">
-  <h2 style="font-size: 58px; top: 160px">ごちそうさまでした</h2>
+  <h2 style="font-size: 58px; top: 160px">ソースを読む</h2>
   <p style="--i: 1; top: 268px; font-size: 24px">pstack は MIT ライセンスで公開されています。<br />この資料の引用も、そのリポジトリからです。</p>
   <div class="kit-links" style="--i: 2">
     <a href="https://github.com/cursor/plugins/tree/main/pstack">pstack のソースを読む</a>
     <a href="https://github.com/cursor/plugins/tree/main/pstack/docs/guide">公式の案内書（英語）</a>
-    <a href="https://github.com/cursor/plugins/blob/main/pstack/skills/poteto-mode/SKILL.md">料理長の指示書を読む</a>
+    <a href="https://github.com/cursor/plugins/blob/main/pstack/skills/poteto-mode/SKILL.md">poteto-mode の SKILL.md を読む</a>
   </div>
   <Chef hold="spoon" />
 </Full>

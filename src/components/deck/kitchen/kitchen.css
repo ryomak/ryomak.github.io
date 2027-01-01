@@ -286,6 +286,9 @@
   font-size: 17px !important;
   line-height: 1.42 !important;
 }
+.kit-body td code {
+  white-space: nowrap;
+}
 .kit-wrap pre,
 .kit-wrap pre code {
   white-space: pre-wrap !important;
@@ -931,13 +934,9 @@
 }
 .kit-lane {
   position: relative;
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-  height: 296px;
   box-sizing: border-box;
-  padding: 16px;
-  align-content: start;
+  height: 300px;
+  padding: 18px 20px;
   border-radius: 14px;
   outline: 5px solid transparent;
   background: var(--t-steel);
@@ -949,36 +948,62 @@
   align-items: center;
   font-size: 22px;
 }
-.kit-lane > svg {
-  width: 100%;
+.kit-lane > code {
+  display: block;
+  margin: 2px 0 10px;
+  padding: 0;
+  background: none;
+  font-size: 17px;
 }
-.kit-lane g {
-  transition: opacity 0.4s, transform 0.7s cubic-bezier(0.5, 0, 0.2, 1);
+.deck-theme-kitchen .slide .kit-lane li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 48px;
+  margin-top: 7px;
+  box-sizing: border-box;
+  padding: 0 16px;
+  border-radius: 9px;
+  background: var(--milk);
+  font-size: 20px;
+  font-weight: 800;
+  transition: opacity 0.4s, translate 0.5s cubic-bezier(0.2, 0.8, 0.3, 1), background-color 0.4s;
 }
-.kit-arena.is-s0 .kit-food {
+.kit-lane li:nth-child(2) {
+  transition-delay: 0.15s;
+}
+.kit-lane li:nth-child(3) {
+  transition-delay: 0.3s;
+}
+.is-s0 .kit-lane li {
   opacity: 0;
-  transform: translateY(-34px);
+  translate: 0 22px;
 }
-.kit-graft {
+.kit-lane li :is(i, em) {
+  font-style: normal;
+  transition: opacity 0.4s;
+}
+.kit-lane li em {
+  color: #a82c1a;
+  font-size: 18px;
+}
+.kit-arena:is(.is-s0, .is-s1) li i {
   opacity: 0;
 }
-.kit-graft path {
-  transform: translate(-400px, 0);
+.deck-theme-kitchen .slide .kit-lane .is-graft {
+  background: var(--t-tomato);
+  animation: kit-graft 0.7s cubic-bezier(0.3, 0.8, 0.3, 1);
 }
-.kit-graft circle {
-  transform: translate(400px, 0);
+.kit-lane .is-graft:nth-child(3) {
+  --graft-from: 340px;
 }
-.kit-graft :is(path, circle) {
-  transition: transform 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+@keyframes kit-graft {
+  from {
+    translate: var(--graft-from, -340px) 0;
+  }
 }
-.kit-arena:is(.is-s4, .is-s5) .kit-graft {
-  opacity: 1;
-}
-.kit-arena:is(.is-s4, .is-s5) .kit-graft :is(path, circle) {
-  transform: none;
-}
-.kit-lane > svg {
-  overflow: visible;
+.deck-theme-kitchen .slide .kit-lane .is-given {
+  background: var(--t-tomato);
 }
 .kit-lane.is-base {
   z-index: 1;
@@ -988,26 +1013,12 @@
   background: var(--t-potato);
 }
 .kit-arena:is(.is-s4, .is-s5) .kit-lane:not(.is-base) {
-  opacity: 0.45;
-}
-.kit-score {
-  display: flex;
-  gap: 16px;
-  color: var(--tile);
-  font-size: 20px;
-  opacity: 0;
-  transition: opacity 0.4s;
-}
-.kit-score i {
-  font-style: normal;
-}
-.kit-arena:not(.is-s0, .is-s1) .kit-score {
-  opacity: 1;
+  opacity: 0.55;
 }
 .kit-seal {
   position: absolute;
-  right: 16px;
-  top: 92px;
+  right: 14px;
+  top: 16px;
   padding: 7px 14px;
   border: 5px solid var(--ketchup);
   border-radius: 10px;
