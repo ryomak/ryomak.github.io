@@ -83,6 +83,7 @@ export default function Demo() {
 - 中で使うクラスは、横並びの `ramen-cols`（列数は `--n`、幅を変えるなら `--cols`）、箱の `ramen-card`、コードの横の説明の `ramen-notes`、結論の帯 `key`、注記の `note`、行を詰める `ramen-tight` です。
 - `<LoopLab client:load />` は、Noodle のループのシミュレーターです。決まりは `shop.ts` にあります。
 - 表紙と章の扉は、`<Full class="ramen-open">` に `<Bowl full />` を置きます。
+- 縦に持ったスマホでは、画面と同じ縦長の台になり、列は 1 列に、`<Strand />` は上から下に並び替わります。文字の折り返しが増えるので、スライドを足したら縦でも確かめてください。3 列の表に `ramen-stack` を付けると 1 行が 2 段に、4 列なら `ramen-dense` で文字が詰まります。
 
 ## 厨房テーマ
 

@@ -4,6 +4,8 @@
 
 .deck-theme-ramen {
   --red: #cf2e24;
+  /* height of the red counter on the stage */
+  --counter: 88px;
   --ink: #1d2f2a;
   --white: #fffef9;
   --wall: #9ccdbc;
@@ -76,7 +78,7 @@
 }
 .ramen-counter {
   position: absolute;
-  inset: 1432px 0 0;
+  inset: calc(100% - 800px - var(--counter)) 0 0;
   border-top: 10px solid #8f1a14;
   background: linear-gradient(#e4574b 6px, transparent 6px), var(--red);
 }
@@ -438,7 +440,7 @@
 .deck-theme-ramen .slide .ramen-open p {
   position: absolute;
   left: 88px;
-  top: 372px;
+  top: var(--top, 372px);
   color: var(--ink);
   font-size: 27px;
   font-weight: 700;
@@ -517,11 +519,24 @@
 /* ------------------------------------------------------------------- strand */
 .ramen-plan {
   position: relative;
+  height: var(--h);
+}
+.ramen-plan :is(.ramen-zone, .ramen-node, .ramen-ticket) {
+  left: var(--x);
+  top: var(--y);
+}
+.ramen-plan :is(.ramen-zone, .ramen-node) {
+  width: var(--w);
+  height: var(--h);
+}
+.ramen-plan > .is-tall {
+  display: none;
 }
 .ramen-plan > svg {
   position: absolute;
   inset: 0;
   width: 100%;
+  height: 100%;
 }
 .ramen-plan path {
   fill: none;
@@ -864,7 +879,7 @@
   transform: scale(0.25);
   transition: none;
 }
-@media (max-width: 768px) and (orientation: portrait) {
+@media screen and (max-width: 768px) and (orientation: portrait) {
   .deck-body.deck-theme-ramen {
     background: var(--wall);
   }
@@ -879,7 +894,196 @@
     padding-inline: 0.4rem;
   }
   .deck-theme-ramen .deck.is-overview .slide {
-    transform: scale(0.13);
+    transform: scale(0.24);
+    margin: 0 calc(var(--deck-w) * -0.76) calc(var(--deck-h) * -0.76) 0;
+  }
+
+  /* An upright phone gets a stage of its own shape, with one column. */
+  .deck-theme-ramen .deck-stage {
+    --deck-w: 720px;
+    --deck-h: calc(720px * max(var(--deck-tall, 1.9), 1.85));
+    --counter: 150px;
+  }
+  .ramen-strips {
+    left: 20px;
+    right: 20px;
+    gap: 6px;
+  }
+  .ramen-strips span {
+    padding: 0 10px;
+    font-size: 19px;
+  }
+  .ramen-board {
+    inset: 84px 20px 118px;
+    display: flex;
+    flex-direction: column;
+  }
+  .deck-theme-ramen .slide .ramen-board h2 {
+    position: static;
+    padding: 28px 20px 0;
+    font-size: 38px;
+    text-wrap: balance;
+  }
+  .deck-theme-ramen .ramen-src {
+    position: static;
+    padding: 6px 20px 0;
+    font-size: 18px;
+  }
+  .ramen-body {
+    position: relative;
+    inset: auto;
+    flex: 1;
+    min-height: 0;
+    padding: 16px 20px 24px;
+  }
+  .deck-theme-ramen .slide .ramen-body :is(p, li, td, th) {
+    font-size: 24px;
+  }
+  .deck-theme-ramen .slide .ramen-body h3 {
+    font-size: 27px;
+  }
+  .deck-theme-ramen .slide .ramen-body .note {
+    font-size: 20px;
+  }
+  .deck-theme-ramen .slide .ramen-body :is(th, td) {
+    padding-inline: 8px;
+  }
+  /* break lines between phrases, where the browser can */
+  .ramen-board :is(h2, h3, p, li, td) {
+    word-break: auto-phrase;
+  }
+  .deck-theme-ramen .slide .ramen-body td:first-child {
+    white-space: normal;
+    word-break: keep-all;
+  }
+  .ramen-body td code {
+    font-size: 19px;
+  }
+  .deck-theme-ramen .slide .ramen-dense :is(th, td) {
+    padding-inline: 5px;
+    font-size: 20px;
+  }
+  .ramen-dense td code {
+    font-size: 16px;
+  }
+  /* three columns become two lines */
+  .ramen-stack thead {
+    display: none !important;
+  }
+  .ramen-stack tr {
+    display: grid;
+    grid-template-columns: 1fr max-content;
+    align-items: center;
+    padding: 7px 0;
+    border-bottom: 2px solid #e6e8e0;
+  }
+  .deck-theme-ramen .slide .ramen-stack td {
+    padding-block: 1px;
+    border: 0;
+  }
+  .ramen-stack td:last-child {
+    grid-column: 1 / 3;
+  }
+  .ramen-body pre {
+    font-size: 18px !important;
+    line-height: 1.5 !important;
+  }
+  .ramen-cols {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .deck-theme-ramen .slide .ramen-body .ramen-notes li {
+    font-size: 23px;
+    line-height: 1.45;
+  }
+  .deck-theme-ramen .slide .ramen-body .ramen-notes li + li {
+    margin-top: 10px;
+  }
+
+  .ramen-plan {
+    height: var(--th);
+  }
+  .ramen-plan :is(.ramen-zone, .ramen-node, .ramen-ticket) {
+    left: var(--tx);
+    top: var(--ty);
+  }
+  .ramen-plan :is(.ramen-zone, .ramen-node) {
+    width: var(--tw);
+    height: var(--th);
+  }
+  .ramen-plan > .is-tall {
+    display: block;
+  }
+  .ramen-plan > .is-wide {
+    display: none;
+  }
+  .deck-theme-ramen .slide .ramen-say span {
+    font-size: 24px;
+  }
+  .deck-theme-ramen .slide .ramen-say {
+    min-height: 190px;
+  }
+
+  .ramen-lanes {
+    grid-template-columns: 1fr;
+  }
+  .ramen-lanes .is-merge {
+    font-size: 15px;
+  }
+
+  .ramen-lab-tools {
+    flex-wrap: wrap;
+    gap: 12px 22px;
+  }
+  .ramen-lab-orders > div {
+    grid-template-columns: 42px calc(50% - 63px) 1fr;
+    gap: 4px 14px;
+    height: auto;
+    min-height: 92px;
+  }
+  .ramen-lab-orders .ramen-chip {
+    grid-row: 2;
+    grid-column: 1 / 3;
+  }
+  .ramen-lab-orders .ramen-chip + .ramen-chip {
+    grid-column: 3;
+  }
+  .ramen-lab-orders button {
+    grid-area: 1 / 3;
+  }
+  .ramen-lab-foot {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .deck-theme-ramen .slide .ramen-open :is(h1, h2) {
+    left: 48px;
+    top: 200px;
+  }
+  .deck-theme-ramen .slide .ramen-open p {
+    left: 52px;
+    right: 40px;
+    top: calc(var(--top, 372px) + 60px);
+  }
+  .ramen-open .ramen-bowl {
+    right: 90px;
+    top: auto;
+    bottom: calc(var(--counter) - 12px);
+    width: 540px;
+  }
+}
+/* On its side, a phone has room beside the stage: keep the controls off the slide. */
+@media screen and (max-height: 500px) and (min-aspect-ratio: 2 / 1) {
+  .deck-theme-ramen .deck-ui {
+    inset: 0 0 0 auto;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: 5px;
+    padding: 0 8px;
+  }
+  .deck-theme-ramen :is(.deck-clock, .deck-tool[data-deck-help-toggle]) {
+    display: none;
   }
 }
 @media print {
